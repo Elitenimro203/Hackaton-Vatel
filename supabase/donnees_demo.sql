@@ -2,8 +2,9 @@
 
 -- =====================================================================
 -- COMPTES DE DÉMONSTRATION
--- D'abord, créer les 3 comptes avec « Créer un compte » dans l'appli (mot de passe Demo2026!) :
---   eleve.demo@cantijuste.ci (Élève), parent.demo@cantijuste.ci (Parent), admin.demo@cantijuste.ci (n'importe quel choix)
+-- D'abord, créer les 4 comptes avec « Créer un compte » dans l'appli (mot de passe Demo2026!) :
+--   eleve.demo@cantijuste.ci (Élève), parent.demo@cantijuste.ci (Parent),
+--   cantine.demo@cantijuste.ci et admin.demo@cantijuste.ci (n'importe quel choix)
 -- Puis lancer ce script : il donne le bon rôle à chaque e-mail et lie le parent à l'élève.
 -- Pour un autre compte, recopier une ligne « update » en changeant l'e-mail et le rôle.
 -- =====================================================================
@@ -11,6 +12,7 @@
 update public.profiles set role = 'eleve', type_usager = 'eleve' where email = 'eleve.demo@cantijuste.ci';
 update public.profiles set role = 'parent' where email = 'parent.demo@cantijuste.ci';
 update public.profiles set role = 'admin' where email = 'admin.demo@cantijuste.ci';
+update public.profiles set role = 'cantine' where email = 'cantine.demo@cantijuste.ci';
 
 insert into public.liens_parent (parent_id, eleve_id)
 select parent.id, eleve.id
@@ -23,18 +25,21 @@ on conflict (parent_id, eleve_id) do nothing;
 update public.profiles set allergies = '{arachide}' where email = 'eleve.demo@cantijuste.ci';
 
 -- =====================================================================
--- MENUS DE DÉMONSTRATION : semaine du lundi 23 au vendredi 27 novembre 2026 (le premier plat de chaque jour)
+-- MENUS DE DÉMONSTRATION : du lundi au vendredi de la semaine en cours (le premier plat de chaque jour)
 -- Les photos sont dans public/photos/. Les autres plats au choix sont ajoutés par donnees_menus_semaine.sql.
 -- =====================================================================
-insert into public.menus (jour, entree, plat, dessert, allergenes, prix, prix_employe, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif) values
-  ('2026-11-23', 'Salade de tomates', 'Garba maison',           'Ananas frais', '{poisson}',  1000, 1500, '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
-  ('2026-11-24', 'Concombre',         'Riz sauce arachide',     'Banane',       '{arachide}', 1000, 1500, '/photos/riz-sauce-arachide.jpg',     'Attiéké poisson braisé', '/photos/attieke-poisson-braise.jpg', '{poisson}'),
-  ('2026-11-25', 'Carottes râpées',   'Attiéké poisson braisé', 'Papaye',       '{poisson}',  1000, 1500, '/photos/attieke-poisson-braise.jpg', 'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
-  ('2026-11-26', 'Avocat',            'Kédjénou de poulet',     'Mangue',       '{}',         1000, 1500, '/photos/kedjenou-poulet.jpg',        'Garba maison',           '/photos/garba-maison.jpg',           '{poisson}'),
-  ('2026-11-27', 'Chou',              'Garba au piment doux',   'Orange',       '{poisson}',  1000, 1500, '/photos/garba-piment-doux.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}')
+insert into public.menus (jour, entree, plat, dessert, allergenes, prix, prix_employe, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif)
+select date_trunc('week', (now() at time zone 'Africa/Abidjan')::date)::date + decalage,
+       entree, plat, dessert, allergenes::text[], 1000, 1500, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif::text[]
+from (values
+  (0, 'Salade de tomates', 'Garba maison',           'Ananas frais', '{poisson}',  '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
+  (1, 'Concombre',         'Riz sauce arachide',     'Banane',       '{arachide}', '/photos/riz-sauce-arachide.jpg',     'Attiéké poisson braisé', '/photos/attieke-poisson-braise.jpg', '{poisson}'),
+  (2, 'Carottes râpées',   'Attiéké poisson braisé', 'Papaye',       '{poisson}',  '/photos/attieke-poisson-braise.jpg', 'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
+  (3, 'Avocat',            'Kédjénou de poulet',     'Mangue',       '{}',         '/photos/kedjenou-poulet.jpg',        'Garba maison',           '/photos/garba-maison.jpg',           '{poisson}'),
+  (4, 'Chou',              'Garba au piment doux',   'Orange',       '{poisson}',  '/photos/garba-piment-doux.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}')
+) as semaine (decalage, entree, plat, dessert, allergenes, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif)
 on conflict (jour, plat) do update set
   entree = excluded.entree,
-  plat = excluded.plat,
   dessert = excluded.dessert,
   allergenes = excluded.allergenes,
   prix = excluded.prix,
@@ -116,8 +121,8 @@ cross join lateral (
 where p.email = 'eleve.demo@cantijuste.ci'
 on conflict do nothing;
 
--- Vérification : les 3 comptes doivent apparaître avec leur rôle (puis 5 menus dans l'onglet Menus,
--- et 25 repas du jour dans Admin > Commandes)
+-- Vérification : les 4 comptes doivent apparaître avec leur rôle (puis 5 menus dans l'onglet Menus,
+-- et 25 repas du jour dans Admin > Service)
 select email, nom, role, type_usager, solde, allergies
 from public.profiles
 where email like '%.demo@cantijuste.ci'

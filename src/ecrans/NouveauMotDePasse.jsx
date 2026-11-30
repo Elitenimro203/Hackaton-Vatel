@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { changerMotDePasse } from '../lib/authentification'
 import ChampMotDePasse from '../composants/ChampMotDePasse'
 import Icone from '../composants/Icone'
+import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 
 export default function NouveauMotDePasse({ afficherToast, onTermine }) {
   const [motDePasse, setMotDePasse] = useState('')
@@ -33,7 +34,7 @@ export default function NouveauMotDePasse({ afficherToast, onTermine }) {
       <header className="entete">
         <div className="logo">
           Canti<em>Juste</em>
-          <span className="surtitre">Cantine Vatel · Vallon</span>
+          <span className="surtitre">{NOM_ETABLISSEMENT}</span>
         </div>
       </header>
 

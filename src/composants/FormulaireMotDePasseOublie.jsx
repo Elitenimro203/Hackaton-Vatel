@@ -63,7 +63,7 @@ export default function FormulaireMotDePasseOublie({ email, onEmail, onRetour })
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="awa.kone@vatel.ci"
+            placeholder="awa.kone@exemple.ci"
             value={email}
             onChange={(evenement) => onEmail(evenement.target.value)}
             required

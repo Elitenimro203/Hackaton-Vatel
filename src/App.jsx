@@ -1,5 +1,5 @@
 // Racine de l'appli : écoute la session, charge le profil et affiche l'écran du rôle connecté.
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { chargerProfil, ecouterRecuperation, ecouterSession, ouvertDepuisLienRecuperation, seDeconnecter } from './lib/authentification'
 import { useTempsReel } from './lib/useTempsReel'
 import { useToast } from './composants/useToast'
@@ -8,21 +8,29 @@ import BandeauHorsLigne from './composants/BandeauHorsLigne'
 import Accueil from './ecrans/Accueil'
 import Inscription from './ecrans/Inscription'
 import NouveauMotDePasse from './ecrans/NouveauMotDePasse'
-import Eleve from './ecrans/Eleve'
-import Parent from './ecrans/Parent'
-import Admin from './ecrans/Admin'
-import Cantine from './ecrans/Cantine'
+
+// Chaque rôle est chargé à la demande : un élève ne télécharge ni les graphiques ni les écrans admin
+const Eleve = lazy(() => import('./ecrans/Eleve'))
+const Parent = lazy(() => import('./ecrans/Parent'))
+const Admin = lazy(() => import('./ecrans/Admin'))
+const Cantine = lazy(() => import('./ecrans/Cantine'))
 
 const ECRANS_PAR_ROLE = { eleve: Eleve, parent: Parent, admin: Admin, cantine: Cantine }
+
+function Squelette() {
+  return (
+    <div className="chargement" aria-label="Chargement…">
+      <div className="squelette squelette-photo" />
+      <div className="squelette squelette-ligne" />
+      <div className="squelette" />
+    </div>
+  )
+}
 
 function EcranChargement() {
   return (
     <main className="page">
-      <div className="chargement" aria-label="Chargement…">
-        <div className="squelette squelette-photo" />
-        <div className="squelette squelette-ligne" />
-        <div className="squelette" />
-      </div>
+      <Squelette />
     </main>
   )
 }
@@ -109,7 +117,16 @@ export default function App() {
     <main className={profil.role === 'admin' ? 'page-admin' : 'page'}>
       <BandeauHorsLigne />
       <EnTete profil={profil} afficherToast={afficherToast} />
-      <EcranRole profil={profil} afficherToast={afficherToast} onProfilModifie={rechargerProfil} />
+      {EcranRole ? (
+        <Suspense fallback={<Squelette />}>
+          <EcranRole profil={profil} afficherToast={afficherToast} onProfilModifie={rechargerProfil} />
+        </Suspense>
+      ) : (
+        <div className="alerte alerte-erreur" role="alert">
+          <strong>Rôle inconnu</strong>
+          <p>Ce compte n’a pas encore de rôle valide. Contacte l’administrateur de la cantine.</p>
+        </div>
+      )}
       {toast}
     </main>
   )

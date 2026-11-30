@@ -2,6 +2,7 @@
 import { useCallback, useState } from 'react'
 import { initiales, prenomAffiche } from '../lib/formatage'
 import FenetreCompte from './FenetreCompte'
+import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 
 export default function EnTete({ profil, afficherToast }) {
   const [compteOuvert, setCompteOuvert] = useState(false)
@@ -12,7 +13,7 @@ export default function EnTete({ profil, afficherToast }) {
     <header className="entete">
       <div className="logo">
         Canti<em>Juste</em>
-        <span className="surtitre">Cantine Vatel · Vallon</span>
+        <span className="surtitre">{NOM_ETABLISSEMENT}</span>
       </div>
       {profil && (
         <button

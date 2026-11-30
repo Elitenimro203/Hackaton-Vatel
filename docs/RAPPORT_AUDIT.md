@@ -1,69 +1,50 @@
-# Audit CantiJuste du 25 novembre
+# Audit avant mise en vente · 30 novembre 2026
 
-Audit de l'appli complète (dépôt GitHub + livraisons design_v1, icones_v1, corrections_v1) contre le guide officiel du hackathon Vatel, sa grille d'évaluation, la charte visuelle et les règles du projet. Écarts classés par points en jeu.
+Audit de CantiJuste du point de vue d'un acheteur (école, groupe scolaire, entreprise, ou éditeur qui rachète le code) : sécurité, qualité du code, robustesse, accessibilité, cohérence du design. L'audit du hackathon (25/11) reste dans l'historique Git.
 
-## 1. Écarts trouvés, par impact sur la note
+**Méthode** : lint et build ; `schema.sql` et tous les `donnees_*.sql` exécutés deux fois de suite sur un Postgres 16 qui imite Supabase (rôles `anon` / `authenticated`, `auth.uid()`) ; contrôle automatique des tables sans RLS, des fonctions `security definer` sans `search_path` ou appelables sans connexion ; tentatives d'attaque en tant qu'élève connecté ; page d'accueil vérifiée à 360 px.
 
-| # | Écart | Critère touché | Gravité | État |
-| --- | --- | --- | --- | --- |
-| 1 | **Le dépôt GitHub s'arrête au 21/11** (3 commits) : design, icônes et corrections jamais poussés. C'est ce que le jury ouvre. | Code 15, Présentation 15, soumission | Bloquant | À pousser (commandes ci-dessous) |
-| 2 | **README = modèle Vite** en anglais. Le guide exige un README qui décrit le projet et comment le lancer. | Soumission, Code 15 | Bloquant | Corrigé |
-| 3 | **Pas de dossier `supabase/` dans le dépôt** : le jury ne voit ni la base, ni la RLS, ni les fonctions sécurisées (le meilleur argument sécurité). | Code 15 | Fort | Corrigé |
-| 4 | **Base de démo pas à jour** : le patch des corrections n'était pas appliqué ; la connexion échoue (colonnes `regime`, `autre_allergie` absentes). | Fonctionnalité 30 | Bloquant pour la démo | SQL tout-en-un livré |
-| 5 | **« Générer des rapports d'activité »** (besoin admin du guide) absent. | Fonctionnalité 30 | Fort | Corrigé : export du rapport du mois |
-| 6 | **Faille** : un utilisateur pouvait modifier son propre type (employé → élève) et payer 1 000 F au lieu de 1 500 F. | Code 15 (sécurité) | Fort | Corrigé en base (déclencheur) |
-| 7 | **Bonus « application mobile » et « hors ligne »** absents alors que la librairie PWA était autorisée. | Innovation 20 | Moyen | Corrigé : appli installable, menu lisible sans réseau |
-| 8 | **Carte cantine virtuelle** : un concurrent l'a. Identité + solde + code du jour + allergies d'un regard. | UX 20, Innovation 20 | Moyen | Ajoutée (élève et parent) |
-| 9 | **Lint : 30 erreurs** (`npm run lint`), espaces en fin de ligne dans des dizaines de fichiers. | Code 15 | Moyen | Corrigé : 0 erreur |
-| 10 | Fichiers morts du modèle Vite (`src/assets/`, `public/icons.svg`), `src/admin.css` obsolète, hook rangé hors de `src/lib/`, 12 patchs SQL en vrac. | Code 15 | Faible | Corrigé |
-| 11 | 3 fonctions internes appelables sans être connecté, 1 fonction sans `search_path` (alertes du conseiller Supabase). | Code 15 | Faible | Corrigé |
-| 12 | **Pilotage affichait « 0 FCFA évités » et « +87 % de pertes »** : les jours passés depuis l'historique de démo gardaient leurs repas « à servir ». Le ticket CJ · 0812 du jour n'existait plus non plus. | Fonctionnalité 30, Présentation 15 | Fort (écran vedette de la démo) | Corrigé côté données de démo (`donnees_rafraichir_demo.sql`). Le calcul, lui, est juste : sur une vraie cantine, un repas réservé et jamais retiré est bien une perte. |
-| 13 | Noms tapés en minuscules affichés tels quels (« bakayoko sania », « jules kouassi ») sur la carte profil, la recharge, les listes admin. | UX 20 | Moyen | Corrigé : noms mis en forme dès la lecture (`nomPropre`) |
-| 14 | Comptoir : un bouton « Servi » piment par convive (des dizaines), contre la règle « un seul bouton piment par écran ». | UX 20 | Moyen | Corrigé : boutons secondaires, vert une fois servi |
-| 15 | Historique élève et parent : un repas passé jamais retiré restait « Réservé » (et comptait dans « à venir » chez le parent). | UX 20 | Moyen | Corrigé : badge « Pas retiré » |
-| 16 | Stocks : « Calculé à partir des 0 réservation » alors qu'il y en avait 203. | Fonctionnalité 30 | Moyen | Corrigé |
-| 17 | Insights : 0 avis sur 115 analysés dans la base de démo, donc thèmes et résumé vides. | Innovation 20 | Moyen | À faire avant la démo : cliquer « Analyser les nouveaux avis » sur le lien Vercel |
-| 18 | Deux noms de garba dans les données (« Garba maison », « Garba au piment doux ») au lieu de « Garba du marché » (charte) ; photo terne du riz sauce arachide. | UX 20 | Faible | Restant (données de démo) |
-| 19 | Multi-langue FR / EN absent. | Innovation (bonus) | Faible | Restant |
-| 20 | Notifications push hors de l'appli absentes (le temps réel dans l'appli existe). | Innovation (bonus) | Faible | Restant |
-| 21 | Suggestions de repas par l'IA côté élève absentes (l'IA existe côté admin). | Innovation (bonus) | Faible | Restant |
+## 1. Corrigé dans cette version
 
-**Parcours testé** : élève, parent et admin sur la vraie base, à 360 px et 1 440 px, 22 écrans : aucun débordement horizontal, aucune erreur dans la console (captures dans `docs/captures/`).
+| # | Constat | Gravité | Correction |
+| --- | --- | --- | --- |
+| 1 | **Argent créé sans paiement** : tout élève connecté pouvait appeler `recharger_mobile_money` depuis la console du navigateur et se créditer 50 000 F, autant de fois qu'il voulait. Acceptable pour une démo, rédhibitoire chez un client. | Critique | Table `reglages_etablissement` avec `paiement_simule`. À `false`, la fonction refuse toute recharge (« Rechargez au guichet »). Testé : recharge acceptée puis refusée ; un élève ne peut pas modifier le réglage. |
+| 2 | **Démo périmée** : les menus étaient datés du 23/11 au 04/12/2026. À partir du 05/12, la démo montrait une semaine vide. | Fort (vente) | Dates calculées le jour du lancement : semaine en cours et suivante. Les 7 scripts de démo passent deux fois sans erreur. |
+| 3 | **Connexion démo en un clic visible en production**, avec le mot de passe affiché. | Fort | Affichée seulement si `VITE_MODE_DEMO=true`. |
+| 4 | **Nom « Cantine Vatel · Vallon » écrit en dur** à 6 endroits, plus « Hackathon Vatel 2026 » en pied de page et `@vatel.ci` dans les exemples d'e-mail. Impossible de livrer à un autre client sans toucher au code, et la marque appartient à un tiers. | Fort (vente) | `VITE_NOM_ETABLISSEMENT` (fichier `src/lib/etablissement.js`) ; exemples neutres. |
+| 5 | **Téléphone partagé** : le cache hors ligne gardait les réponses du compte précédent après déconnexion. | Moyen | Cache vidé à la déconnexion. |
+| 6 | **Tout le code chargé d'un bloc** (1,1 Mo) : un élève téléchargeait les graphiques et les 6 écrans admin, lent sur un petit Android en 3G. | Moyen | Chargement par rôle puis par onglet admin : 485 Ko pour un élève, plus d'avertissement de taille au build. |
+| 7 | Badge « ● Cantine ouverte » toujours vert, même le dimanche à minuit. | Moyen (crédibilité) | « Service en cours » / « Hors service » selon l'heure d'Abidjan. |
+| 8 | Une donnée de démo (rôle du compte comptoir) dans `schema.sql`. | Faible | Déplacée dans `donnees_demo.sql`. |
+| 9 | 4 fenêtres ne se fermaient pas avec Échap (clavier, lecteur d'écran). | Faible | Petit hook `useToucheEchap`. |
+| 10 | Rôle inconnu = écran blanc. | Faible | Message clair. |
+| 11 | README orienté jury, pas de licence. | Fort (vente) | README pour un acheteur (installation, variables, mise en service chez un client), licence propriétaire. |
 
-## 2. Ce qui est solide (à mettre en avant au pitch)
+## 2. Vérifié et solide
 
-- Les 7 fonctionnalités minimum sont là et marchent : inscription / connexion, menu de la semaine, réservation, solde et historique, création / modification des menus, commandes du jour, tableau de bord.
-- Les 5 problèmes du guide ont chacun une réponse concrète et chiffrée (file d'attente simulée, gaspillage évité en FCFA, allergies avec remplacement et alerte parent, prix sur le bouton, admin outillé).
-- Sécurité sérieuse : RLS sur les 13 tables, tout l'argent passe par des fonctions SQL qui vérifient rôle, montant et délai, réservation sous verrou, aucune clé secrète côté navigateur, clé Claude seulement côté serveur avec contrôle du rôle admin.
-- Design cohérent sur tous les écrans (charte « Appétit »), aucun débordement à 360 px.
+- **RLS sur les 15 tables**, aucune fonction `security definer` sans `search_path`, aucune appelable sans être connecté.
+- Un élève ne peut changer ni son solde, ni son rôle, ni son tarif, ni le profil d'un autre ; `crediter` refuse un non-admin. Le rôle demandé à l'inscription ne peut jamais être admin.
+- Clé Claude uniquement côté serveur, rôle admin vérifié avant chaque appel, aucune trace d'erreur renvoyée au navigateur.
+- Lint à 0, aucun `console.log` dans `src/`, aucun style en ligne, en-tête d'une ligne sur chaque fichier.
+- Accueil à 360 px : aucun débordement, aucune erreur dans la console.
 
-## 3. Ce qui reste, honnêtement
+## 3. Ce qui reste, et pourquoi
 
-- **Mobile Money simulé** : à dire au jury (badge « Simulation » dans l'appli). En production : agrégateur de paiement + webhook serveur.
-- Type élève / employé déclaré à l'inscription : en production, validé par l'établissement.
-- Multi-langue, push hors appli, suggestions IA côté élève : non faits, à citer dans « Ce que je ferais en plus ».
-- Identité visuelle Vatel : le guide officiel (PDF) ne contient ni logo ni couleurs de l'école. On garde « Cantine Vatel · Vallon » (charte, règle 11) et la carte reprend les couleurs CantiJuste ; si l'organisation fournit sa charte, il suffit d'adapter les dégradés de la carte (section 34 de `index.css`).
+| Restant | Pourquoi pas maintenant |
+| --- | --- |
+| **Paiement Mobile Money réel** | Demande un contrat avec un agrégateur (CinetPay, Wave Business…) et ses clés : décision commerciale. Le verrou du point 1 rend l'appli sûre en attendant. |
+| **Type élève / employé déclaré par l'utilisateur** (1 000 F au lieu de 1 500 F) | Il faut une liste des inscrits fournie par l'établissement ou une validation admin : à concevoir avec le premier client. |
+| **Gestion de l'équipe** (donner le rôle admin ou comptoir) | Se fait en SQL. Un écran est simple, mais touche aux droits : à valider avant. |
+| **Données personnelles** (allergies d'enfants) | Mentions légales, consentement parental, durée de conservation, déclaration à l'ARTCI (loi ivoirienne 2013-450) : texte juridique à faire relire. |
+| **Photos des plats** | 6 plats sur 11 sans photo ; l'origine des photos existantes est à vérifier avant toute vente (droits). |
+| **Dépôt GitHub public** | Le code est lisible par tous. Le passer en privé avant de démarcher est une décision du propriétaire. |
+| **Tests automatisés** | Aucun. Un acheteur technique les demandera ; les fonctions SQL d'argent sont la priorité. |
+| Multi-langue, notifications push | Bonus, sans impact sur une première vente en Côte d'Ivoire. |
 
-## 4. Prêt pour une vraie cantine, ou seulement pour la démo ?
+## 4. Les 5 chantiers qui augmentent le plus la valeur de revente
 
-### Prêt pour un usage réel
-- **Comptes et sécurité** : inscription, connexion, rôles, RLS, fonctions SQL qui protègent l'argent, verrou contre la double dépense. Rien ne dépend des données de démo.
-- **Menus, réservation, annulation, remboursement, comptoir par code** : fonctionnent sur de vraies réservations, avec l'heure d'Abidjan et la limite de la veille 18 h.
-- **Allergies et régimes** : vérification du plat, plat de remplacement, alerte au parent, liste « À surveiller » en cuisine.
-- **Chiffres du Pilotage** : calculés en SQL à partir des vraies réservations et des vrais repas servis (taux de gaspillage, prévision, repas à préparer). Seule l'hypothèse « une cantine sans réservation prépare 15 % de trop » est une estimation à faire valider par la cuisine.
-- **Stocks** : besoins calculés sur les réservations, stock déduit à chaque repas servi.
-- **Rapport du mois, carte cantine, appli installable, mode hors ligne** : marchent avec de vraies données.
-
-### Pas encore prêt pour un usage réel
-- **Paiement Mobile Money simulé** : aucun argent ne circule. Il faut un contrat avec un agrégateur (CinetPay, Wave Business…), un appel côté serveur et une confirmation par webhook avant de créditer le solde.
-- **Type élève / employé déclaré par l'utilisateur** à l'inscription : il faut une liste des inscrits fournie par l'établissement, ou une validation par l'admin.
-- **Création des comptes admin à la main** (SQL), pas d'écran pour gérer l'équipe de cuisine.
-- **Pas de « mot de passe oublié »** dans l'appli, et confirmation de l'e-mail désactivée pour la démo.
-- **Un seul établissement** : pas de gestion de plusieurs cantines ou sites du groupe.
-- **Données personnelles** (allergies d'enfants) : pas encore de mentions légales, de consentement parental ni de durée de conservation.
-- **Analyse des avis par l'IA** : coût de l'API à prévoir, et clé à mettre dans Vercel.
-
-### N'existe que pour la démo
-- Les 3 comptes « démo » et le bouton de connexion en un clic sur l'accueil (à retirer en production).
-- Les 24 convives fictifs, l'historique de 4 semaines, les 500 avis générés et les stocks de départ (`donnees_*.sql`).
-- `donnees_rafraichir_demo.sql` : il « sert » les jours passés qu'aucun comptoir n'a tenus et remet le ticket CJ · 0812. Il ne doit jamais tourner sur une vraie cantine.
+1. **Paiement réel par agrégateur** (Wave, Orange Money, MTN via CinetPay ou équivalent) avec webhook côté serveur. C'est la condition pour qu'une école l'utilise vraiment, et la base d'un revenu par transaction.
+2. **Multi-établissements** : une seule installation pour plusieurs cantines (colonne `etablissement_id` + RLS par établissement, admin de groupe). Transforme un projet « une école » en produit SaaS vendable à un groupe ou à un prestataire de restauration.
+3. **Inscription contrôlée** : import de la liste des élèves et employés par l'établissement (CSV), tarifs par catégorie, code d'activation. Supprime la fraude au tarif et le travail de saisie.
+4. **Export comptable et facturation** : journal des encaissements et remboursements, rapprochement Mobile Money, facture mensuelle employeur pour les repas des employés. C'est ce que demande un intendant ou un DAF.
+5. **Conformité données personnelles et tests** : page de confidentialité, consentement parental, suppression de compte, tests automatiques des fonctions d'argent. Lève les objections d'un acheteur sérieux au moment de la vérification.
