@@ -1,5 +1,5 @@
-// Fiche d'un plat : grande photo, verdict allergies et régime en une ligne, créneau de passage, et barre de réservation collée en bas (reserver()).
-import { Fragment, useCallback, useEffect, useState } from 'react'
+// Fiche d'un plat : photo, puis une feuille arrondie (nom, prix, verdict allergies, créneau) et la barre « prix · Je réserve » collée en bas (reserver()).
+import { useCallback, useEffect, useState } from 'react'
 import { prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
 import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil } from '../lib/allergenes'
@@ -8,6 +8,7 @@ import { chargerAllergiesLibresDuPlat } from '../lib/allergies'
 import { chargerAffluence } from '../lib/affluence'
 import { creneauConseille, preparerCreneaux } from '../lib/fileAttente'
 import { formaterCreneau, formaterDate, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
+import { vibrer } from '../lib/transitions'
 import BadgesAllergenes from '../composants/BadgesAllergenes'
 import FenetreAllergie from '../composants/FenetreAllergie'
 import ChoixCreneau from '../composants/ChoixCreneau'
@@ -105,6 +106,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
     }
 
     setRisquesFenetre(null)
+    vibrer()
     if (alerteAllergie) afficherToast('C’est réservé. Ton parent a été prévenu.')
     else if (alternative) afficherToast(`C’est réservé : ${menu.plat_alternatif}.`)
     else if (creneauChoisi) afficherToast(`C’est réservé ! Passe à ${formaterCreneau(creneauChoisi)}.`)
@@ -123,21 +125,21 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
     if (soldeInsuffisant) return 'Solde insuffisant'
     if (risques.length > 0 && avecAlternative) return 'Trouver mon alternative'
     if (proposerRemplacement) return 'Prendre le remplacement'
-    return `Je réserve · ${formaterMontant(prix)}`
+    return 'Je réserve'
   }
 
   // Ce que dit la barre du bas, au-dessus du bouton
   function detailBarre() {
     if (fermee) return 'On réserve au plus tard la veille à 18 h.'
     if (soldeInsuffisant) return `Ton solde : ${formaterMontant(profil.solde)}`
-    if (creneauChoisi) return `Passage à ${formaterCreneau(creneauChoisi)} · il te restera ${formaterMontant(profil.solde - prix)}`
-    return `Il te restera ${formaterMontant(profil.solde - prix)} · annulable jusqu’à la veille 18 h`
+    if (creneauChoisi) return `Passage à ${formaterCreneau(creneauChoisi)}`
+    return `Reste ${formaterMontant(profil.solde - prix)} sur ton solde`
   }
 
   return (
     <section className="pile fiche">
-      <div className="plat-vedette">
-        {menu.photo_url && <img className="plat-vedette-photo" src={menu.photo_url} alt={menu.plat} fetchPriority="high" decoding="async" />}
+      <div className="plat-vedette fiche-photo">
+        {menu.photo_url && <img className="plat-vedette-photo vt-photo-fiche" src={menu.photo_url} alt={menu.plat} fetchPriority="high" decoding="async" />}
         <div className="plat-vedette-haut">
           <button type="button" className="btn-retour" onClick={onRetour} aria-label="Retour au menu">
             <Icone nom="retour" />
@@ -148,24 +150,19 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
             {formaterMontant(profil.solde)}
           </span>
         </div>
-        <div className="plat-vedette-contenu">
-          <span className="surtitre">Fait ce matin · servi bien chaud</span>
-          <h1 className="nom-vedette mots">
-            {menu.plat.split(' ').map((mot, position) => (
-              <Fragment key={`${mot}-${position}`}>
-                <span>{mot}</span>{' '}
-              </Fragment>
-            ))}
-          </h1>
+      </div>
+
+      <div className="fiche-feuille pile">
+        <span className="poignee" aria-hidden="true" />
+        <div className="fiche-titre">
+          <h1 className="nom-plat-fiche">{menu.plat}</h1>
+          <span className="prix prix-vedette">{formaterMontant(prix)}</span>
         </div>
-      </div>
-
-      <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
-
-      <div className="espace-entre">
-        <span className="aide"><Icone nom="horloge" className="icone-safran" /> {HORAIRE_SERVICE}</span>
-        <span className="prix prix-vedette">{formaterMontant(prix)}</span>
-      </div>
+        <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
+        <div className="rangee-pastilles">
+          <span className="pastille-mini"><Icone nom="horloge" />{HORAIRE_SERVICE}</span>
+          <span className="pastille-mini"><Icone nom="flamme" />Fait ce matin</span>
+        </div>
 
       {verificationEnCours && (
         <div className="verdict" role="status">
@@ -231,7 +228,10 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         </button>
       )}
 
+      </div>
+
       <BarreCommande
+        prix={fermee || soldeInsuffisant ? null : formaterMontant(prix)}
         detail={detailBarre()}
         libelle={texteBouton()}
         desactive={envoiEnCours || verificationEnCours || fermee || soldeInsuffisant}

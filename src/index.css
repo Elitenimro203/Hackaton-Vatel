@@ -5436,3 +5436,478 @@ button.rappel-ligne {
 .carte-enfant .repli {
   background: var(--carte-2);
 }
+
+/* =========================================================
+   47. ACCUEIL ET FICHE FAÇON APP DE COMMANDE (prototype)
+   .carte-statut         statut en tête de « À table » : repas réservé (heure + étapes) ou temps restant (+ -urgent)
+   .puces-jours          jours ouverts en puces (.puce-jour .actif, point = déjà réservé)
+   .carrousel-plats      cartes .carte-plat qui défilent à l'horizontale (aimantées)
+   .pastille-mini        petite pastille d'info (+ -ok / -danger)
+   .fiche-feuille        feuille arrondie qui monte sur la photo de la fiche
+   .barre-commande       total à gauche, bouton à droite
+   .vt-photo             photo qui s'envole de la carte vers la fiche (View Transitions)
+   ========================================================= */
+.a-table-bonjour {
+  margin: 0;
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--creme);
+}
+
+.carte-statut {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: linear-gradient(135deg, var(--carte-2), var(--carte));
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  animation: monter-du-bas 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+button.carte-statut {
+  cursor: pointer;
+}
+
+div.carte-statut {
+  padding-bottom: 12px;
+}
+
+.a-table .titre-section {
+  margin: 0;
+}
+
+.a-table .rappel-ligne {
+  min-height: 0;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.carte-statut-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--creme-3);
+}
+
+.carte-statut-haut .icone {
+  flex-shrink: 0;
+  color: var(--safran);
+}
+
+.carte-statut-surtitre {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.carte-statut-heure {
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.05;
+  color: var(--creme);
+}
+
+.carte-statut-texte {
+  font-size: 14px;
+  color: var(--creme-2);
+}
+
+.carte-statut-urgent {
+  border-color: var(--safran);
+  background: linear-gradient(135deg, rgba(255, 179, 33, 0.22), var(--carte));
+}
+
+.carte-statut-urgent .carte-statut-heure {
+  color: var(--safran);
+}
+
+.carte-statut .suivi-repas {
+  margin: 6px 0 4px;
+}
+
+.puces-jours {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--marge));
+  padding: 2px var(--marge);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.puces-jours::-webkit-scrollbar {
+  display: none;
+}
+
+.puce-jour {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 56px;
+  padding: 6px 10px;
+  border: 1px solid var(--trait);
+  border-radius: 18px;
+  background: var(--carte);
+  color: var(--creme-2);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+
+.puce-jour-nom {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.puce-jour-numero {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.puce-jour.actif {
+  border-color: var(--safran);
+  background: var(--safran);
+  color: var(--braise);
+}
+
+.puce-jour-point {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--feuille);
+}
+
+.carrousel-plats {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--marge));
+  padding: 2px var(--marge) 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--marge);
+  scrollbar-width: none;
+}
+
+.carrousel-plats::-webkit-scrollbar {
+  display: none;
+}
+
+.carte-plat {
+  flex: 0 0 78%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--carte);
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s;
+}
+
+.carte-plat:active:not(:disabled),
+.puce-jour:active,
+.carte-statut:active {
+  transform: scale(0.97);
+}
+
+.carte-plat-photo {
+  position: relative;
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--carte-2);
+  color: var(--creme-3);
+}
+
+.carte-plat-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.2);
+}
+
+.carte-plat-choix {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--braise-voile);
+  backdrop-filter: blur(8px);
+  color: var(--creme);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.carte-plat-choix .icone {
+  width: 14px;
+  height: 14px;
+  color: var(--piment-clair);
+}
+
+.carte-plat-corps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.carte-plat-nom {
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.carte-plat-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.carte-plat-prix {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--safran);
+}
+
+.carte-plat-plus {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--piment);
+  color: var(--creme);
+  box-shadow: 0 6px 18px var(--piment-halo);
+}
+
+.carte-plat-reserve {
+  border-color: var(--feuille);
+}
+
+.carte-plat-reserve .carte-plat-plus {
+  background: var(--feuille);
+  box-shadow: none;
+}
+
+.carte-plat-eteinte {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.carte-plat-eteinte .carte-plat-plus {
+  background: var(--carte-2);
+  box-shadow: none;
+}
+
+.pastille-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--carte-2);
+  color: var(--creme-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pastille-mini .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.pastille-mini-ok {
+  background: var(--feuille-fond);
+  color: var(--feuille);
+}
+
+.pastille-mini-danger {
+  background: var(--alerte-fond);
+  color: var(--piment-clair);
+}
+
+.rangee-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.squelette-statut {
+  height: 112px;
+  border-radius: var(--rayon);
+}
+
+.squelette-carte-plat {
+  flex: 0 0 78%;
+  height: 270px;
+  border-radius: var(--rayon);
+}
+
+/* Fiche : photo, puis feuille arrondie qui monte dessus */
+.fiche-photo {
+  min-height: 34vh;
+  min-height: 34svh;
+}
+
+.fiche-photo::after {
+  background: linear-gradient(180deg, var(--braise-voile) 0%, var(--braise-transparent) 30%);
+}
+
+.fiche-feuille {
+  position: relative;
+  z-index: 1;
+  margin: -34px calc(-1 * var(--marge)) 0;
+  padding: 10px var(--marge) 0;
+  border-radius: var(--rayon-grand) var(--rayon-grand) 0 0;
+  background: var(--braise);
+  animation: monter-du-bas 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.poignee {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 4px;
+  border-radius: 2px;
+  background: var(--carte-2);
+}
+
+.fiche-titre {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nom-plat-fiche {
+  margin: 0;
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(28px, 8.5vw, 34px);
+  line-height: 1.05;
+}
+
+.fiche-titre .prix-vedette {
+  flex-shrink: 0;
+  padding-top: 6px;
+}
+
+.fiche-feuille .phrase-gourmande {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Barre de commande : total à gauche, bouton à droite */
+.barre-commande {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.barre-commande-total {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.barre-commande-prix {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--creme);
+}
+
+.barre-commande .barre-commande-detail {
+  margin: 0;
+  font-size: 12px;
+  text-align: left;
+}
+
+.barre-commande-total {
+  flex-basis: 30%;
+}
+
+.barre-commande .btn {
+  width: auto;
+  flex: 0 1 auto;
+  min-width: 48%;
+  max-width: 66%;
+  padding-left: 16px;
+  padding-right: 16px;
+  white-space: nowrap;
+}
+
+body:has(.barre-commande) .toast {
+  bottom: calc(var(--hauteur-onglets) + 84px + env(safe-area-inset-bottom));
+}
+
+/* Transitions entre écrans : la photo touchée s'envole vers la fiche */
+.vt-photo,
+.vt-photo-fiche {
+  view-transition-name: photo-plat;
+}
+
+::view-transition-group(photo-plat) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte-statut,
+  .fiche-feuille {
+    animation: none;
+  }
+
+  .carte-plat:active:not(:disabled),
+  .puce-jour:active,
+  .carte-statut:active {
+    transform: none;
+  }
+}
