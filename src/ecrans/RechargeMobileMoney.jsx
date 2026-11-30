@@ -1,4 +1,4 @@
-// Écran de recharge Mobile Money (élève ou parent) : opérateur, numéro, montant rapide ou libre (500 à 50 000 F).
+// Écran de recharge Mobile Money (élève ou parent) : montant rapide ou libre (500 à 50 000 F) d'abord, puis opérateur et numéro.
 // Paiement réel : redirection vers la page CinetPay. Paiement simulé (démo) : attente de 2 secondes puis recharge via la RPC.
 import { useEffect, useState } from 'react'
 import {
@@ -122,41 +122,6 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
       <form className="pile" onSubmit={payer}>
         <fieldset className="groupe-choix">
-          <legend className="libelle-groupe">{pourParent ? 'Choisissez un moyen de paiement' : 'Choisis un moyen de paiement'}</legend>
-          <div className="tuiles-3">
-            {OPERATEURS.map((nomOperateur) => (
-              <label key={nomOperateur} className="tuile-paiement">
-                <input
-                  type="radio"
-                  name="operateur"
-                  value={nomOperateur}
-                  checked={operateur === nomOperateur}
-                  onChange={() => setOperateur(nomOperateur)}
-                  disabled={paiementEnCours}
-                />
-                {nomOperateur}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="champ">
-          <label htmlFor="numero-mobile-money">Numéro {operateur}</label>
-          <input
-            id="numero-mobile-money"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            placeholder="07 08 09 10 11"
-            value={formaterNumero(numero)}
-            onChange={(e) => setNumero(e.target.value)}
-            disabled={paiementEnCours}
-            required
-          />
-          <span className="champ-message">10 chiffres, sans l’indicatif +225.</span>
-        </div>
-
-        <fieldset className="groupe-choix">
           <legend className="libelle-groupe">Montant de la recharge</legend>
           <div className="tuiles-3">
             {MONTANTS_RAPIDES.map((valeur) => (
@@ -191,6 +156,41 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
               ? erreurMontant
               : `En F, de ${formaterMontant(MONTANT_MIN_RECHARGE)} à ${formaterMontant(MONTANT_MAX_RECHARGE)} par recharge.`}
           </span>
+        </div>
+
+        <fieldset className="groupe-choix">
+          <legend className="libelle-groupe">{pourParent ? 'Choisissez un moyen de paiement' : 'Choisis un moyen de paiement'}</legend>
+          <div className="tuiles-3">
+            {OPERATEURS.map((nomOperateur) => (
+              <label key={nomOperateur} className="tuile-paiement">
+                <input
+                  type="radio"
+                  name="operateur"
+                  value={nomOperateur}
+                  checked={operateur === nomOperateur}
+                  onChange={() => setOperateur(nomOperateur)}
+                  disabled={paiementEnCours}
+                />
+                {nomOperateur}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="champ">
+          <label htmlFor="numero-mobile-money">Numéro {operateur}</label>
+          <input
+            id="numero-mobile-money"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="07 08 09 10 11"
+            value={formaterNumero(numero)}
+            onChange={(e) => setNumero(e.target.value)}
+            disabled={paiementEnCours}
+            required
+          />
+          <span className="champ-message">10 chiffres, sans l’indicatif +225.</span>
         </div>
 
         <button type="submit" className="btn btn-centre" disabled={paiementEnCours || !numeroOk || Boolean(erreurMontant)}>

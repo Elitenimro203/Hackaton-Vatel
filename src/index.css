@@ -5379,3 +5379,27 @@ button.rappel-ligne {
 .pilotage .favori-note {
   font-size: 18px;
 }
+
+/* Parent : solde de l'enfant sur une ligne, profil alimentaire résumé */
+.solde-ligne-enfant {
+  background: var(--carte-2);
+}
+
+.ligne-profil-enfant {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--creme-2);
+}
+
+.ligne-profil-enfant .icone {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--feuille);
+}
+
+.carte-enfant .repli {
+  background: var(--carte-2);
+}
