@@ -6,6 +6,7 @@ import FormulaireMotDePasseOublie from '../composants/FormulaireMotDePasseOublie
 import Icone from '../composants/Icone'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
 import { MODE_DEMO, NOM_ETABLISSEMENT } from '../lib/etablissement'
+import { VERSION_APPLI } from '../lib/version'
 
 const ATOUTS = [
   { icone: 'pousse', texte: 'Moins de gaspillage' },
@@ -105,6 +106,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
           <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
             Confidentialité
           </button>
+          <span className="version-appli">{VERSION_APPLI}</span>
         </footer>
       </div>
       {politiqueOuverte && <FenetreConfidentialite onFermer={() => setPolitiqueOuverte(false)} />}

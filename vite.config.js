@@ -1,9 +1,18 @@
-// Configuration Vite : React + appli installable (PWA) avec le menu et les photos gardés pour le mode hors ligne.
+// Configuration Vite : React + appli installable (PWA) avec le menu et les photos gardés pour le mode hors ligne, et numéro de version (commit + date) gravé au build.
 import react from '@vitejs/plugin-react'
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Sur Vercel, le commit déployé ; en local, « local »
+const COMMIT = (process.env.VERCEL_GIT_COMMIT_SHA || 'local').slice(0, 7)
+const DATE_BUILD = new Date().toISOString()
+
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_VERSION_COMMIT': JSON.stringify(COMMIT),
+    'import.meta.env.VITE_VERSION_DATE': JSON.stringify(DATE_BUILD),
+  },
   plugins: [
     react(),
     VitePWA({
