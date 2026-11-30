@@ -32,7 +32,7 @@ Audit de CantiJuste du point de vue d'un acheteur (école, groupe scolaire, entr
 
 | Restant | Pourquoi pas maintenant |
 | --- | --- |
-| **Paiement Mobile Money réel** | Demande un contrat avec un agrégateur (CinetPay, Wave Business…) et ses clés : décision commerciale. Le verrou du point 1 rend l'appli sûre en attendant. |
+| **Paiement Mobile Money réel** | Intégration CinetPay faite (chantier 1). Reste à la tester avec un vrai compte marchand : le bac à sable de CinetPay est annoncé indisponible. |
 | **Type élève / employé déclaré par l'utilisateur** (1 000 F au lieu de 1 500 F) | Il faut une liste des inscrits fournie par l'établissement ou une validation admin : à concevoir avec le premier client. |
 | **Gestion de l'équipe** (donner le rôle admin ou comptoir) | Se fait en SQL. Un écran est simple, mais touche aux droits : à valider avant. |
 | **Données personnelles** (allergies d'enfants) | Mentions légales, consentement parental, durée de conservation, déclaration à l'ARTCI (loi ivoirienne 2013-450) : texte juridique à faire relire. |
@@ -43,7 +43,7 @@ Audit de CantiJuste du point de vue d'un acheteur (école, groupe scolaire, entr
 
 ## 4. Les 5 chantiers qui augmentent le plus la valeur de revente
 
-1. **Paiement réel par agrégateur** (Wave, Orange Money, MTN via CinetPay ou équivalent) avec webhook côté serveur. C'est la condition pour qu'une école l'utilise vraiment, et la base d'un revenu par transaction.
+1. ✅ *Fait (CinetPay).* **Paiement réel par agrégateur** (Wave, Orange Money, MTN via CinetPay ou équivalent) avec webhook côté serveur. C'est la condition pour qu'une école l'utilise vraiment, et la base d'un revenu par transaction.
 2. **Multi-établissements** : une seule installation pour plusieurs cantines (colonne `etablissement_id` + RLS par établissement, admin de groupe). Transforme un projet « une école » en produit SaaS vendable à un groupe ou à un prestataire de restauration.
 3. **Inscription contrôlée** : import de la liste des élèves et employés par l'établissement (CSV), tarifs par catégorie, code d'activation. Supprime la fraude au tarif et le travail de saisie.
 4. **Export comptable et facturation** : journal des encaissements et remboursements, rapprochement Mobile Money, facture mensuelle employeur pour les repas des employés. C'est ce que demande un intendant ou un DAF.

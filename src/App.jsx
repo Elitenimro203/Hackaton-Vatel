@@ -5,6 +5,8 @@ import { useTempsReel } from './lib/useTempsReel'
 import { useToast } from './composants/useToast'
 import EnTete from './composants/EnTete'
 import BandeauHorsLigne from './composants/BandeauHorsLigne'
+import SuiviPaiement from './composants/SuiviPaiement'
+import { oublierTransactionDeRetour, transactionDeRetour } from './lib/paiements'
 import Accueil from './ecrans/Accueil'
 import Inscription from './ecrans/Inscription'
 import NouveauMotDePasse from './ecrans/NouveauMotDePasse'
@@ -42,6 +44,8 @@ export default function App() {
   const [erreurProfil, setErreurProfil] = useState(null)
   const [afficherInscription, setAfficherInscription] = useState(false)
   const [recuperationMotDePasse, setRecuperationMotDePasse] = useState(ouvertDepuisLienRecuperation)
+  // Retour de la page de paiement Mobile Money (?paiement=…) : on suit le paiement en haut de l'écran
+  const [transactionRetour, setTransactionRetour] = useState(transactionDeRetour)
 
   const idUtilisateur = session?.user?.id ?? null
 
@@ -64,6 +68,11 @@ export default function App() {
 
   // Le solde et le rôle se mettent à jour tout seuls quand la ligne du profil change
   useTempsReel(idUtilisateur ? 'profiles' : null, rechargerProfil, idUtilisateur ? `id=eq.${idUtilisateur}` : null)
+
+  function fermerSuiviPaiement() {
+    oublierTransactionDeRetour()
+    setTransactionRetour(null)
+  }
 
   if (session === undefined) return <EcranChargement />
 
@@ -117,6 +126,14 @@ export default function App() {
     <main className={profil.role === 'admin' ? 'page-admin' : 'page'}>
       <BandeauHorsLigne />
       <EnTete profil={profil} afficherToast={afficherToast} />
+      {transactionRetour && (profil.role === 'eleve' || profil.role === 'parent') && (
+        <SuiviPaiement
+          transactionId={transactionRetour}
+          pourParent={profil.role === 'parent'}
+          afficherToast={afficherToast}
+          onFermer={fermerSuiviPaiement}
+        />
+      )}
       {EcranRole ? (
         <Suspense fallback={<Squelette />}>
           <EcranRole profil={profil} afficherToast={afficherToast} onProfilModifie={rechargerProfil} />
