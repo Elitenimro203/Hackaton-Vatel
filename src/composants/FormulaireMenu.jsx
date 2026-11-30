@@ -7,6 +7,7 @@ import { enregistrerMenu, preparerMenu, PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_
 import { chargerIngredients, chargerRecette, enregistrerRecette, preparerRecette } from '../lib/stocks'
 import SectionRecette from './SectionRecette'
 import Icone from './Icone'
+import BlocReplie from './BlocReplie'
 import '../allergies.css'
 
 // formule : un autre plat du même jour, pour reprendre l'entrée, le dessert et la boisson d'un nouveau plat
@@ -45,22 +46,6 @@ function CasesContenu({ id, titre, valeurs, onBasculer }) {
         ))}
       </div>
     </div>
-  )
-}
-
-// Bloc replié par défaut (régimes, remplacement, recette) : le titre et un résumé restent visibles
-function BlocReplie({ titre, resume, children }) {
-  return (
-    <details className="repli">
-      <summary className="repli-titre">
-        <span>
-          <span className="sous-titre">{titre}</span>
-          {resume && <span className="mention">{resume}</span>}
-        </span>
-        <Icone nom="chevron-bas" className="repli-icone" />
-      </summary>
-      <div className="pile repli-contenu">{children}</div>
-    </details>
   )
 }
 

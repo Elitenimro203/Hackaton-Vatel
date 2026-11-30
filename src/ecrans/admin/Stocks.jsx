@@ -1,9 +1,11 @@
-// Onglet admin « Stocks » (charte 11.1) : liste de courses pour le prochain service, une carte par ingrédient avec sa jauge, livraisons, en temps réel.
+// Onglet admin « Stocks » (charte 11.1) : résumé des courses, une carte par ingrédient à commander, les autres sur une ligne, livraisons repliées, en temps réel.
 import { useCallback, useEffect, useState } from 'react'
 import { chargerBesoins, chargerDernieresLivraisons } from '../../lib/stocks'
 import { ajouterJours, dateDuJour, formaterDate, formaterDateHeure, formaterQuantite } from '../../lib/formatage'
 import { useTempsReel } from '../../lib/useTempsReel'
 import CarteIngredient from '../../composants/CarteIngredient'
+import LigneIngredient from '../../composants/LigneIngredient'
+import BlocReplie from '../../composants/BlocReplie'
 import FenetreLivraison from '../../composants/FenetreLivraison'
 import Vide from '../../composants/Vide'
 import Icone from '../../composants/Icone'
@@ -44,6 +46,7 @@ export default function Stocks({ afficherToast }) {
   const repas = Math.max(0, ...besoins.map((ligne) => ligne.repas))
   const libelleJour = libelleDuJour(jour)
   const acommander = besoins.filter((ligne) => ligne.statut !== 'ok')
+  const enStock = besoins.filter((ligne) => ligne.statut === 'ok')
 
   function apresLivraison() {
     setIngredientLivraison(null)
@@ -95,51 +98,52 @@ export default function Stocks({ afficherToast }) {
             <section className="carte-vedette carte-courses" aria-labelledby="titre-courses">
               <span className="surtitre texte-alerte">À commander</span>
               <h2 id="titre-courses" className="titre-courses">
-                <Icone nom="alerte" />
                 {acommander.length} ingrédient{acommander.length > 1 ? 's' : ''} à commander
               </h2>
-              <ul className="liste-courses">
-                {acommander.map((ligne) => (
-                  <li key={ligne.ingredient_id} className="ligne-course">
-                    <span>
-                      <strong>{ligne.nom}</strong>
-                      <span className="aide">
-                        {' '}
-                        {Number(ligne.manque) > 0
-                          ? `— il manque ${formaterQuantite(ligne.manque, ligne.unite)}`
-                          : `— stock bas : ${formaterQuantite(ligne.quantite, ligne.unite)} restants`}
-                      </span>
-                    </span>
-                    <button type="button" className="btn btn-petit btn-secondaire" onClick={() => setIngredientLivraison(ligne)}>
-                      Commander
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <p className="aide">{acommander.map((ligne) => ligne.nom).join(' · ')}</p>
             </section>
           ) : (
             <section className="carte-vedette carte-courses carte-courses-ok">
-              <span className="surtitre texte-feuille">Tout est prêt pour demain</span>
+              <span className="surtitre texte-feuille">Tout est prêt</span>
               <h2 className="titre-courses"><Icone nom="coche-ronde" className="icone-feuille" /> Aucun ingrédient à commander</h2>
               <p className="aide">Les stocks couvrent toutes les réservations {libelleJour}.</p>
             </section>
           )}
 
-          <ul className="stocks-grille">
-            {besoins.map((ligne) => (
-              <CarteIngredient
-                key={ligne.ingredient_id}
-                ingredient={ligne}
-                libelleJour={libelleJour}
-                onLivraison={setIngredientLivraison}
-              />
-            ))}
-          </ul>
+          {acommander.length > 0 && (
+            <ul className="stocks-grille">
+              {acommander.map((ligne) => (
+                <CarteIngredient
+                  key={ligne.ingredient_id}
+                  ingredient={ligne}
+                  libelleJour={libelleJour}
+                  onLivraison={setIngredientLivraison}
+                />
+              ))}
+            </ul>
+          )}
 
-          <section className="carte pilotage-carte" aria-labelledby="titre-livraisons">
-            <h2 id="titre-livraisons" className="titre-pilotage">Les dernières livraisons</h2>
+          {enStock.length > 0 && (
+            <section className="pile-serree" aria-labelledby="titre-en-stock">
+              <div className="titre-section">
+                <h2 id="titre-en-stock">En stock</h2>
+                <span className="mention">{enStock.length} ingrédient{enStock.length > 1 ? 's' : ''}</span>
+              </div>
+              <ul className="carte liste-ingredients">
+                {enStock.map((ligne) => (
+                  <LigneIngredient key={ligne.ingredient_id} ingredient={ligne} onLivraison={setIngredientLivraison} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <BlocReplie
+            carte
+            titre="Dernières livraisons"
+            resume={livraisons.length === 0 ? 'Aucune pour l’instant' : `${livraisons.length} enregistrée${livraisons.length > 1 ? 's' : ''}`}
+          >
             {livraisons.length === 0 ? (
-              <p className="aide">Aucune livraison enregistrée. Touchez « Livraison » sur un ingrédient quand il arrive.</p>
+              <p className="aide">Touchez « + » sur un ingrédient quand une livraison arrive.</p>
             ) : (
               <ul className="liste-livraisons">
                 {livraisons.map((livraison) => (
@@ -155,7 +159,7 @@ export default function Stocks({ afficherToast }) {
                 ))}
               </ul>
             )}
-          </section>
+          </BlocReplie>
         </>
       )}
 

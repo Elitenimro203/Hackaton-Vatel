@@ -5295,3 +5295,87 @@ button.rappel-ligne {
   font-size: 12px;
   font-weight: 800;
 }
+
+/* Admin allégé : ingrédients en stock sur une ligne, journée calme en une phrase, favoris compacts */
+.liste-ingredients {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+}
+
+.ligne-ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 120px) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  border-top: 1px solid var(--trait);
+}
+
+.ligne-ingredient:first-child {
+  border-top: 0;
+}
+
+.ligne-ingredient-nom {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ligne-ingredient-quantite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--creme-2);
+  text-align: right;
+}
+
+.ligne-ingredient-quantite .jauge {
+  height: 6px;
+}
+
+.ligne-ingredient .btn-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.ligne-calme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--feuille-fond);
+  color: var(--creme);
+  font-weight: 600;
+}
+
+.ligne-calme .icone {
+  color: var(--feuille);
+}
+
+.pilotage .favori {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.pilotage .favori-texte {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.pilotage .favori-texte .nom-plat {
+  flex-basis: 100%;
+  font-size: 18px;
+}
+
+.pilotage .favori-note {
+  font-size: 18px;
+}
