@@ -12,7 +12,28 @@ export function jetonDepuisQr(texte) {
   return trouve ? trouve[1].toLowerCase() : null
 }
 
-// Le navigateur sait-il lire un QR avec la caméra ? (Chrome sur Android : oui ; sinon on garde le clavier)
+// Le scan demande une caméra et une page sécurisée (https) ; sinon on garde le clavier
 export function scanDisponible() {
-  return typeof window !== 'undefined' && 'BarcodeDetector' in window && Boolean(navigator.mediaDevices?.getUserMedia)
+  return typeof window !== 'undefined' && window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia)
+}
+
+// Lecteur de QR : celui du navigateur quand il existe (Chrome Android, rapide), sinon jsQR chargée à la demande (iPhone, PC).
+// Renvoie une fonction (video) => [textes lus].
+export async function creerLecteurQr() {
+  if ('BarcodeDetector' in window) {
+    const detecteur = new window.BarcodeDetector({ formats: ['qr_code'] })
+    return async (video) => (await detecteur.detect(video)).map((trouve) => trouve.rawValue)
+  }
+  const { default: jsQR } = await import('jsqr')
+  const toile = document.createElement('canvas')
+  const contexte = toile.getContext('2d', { willReadFrequently: true })
+  return async (video) => {
+    if (!video.videoWidth) return []
+    toile.width = video.videoWidth
+    toile.height = video.videoHeight
+    contexte.drawImage(video, 0, 0)
+    const image = contexte.getImageData(0, 0, toile.width, toile.height)
+    const trouve = jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' })
+    return trouve ? [trouve.data] : []
+  }
 }
