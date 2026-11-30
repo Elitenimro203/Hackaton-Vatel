@@ -4,7 +4,6 @@ import {
   absencePossible,
   annulerReservation,
   chargerHistoriqueReservations,
-  etapeDuRepas,
   reservationFermee,
   signalerAbsence,
   statutAffiche,
@@ -12,11 +11,11 @@ import {
 import { chargerMesMouvements } from '../lib/mouvements'
 import { chargerMesAvis } from '../lib/avis'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
-import { dateDuJour, formaterDate, formaterMontant } from '../lib/formatage'
+import { dateDuJour, formaterDate, formaterMontant, prenomAffiche } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
-import TicketRetrait from '../composants/TicketRetrait'
-import SuiviRepas from '../composants/SuiviRepas'
+import TicketCompact from '../composants/TicketCompact'
+import CodeComptoir from '../composants/CodeComptoir'
 import NoterRepas from '../composants/NoterRepas'
 import Vide from '../composants/Vide'
 import ListeMouvements from '../composants/ListeMouvements'
@@ -42,6 +41,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
   const [annulationEnCours, setAnnulationEnCours] = useState(false)
   const [vue, setVue] = useState('tickets')
   const [tousLesMouvements, setTousLesMouvements] = useState(false)
+  const [ticketMontre, setTicketMontre] = useState(null)
   const aujourdhui = dateDuJour()
   const prixRepas = profil.type_usager === 'employe' ? PRIX_EMPLOYE_PAR_DEFAUT : PRIX_ELEVE_PAR_DEFAUT
 
@@ -102,6 +102,9 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
     )
     charger()
   }
+
+  // Fonction stable : le plein écran garde l'écran allumé tant qu'il est ouvert
+  const fermerCodeComptoir = useCallback(() => setTicketMontre(null), [])
 
   const nombreRepas = Math.floor(profil.solde / prixRepas)
   const mouvementsAffiches = tousLesMouvements ? mouvements : mouvements.slice(0, MOUVEMENTS_VISIBLES)
@@ -164,14 +167,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
 
       {!chargement && vue === 'tickets' && tickets.map((reservation) => (
         <div key={reservation.id} className="ticket-bloc">
-          <SuiviRepas etape={etapeDuRepas(reservation)} />
-          <TicketRetrait
-            plat={reservation.menus.plat}
-            jour={reservation.menus.jour}
-            code={reservation.code_retrait}
-            jeton={reservation.jeton_retrait}
-            creneau={reservation.creneau}
-          />
+          <TicketCompact reservation={reservation} onMontrer={setTicketMontre} />
           {!reservationFermee(reservation.menus.jour) && (
             <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
               Annuler · récupérer {formaterMontant(reservation.montant)}
@@ -262,6 +258,9 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
             </button>
           </div>
         </div>
+      )}
+      {ticketMontre && (
+        <CodeComptoir reservation={ticketMontre} prenom={prenomAffiche(profil.nom)} onFermer={fermerCodeComptoir} />
       )}
     </section>
   )

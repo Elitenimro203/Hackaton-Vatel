@@ -1,4 +1,4 @@
-// Guichet du comptoir : grand champ « Code de retrait » (servi dès le 4e chiffre) ou scan du QR du ticket, et grand résultat à côté.
+// Guichet du comptoir : gros bouton « Scanner un ticket » (QR) en premier, sinon champ « Code de retrait » servi dès le 4e chiffre, et grand résultat à côté.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { raisonScanIndisponible } from '../lib/qr'
 import ResultatService from './ResultatService'
@@ -40,6 +40,23 @@ export default function GuichetRetrait({ resultat, numeroResultat, enCours, onSe
   return (
     <section className="carte guichet" aria-label="Passage au comptoir">
       <form className="guichet-formulaire pile" onSubmit={valider}>
+        <button type="button" className={scanOuvert ? 'btn btn-secondaire' : 'btn'} aria-expanded={scanOuvert} onClick={() => setScanOuvert(!scanOuvert)}>
+          <Icone nom={scanOuvert ? 'clavier' : 'qr'} />
+          {scanOuvert ? 'Fermer le scanner' : 'Scanner un ticket'}
+        </button>
+        {scanOuvert && (
+          <ZoneScan
+            raison={raisonSansScan}
+            actif={!enCours}
+            derniereLecture={derniereLecture}
+            onJeton={scanner}
+            onImpossible={setRaisonSansScan}
+            onTaperCode={() => {
+              setScanOuvert(false)
+              champ.current?.focus()
+            }}
+          />
+        )}
         <div className="champ champ-code">
           <label htmlFor="code-retrait">Code de retrait</label>
           <input
@@ -57,26 +74,9 @@ export default function GuichetRetrait({ resultat, numeroResultat, enCours, onSe
             Tape les 4 chiffres du ticket CJ : le repas est servi tout de suite.
           </p>
         </div>
-        <button type="submit" className="btn" disabled={enCours || code.length !== 4}>
+        <button type="submit" className="btn btn-secondaire" disabled={enCours || code.length !== 4}>
           {enCours ? 'Vérification…' : 'Servir ce ticket'}
         </button>
-        <button type="button" className="btn btn-secondaire" aria-expanded={scanOuvert} onClick={() => setScanOuvert(!scanOuvert)}>
-          <Icone nom={scanOuvert ? 'clavier' : 'qr'} />
-          {scanOuvert ? 'Fermer le scanner' : 'Scanner le QR du ticket'}
-        </button>
-        {scanOuvert && (
-          <ZoneScan
-            raison={raisonSansScan}
-            actif={!enCours}
-            derniereLecture={derniereLecture}
-            onJeton={scanner}
-            onImpossible={setRaisonSansScan}
-            onTaperCode={() => {
-              setScanOuvert(false)
-              champ.current?.focus()
-            }}
-          />
-        )}
       </form>
 
       <ResultatService key={numeroResultat} resultat={resultat} />

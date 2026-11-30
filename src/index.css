@@ -5911,3 +5911,226 @@ body:has(.barre-commande) .toast {
     transform: none;
   }
 }
+
+/* =========================================================
+   48. TICKET ET SERVICE FAÇON APP DE COMMANDE
+   .ticket-compact       heure de passage en gros + étapes + QR et code côte à côte (toucher = plein écran)
+   .code-comptoir        code à montrer au comptoir, plein écran sur fond clair
+   .kpis-service         3 compteurs en direct en tête de l'onglet Service admin
+   ========================================================= */
+.ticket-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: linear-gradient(135deg, var(--carte-2), var(--carte));
+  color: var(--creme-3);
+}
+
+.ticket-compact-heure {
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  color: var(--creme);
+}
+
+.ticket-compact .suivi-repas {
+  margin: 8px 0 10px;
+}
+
+.ticket-compact-code {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--ticket);
+  color: var(--ticket-texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.ticket-compact-code:active {
+  transform: scale(0.98);
+}
+
+.ticket-compact-code .qr-cadre {
+  flex: 0 0 96px;
+  width: 96px;
+  margin: 0;
+  padding: 4px;
+}
+
+.ticket-compact-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ticket-compact-numero {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ticket-compact-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--piment);
+}
+
+.ticket-compact-action .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.code-comptoir {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px var(--marge);
+  background: var(--ticket);
+  color: var(--ticket-texte);
+  text-align: center;
+  animation: apparaitre 0.2s ease both;
+}
+
+.code-comptoir-fermer {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: var(--marge);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ticket-trait);
+  color: var(--ticket-texte);
+  cursor: pointer;
+}
+
+.code-comptoir-prenom {
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(44px, 14vw, 64px);
+  line-height: 1;
+}
+
+.code-comptoir-plat {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.code-comptoir .qr-cadre {
+  width: min(280px, 78vw);
+  margin: 10px auto;
+}
+
+.code-comptoir-numero {
+  font-size: clamp(40px, 13vw, 56px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* Service admin : 3 compteurs en direct */
+.kpis-service {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpi-service {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--trait);
+  border-radius: 18px;
+  background: var(--carte);
+}
+
+.kpi-service strong {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--creme);
+}
+
+.kpi-service span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--creme-3);
+}
+
+.kpi-service-ok strong {
+  color: var(--feuille);
+}
+
+.kpi-service-attente strong {
+  color: var(--safran);
+}
+
+.service-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.service-entete .admin-titre {
+  margin: 0;
+}
+
+.service-direct {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--feuille-fond);
+  color: var(--feuille);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.service-direct::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--feuille);
+  animation: pulsation 1.6s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  50% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-comptoir,
+  .service-direct::before {
+    animation: none;
+  }
+}
