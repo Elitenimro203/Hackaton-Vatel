@@ -1,6 +1,6 @@
 // Appels Supabase du profil alimentaire (allergies, régime, autre allergie) : modification par l'élève ou son parent, et convives à surveiller pour la cuisine.
 import { supabase } from './supabaseClient'
-import { avecNomPropre } from './formatage'
+import { ajouterJours, avecNomPropre } from './formatage'
 import { traduireErreur } from './authentification'
 
 // Enregistre allergies, régime et autre allergie. Renvoie null si c'est fait, sinon le message d'erreur en français
@@ -33,6 +33,20 @@ export async function chargerProchainJourDeService(aujourdhui) {
     .order('jour', { ascending: true })
     .limit(1)
   return { jour: data?.[0]?.jour || aujourdhui, erreur: error ? traduireErreur(error) : null }
+}
+
+// Les deux prochains jours avec un menu, en une seule requête (plusieurs plats par jour : on garde les jours distincts)
+export async function chargerDeuxProchainsJoursDeService(aujourdhui) {
+  const { data, error } = await supabase
+    .from('menus')
+    .select('jour')
+    .eq('retire', false)
+    .gte('jour', aujourdhui)
+    .order('jour', { ascending: true })
+    .limit(20)
+  const jours = [...new Set((data || []).map((ligne) => ligne.jour))]
+  const prochain = jours[0] || aujourdhui
+  return { prochain, suivant: jours[1] || ajouterJours(prochain, 1), erreur: error ? traduireErreur(error) : null }
 }
 
 // Admin : convives à surveiller ce jour-là (allergies, régime, autre allergie), avec le plat choisi et ce qui pose problème

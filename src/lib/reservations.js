@@ -18,6 +18,18 @@ export function statutAffiche(reservation) {
   return STATUTS_RESERVATION[reservation.statut === 'reservee' && jourPasse ? 'non_retire' : reservation.statut]
 }
 
+// Réservations actives de l'élève entre deux jours : se lance en même temps que les menus (pas besoin de leurs id)
+export async function chargerMesReservationsEntre(idEleve, jourDebut, jourFin) {
+  const { data, error } = await supabase
+    .from('reservations')
+    .select('id, menu_id, statut, code_retrait, jeton_retrait, creneau')
+    .eq('eleve_id', idEleve)
+    .neq('statut', 'annulee')
+    .gte('jour', jourDebut)
+    .lte('jour', jourFin)
+  return { reservations: data || [], erreur: error ? traduireErreur(error) : null }
+}
+
 // Réservations actives (réservées ou servies) de l'élève pour ces menus
 export async function chargerMesReservations(idEleve, idsMenus) {
   if (idsMenus.length === 0) return { reservations: [], erreur: null }

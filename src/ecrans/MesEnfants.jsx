@@ -7,6 +7,7 @@ import { decrireAllergenes, resumerProfil } from '../lib/allergenes'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { SEUIL_SOLDE_BAS, soldeEstBas } from '../lib/recharges'
 import { useTempsReel } from '../lib/useTempsReel'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import CarteCantine from '../composants/CarteCantine'
 import CarteProfilAlimentaire from '../composants/CarteProfilAlimentaire'
 import Icone from '../composants/Icone'
@@ -194,18 +195,23 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
   )
 }
 
+// La mémoire est vidée à la déconnexion : une clé fixe suffit pour le parent connecté
+const CLE_MEMOIRE = 'mes-enfants'
+
 export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies }) {
-  const [enfants, setEnfants] = useState([])
-  const [alertes, setAlertes] = useState([])
-  const [chargement, setChargement] = useState(true)
+  const [enfants, setEnfants] = useState(() => lireMemoire(CLE_MEMOIRE)?.enfants ?? [])
+  const [alertes, setAlertes] = useState(() => lireMemoire(CLE_MEMOIRE)?.alertes ?? [])
+  const [chargement, setChargement] = useState(() => !lireMemoire(CLE_MEMOIRE))
   const [erreur, setErreur] = useState(null)
   const [formulaireOuvert, setFormulaireOuvert] = useState(false)
   const [aDelier, setADelier] = useState(null)
   const [delierEnCours, setDelierEnCours] = useState(false)
 
   const charger = useCallback(async () => {
-    const resultatEnfants = await chargerEnfants()
-    const resultatAlertes = await chargerAlertes()
+    const [resultatEnfants, resultatAlertes] = await Promise.all([chargerEnfants(), chargerAlertes()])
+    if (!resultatEnfants.erreur && !resultatAlertes.erreur) {
+      ecrireMemoire(CLE_MEMOIRE, { enfants: resultatEnfants.enfants, alertes: resultatAlertes.alertes })
+    }
     setEnfants(resultatEnfants.enfants)
     setAlertes(resultatAlertes.alertes)
     setErreur(resultatEnfants.erreur || resultatAlertes.erreur)

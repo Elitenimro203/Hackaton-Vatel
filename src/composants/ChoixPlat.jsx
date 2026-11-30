@@ -14,7 +14,7 @@ export default function ChoixPlat({ menu, profil, etat = 'libre', onOuvrir }) {
   return (
     <button type="button" className={classes} onClick={() => onOuvrir(menu)} disabled={etat === 'autre'}>
       <span className="choix-plat-vignette">
-        {menu.photo_url ? <img src={menu.photo_url} alt="" loading="lazy" /> : <Icone nom="a-table" />}
+        {menu.photo_url ? <img src={menu.photo_url} alt="" loading="lazy" decoding="async" /> : <Icone nom="a-table" />}
       </span>
       <span className="choix-plat-texte">
         <span className="nom-plat choix-plat-nom">{menu.plat}</span>
