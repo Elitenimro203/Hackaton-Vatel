@@ -312,6 +312,46 @@ begin
   perform pg_temp.verifier((reponse ->> 'ok')::boolean is not true, 'un élève ne peut pas marquer un repas servi');
 end $$;
 
+-- Retrait par le QR : le jeton aléatoire ouvre la même carte que le code, et seulement le jour du repas
+do $$
+declare
+  admin     uuid := 'a0000000-0000-0000-0000-000000000001';
+  convive   uuid := 'e0000000-0000-0000-0000-000000000003';
+  aujourdhui date := (now() at time zone 'Africa/Abidjan')::date;
+  menu_jour bigint;
+  jeton_jour text;
+  jeton_passe text;
+  par_jeton jsonb;
+  par_code  jsonb;
+begin
+  update public.profiles set allergies = '{lait}' where id = convive;
+  insert into public.menus (jour, plat, prix, prix_employe, allergenes)
+  values (aujourdhui, 'Plat test du jour', 1000, 1500, '{lait}') returning id into menu_jour;
+  insert into public.reservations (eleve_id, menu_id, jour, code_retrait, montant)
+  values (convive, menu_jour, aujourdhui, '4321', 1000) returning jeton_retrait into jeton_jour;
+  insert into public.reservations (eleve_id, menu_id, jour, code_retrait, montant)
+  values (convive, (select id from menus_test where cle = 'passe'), aujourdhui - 3, '4322', 1000) returning jeton_retrait into jeton_passe;
+
+  perform pg_temp.verifier(jeton_jour ~ '^[0-9a-f]{32}$' and jeton_jour <> jeton_passe, 'chaque réservation a son propre jeton de 32 caractères');
+
+  perform pg_temp.connecter(convive);
+  par_jeton := public.lire_ticket_jeton(jeton_jour);
+  perform pg_temp.connecter(null);
+  perform pg_temp.verifier(par_jeton ->> 'resultat' = 'refuse', 'un élève ne peut pas lire un ticket par son jeton');
+
+  perform pg_temp.connecter(admin);
+  par_jeton := public.lire_ticket_jeton(jeton_jour);
+  par_code := public.lire_ticket('4321');
+  perform pg_temp.verifier(par_jeton = par_code and par_jeton ->> 'resultat' = 'a_remettre', 'le jeton ouvre la même carte que le code');
+  perform pg_temp.verifier(par_jeton -> 'risques' = '["lait"]'::jsonb, 'l''alerte allergie est la même que par le code');
+  perform pg_temp.verifier(public.lire_ticket_jeton('0123456789abcdef0123456789abcdef') ->> 'resultat' = 'inconnu', 'un jeton inventé est refusé');
+  perform pg_temp.verifier(public.lire_ticket_jeton('CJ:4321') ->> 'resultat' = 'inconnu', 'un ancien QR avec le code seul ne passe pas par le jeton');
+  perform pg_temp.verifier(public.lire_ticket_jeton(jeton_passe) ->> 'resultat' = 'pas_aujourdhui', 'un ticket d''un autre jour est refusé');
+  perform public.marquer_servie('4321');
+  perform pg_temp.verifier(public.lire_ticket_jeton(jeton_jour) ->> 'resultat' = 'deja_servi', 'un ticket déjà retiré est refusé');
+  perform pg_temp.connecter(null);
+end $$;
+
 -- ---------------------------------------------------------------------
 -- 8. INSCRIPTION CONTRÔLÉE
 -- ---------------------------------------------------------------------

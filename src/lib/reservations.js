@@ -22,7 +22,7 @@ export async function chargerMesReservations(idEleve, idsMenus) {
   if (idsMenus.length === 0) return { reservations: [], erreur: null }
   const { data, error } = await supabase
     .from('reservations')
-    .select('id, menu_id, statut, code_retrait, creneau')
+    .select('id, menu_id, statut, code_retrait, jeton_retrait, creneau')
     .eq('eleve_id', idEleve)
     .neq('statut', 'annulee')
     .in('menu_id', idsMenus)
@@ -43,7 +43,7 @@ function platReserve(reservation) {
 export async function chargerHistoriqueReservations(idEleve) {
   const { data, error } = await supabase
     .from('reservations')
-    .select('id, menu_id, statut, code_retrait, montant, alternative, creneau, cree_le, menus(jour, plat, photo_url, plat_alternatif, photo_alternative)')
+    .select('id, menu_id, statut, code_retrait, jeton_retrait, montant, alternative, creneau, cree_le, menus(jour, plat, photo_url, plat_alternatif, photo_alternative)')
     .eq('eleve_id', idEleve)
     .order('cree_le', { ascending: false })
     .limit(30)

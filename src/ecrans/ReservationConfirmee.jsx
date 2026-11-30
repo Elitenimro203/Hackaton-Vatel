@@ -56,7 +56,7 @@ export default function ReservationConfirmee({ menu, profil, onVoirMesRepas }) {
       )}
 
       {reservation && (
-        <TicketRetrait plat={menu.plat} jour={menu.jour} code={reservation.code_retrait} creneau={reservation.creneau} />
+        <TicketRetrait plat={menu.plat} jour={menu.jour} code={reservation.code_retrait} jeton={reservation.jeton_retrait} creneau={reservation.creneau} />
       )}
 
       <p className="aide centre">
