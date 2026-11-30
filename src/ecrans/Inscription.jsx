@@ -1,9 +1,10 @@
-// Création de compte : prénom, nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin).
+// Création de compte : prénom, nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin), avec un message clair pour ce qui manque.
 import { useState } from 'react'
 import { creerCompte } from '../lib/authentification'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
 import { formaterMontant } from '../lib/formatage'
 import Icone from '../composants/Icone'
+import ChampMotDePasse from '../composants/ChampMotDePasse'
 
 const PROFILS = [
   { valeur: 'eleve', titre: 'Élève', detail: `${formaterMontant(1000)} / repas` },
@@ -22,9 +23,20 @@ export default function Inscription({ onRetour, afficherToast }) {
   const [consentement, setConsentement] = useState(false)
   const [politiqueOuverte, setPolitiqueOuverte] = useState(false)
 
+  // Le premier point qui manque, dit simplement (le bouton reste actif pour qu'on sache quoi corriger)
+  function pointManquant() {
+    if (!prenom.trim() || !nom.trim()) return 'Écris ton prénom et ton nom.'
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'Écris une adresse e-mail valide.'
+    if (motDePasse.length < 8) return 'Ton mot de passe doit faire au moins 8 caractères.'
+    if (!consentement) return 'Coche la case sur tes données pour continuer.'
+    return null
+  }
+
   async function inscrire(evenement) {
     evenement.preventDefault()
-    setErreur(null)
+    const manque = pointManquant()
+    setErreur(manque)
+    if (manque) return
     setEnvoiEnCours(true)
     const resultat = await creerCompte({ prenom, nom, email, motDePasse, profil, consentement })
     setEnvoiEnCours(false)
@@ -40,7 +52,7 @@ export default function Inscription({ onRetour, afficherToast }) {
   }
 
   return (
-    <main className="page">
+    <main className="page page-inscription">
       <header className="entete">
         <button type="button" className="btn-retour" onClick={onRetour} aria-label="Retour à la connexion">
           <Icone nom="retour" />
@@ -86,31 +98,29 @@ export default function Inscription({ onRetour, afficherToast }) {
 
         <div className="champ">
           <label htmlFor="email-inscription">Ton adresse e-mail</label>
-          <input
-            id="email-inscription"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="awa.kone@exemple.ci"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <div className="champ-icone">
+            <Icone nom="mail" />
+            <input
+              id="email-inscription"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="awa.kone@exemple.ci"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
         </div>
 
-        <div className="champ">
-          <label htmlFor="mdp-inscription">Ton mot de passe</label>
-          <input
-            id="mdp-inscription"
-            type="password"
-            autoComplete="new-password"
-            placeholder="8 caractères minimum"
-            minLength={8}
-            value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
-            required
-          />
-        </div>
+        <ChampMotDePasse
+          id="mdp-inscription"
+          libelle="Ton mot de passe"
+          valeur={motDePasse}
+          onChange={setMotDePasse}
+          autoComplete="new-password"
+          placeholder="8 caractères minimum"
+        />
 
         <div className="champ">
           <span className="champ-libelle" id="titre-profil">Tu es…</span>
@@ -133,8 +143,11 @@ export default function Inscription({ onRetour, afficherToast }) {
 
         {erreur && (
           <div className="alerte alerte-erreur" role="alert">
-            <strong>Inscription impossible</strong>
-            <p>{erreur}</p>
+            <Icone nom="alerte" />
+            <div>
+              <strong>Inscription impossible</strong>
+              <p>{erreur}</p>
+            </div>
           </div>
         )}
 
@@ -148,7 +161,7 @@ export default function Inscription({ onRetour, afficherToast }) {
           </span>
         </label>
 
-        <button type="submit" className="btn" disabled={envoiEnCours || !prenom || !nom || !email || !motDePasse || !consentement}>
+        <button type="submit" className="btn" disabled={envoiEnCours}>
           {envoiEnCours ? 'Création…' : 'Créer mon compte'}
         </button>
       </form>

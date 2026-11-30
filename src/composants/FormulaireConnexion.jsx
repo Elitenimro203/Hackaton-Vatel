@@ -12,6 +12,10 @@ export default function FormulaireConnexion({ email, onEmail, occupe, onOccupe, 
   async function connecter(evenement) {
     evenement.preventDefault()
     setErreur(null)
+    if (!email.trim() || !motDePasse) {
+      setErreur(!email.trim() ? 'Écris ton adresse e-mail.' : 'Écris ton mot de passe.')
+      return
+    }
     setEnvoiEnCours(true)
     onOccupe(true)
     const message = await seConnecter(email, motDePasse)
@@ -67,7 +71,7 @@ export default function FormulaireConnexion({ email, onEmail, occupe, onOccupe, 
         </div>
       )}
 
-      <button type="submit" className="btn" disabled={occupe || !email || !motDePasse}>
+      <button type="submit" className="btn" disabled={occupe}>
         {envoiEnCours ? 'Connexion…' : 'Se connecter'}
       </button>
 
