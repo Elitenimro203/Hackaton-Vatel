@@ -14,6 +14,10 @@ update public.profiles set role = 'parent' where email = 'parent.demo@cantijuste
 update public.profiles set role = 'admin' where email = 'admin.demo@cantijuste.ci';
 update public.profiles set role = 'cantine' where email = 'cantine.demo@cantijuste.ci';
 
+-- Noms « Prénom Nom » (l'appli salue par le premier mot) ; corrige l'ancien ordre « Bakayoko Sania »
+update public.profiles set nom = 'Sania Bakayoko' where email = 'eleve.demo@cantijuste.ci' and lower(trim(nom)) in ('bakayoko sania', '');
+update public.profiles set nom = 'Adèle Gbané' where email = 'cantine.demo@cantijuste.ci' and nom <> 'Adèle Gbané';
+
 insert into public.liens_parent (parent_id, eleve_id)
 select parent.id, eleve.id
 from public.profiles parent, public.profiles eleve

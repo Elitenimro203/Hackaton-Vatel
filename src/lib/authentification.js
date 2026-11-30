@@ -49,8 +49,10 @@ export async function seConnecter(email, motDePasse) {
 }
 
 // profil : 'eleve' | 'employe' | 'parent' (jamais admin, donné à la main en SQL)
-export async function creerCompte({ nom, email, motDePasse, profil, consentement }) {
-  if (nom.trim().length < 2) return { erreur: 'Écris ton nom complet.' }
+// Le nom est enregistré « Prénom Nom » : le premier mot sert partout à saluer la personne
+export async function creerCompte({ prenom, nom, email, motDePasse, profil, consentement }) {
+  if (prenom.trim().length < 2) return { erreur: 'Écris ton prénom.' }
+  if (nom.trim().length < 2) return { erreur: 'Écris ton nom de famille.' }
   if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
     return { erreur: 'Le mot de passe doit faire au moins 8 caractères.' }
   }
@@ -62,7 +64,7 @@ export async function creerCompte({ nom, email, motDePasse, profil, consentement
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password: motDePasse,
-    options: { data: { nom: nom.trim(), role, type_usager: typeUsager, consentement: 'true' } },
+    options: { data: { nom: `${prenom.trim()} ${nom.trim()}`, role, type_usager: typeUsager, consentement: 'true' } },
   })
   if (error) return { erreur: traduireErreur(error) }
   return { erreur: null, connecte: Boolean(data.session) }
