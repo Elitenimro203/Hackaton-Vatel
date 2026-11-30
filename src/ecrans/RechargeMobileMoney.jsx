@@ -1,5 +1,6 @@
-// Faux écran de paiement Mobile Money (élève ou parent) : opérateur, numéro, montant rapide ou libre (500 à 50 000 F), attente de 2 secondes, puis recharge via la RPC.
-import { useState } from 'react'
+// Écran de recharge Mobile Money (élève ou parent) : opérateur, numéro, montant rapide ou libre (500 à 50 000 F).
+// Paiement réel : redirection vers la page CinetPay. Paiement simulé (démo) : attente de 2 secondes puis recharge via la RPC.
+import { useEffect, useState } from 'react'
 import {
   DUREE_SIMULATION,
   MONTANT_MAX_RECHARGE,
@@ -13,6 +14,7 @@ import {
   soldeEstBas,
   verifierMontantRecharge,
 } from '../lib/recharges'
+import { demarrerPaiementReel, lirePaiementSimule } from '../lib/paiements'
 import { formaterMontant, formaterNombre } from '../lib/formatage'
 import Icone from '../composants/Icone'
 import '../reservation.css'
@@ -28,6 +30,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   const [montantLibre, setMontantLibre] = useState('')
   const [numero, setNumero] = useState('')
   const [paiementEnCours, setPaiementEnCours] = useState(false)
+  const [paiementSimule, setPaiementSimule] = useState(true)
   const prenom = (beneficiaire.nom || '').trim().split(' ')[0] || (pourParent ? 'Votre enfant' : 'Toi')
   const soldeBas = soldeEstBas(beneficiaire.solde)
   const numeroOk = numeroValide(numero)
@@ -35,6 +38,14 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   const montant = montantLibre ? Number(montantLibre) : montantRapide
   const erreurMontant = verifierMontantRecharge(montant)
   const formatMontantLibre = montantLibre ? formaterNombre(Number(montantLibre)) : ''
+
+  useEffect(() => {
+    let actif = true
+    lirePaiementSimule().then((simule) => actif && setPaiementSimule(simule))
+    return () => {
+      actif = false
+    }
+  }, [])
 
   function choisirMontantRapide(valeur) {
     setMontantRapide(valeur)
@@ -48,6 +59,19 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
       return
     }
     setPaiementEnCours(true)
+
+    // Paiement réel : la page sécurisée de l'opérateur prend le relais, puis ramène sur l'appli (?paiement=…)
+    if (!paiementSimule) {
+      const resultat = await demarrerPaiementReel(beneficiaire.id, montant, operateur, numero)
+      if (resultat.erreur) {
+        setPaiementEnCours(false)
+        afficherToast(resultat.erreur, 'erreur')
+        return
+      }
+      window.location.assign(resultat.adresse_paiement)
+      return
+    }
+
     // Simulation : on laisse le temps de « valider sur le téléphone » avant de créditer
     await attendre(DUREE_SIMULATION)
     const resultat = await rechargerMobileMoney(beneficiaire.id, montant, operateur)
@@ -74,7 +98,11 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
       <div className="espace-entre">
         <span className="surtitre">Recharge Mobile Money</span>
-        <span className="badge badge-neutre"><Icone nom="fiole" />Simulation</span>
+        {paiementSimule ? (
+          <span className="badge badge-neutre"><Icone nom="fiole" />Simulation</span>
+        ) : (
+          <span className="badge badge-succes"><Icone nom="cadenas" />Paiement sécurisé</span>
+        )}
       </div>
       <h1>{titre}</h1>
       {aide && <p className="aide">{aide}</p>}
@@ -171,18 +199,22 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
         <button type="submit" className="btn btn-centre" disabled={paiementEnCours || !numeroOk || Boolean(erreurMontant)}>
           {paiementEnCours ? 'Paiement…' : erreurMontant ? 'Payer' : `Payer · ${formaterMontant(montant)}`}
         </button>
-        <p className="mention centre">Simulation de paiement · Aucun débit réel</p>
+        <p className="mention centre">
+          {paiementSimule ? 'Simulation de paiement · Aucun débit réel' : 'Paiement sécurisé par CinetPay · Le solde est crédité après confirmation'}
+        </p>
       </form>
 
       {paiementEnCours && (
         <div className="voile">
           <div className="fenetre-bas fenetre-centre attente-paiement" role="alertdialog" aria-modal="true" aria-labelledby="titre-attente">
             <div className="anneau anneau-grand" aria-hidden="true" />
-            <h2 id="titre-attente">Paiement en cours…</h2>
+            <h2 id="titre-attente">{paiementSimule ? 'Paiement en cours…' : 'Ouverture du paiement…'}</h2>
             <p className="aide">
-              {pourParent ? 'Validez' : 'Valide'} {formaterMontant(montant)} sur le {formaterNumero(numero)} avec {operateur}.
+              {paiementSimule
+                ? `${pourParent ? 'Validez' : 'Valide'} ${formaterMontant(montant)} sur le ${formaterNumero(numero)} avec ${operateur}.`
+                : `${formaterMontant(montant)} avec ${operateur} : la page sécurisée de l’opérateur va s’ouvrir.`}
             </p>
-            <span className="badge badge-neutre"><Icone nom="fiole" />Simulation · aucun débit réel</span>
+            {paiementSimule && <span className="badge badge-neutre"><Icone nom="fiole" />Simulation · aucun débit réel</span>}
           </div>
         </div>
       )}

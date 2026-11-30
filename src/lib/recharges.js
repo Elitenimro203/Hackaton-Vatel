@@ -1,4 +1,4 @@
-// Appels Supabase de la recharge du solde : Mobile Money simulé (élève, parent), crédit manuel et recherche (admin).
+// Appels Supabase de la recharge du solde : Mobile Money simulé (élève, parent), crédit manuel et recherche (admin). Le paiement réel est dans paiements.js.
 import { supabase } from './supabaseClient'
 import { traduireErreur } from './authentification'
 import { avecNomPropre, formaterMontant } from './formatage'
@@ -30,6 +30,8 @@ export function verifierMontantRecharge(montant) {
   if (!Number.isInteger(montant) || montant <= 0) return 'Tape un montant en chiffres, sans virgule.'
   if (montant < MONTANT_MIN_RECHARGE) return `Le minimum est de ${formaterMontant(MONTANT_MIN_RECHARGE)} par recharge.`
   if (montant > MONTANT_MAX_RECHARGE) return `Le maximum est de ${formaterMontant(MONTANT_MAX_RECHARGE)} par recharge.`
+  // Les opérateurs Mobile Money n'acceptent que des multiples de 5 F
+  if (montant % 5 !== 0) return 'Le montant doit finir par 0 ou 5.'
   return null
 }
 

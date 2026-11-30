@@ -27,7 +27,7 @@ CantiJuste est une application de cantine pour les écoles et les entreprises. L
 
 ### Parent
 - **Mes enfants** : carte cantine de chaque enfant, alertes allergie en temps réel, profil alimentaire modifiable. L'enfant est lié avec un code à usage unique créé sur son propre téléphone (personne ne peut suivre un enfant sans lui).
-- **Recharger** : Wave, Orange Money, MTN MoMo, Moov Money, de 500 à 50 000 F.
+- **Recharger** : Mobile Money (Wave, Orange Money, MTN MoMo, Moov Money) par la page sécurisée de CinetPay, de 500 à 50 000 F.
 - **Ce qu'il mange** : repas réservés, servis et notés.
 
 ### Comptoir (personnel de cantine)
@@ -57,11 +57,12 @@ Téléphone / PC ──► React + Vite (PWA, hébergée sur Vercel)
                   ├─ Fonctions SQL « security definer » pour l'argent et les statuts
                   └─ Temps réel (solde, réservations, alertes)
                      ▲
-                  api/analyser-avis.js (fonction serveur Vercel) ──► API Claude (clé côté serveur seulement)
+                  api/analyser-avis.js ──► API Claude (clé côté serveur seulement)
+                  api/paiement-*.js    ◄──► CinetPay (Mobile Money, clés côté serveur seulement)
 ```
 
 ```
-api/                  fonction serveur Vercel (analyse des avis par l'IA)
+api/                  fonctions serveur Vercel (analyse des avis par l'IA, paiement CinetPay)
 public/               icônes de l'appli, photos des plats
 src/
   ecrans/             un fichier par écran (ecrans/admin/ pour Stocks, Insights, File)
@@ -82,7 +83,8 @@ docs/                 captures et rapport d'audit
 - **RLS sur toutes les tables** : chacun ne voit que ses données, un parent seulement ses enfants liés, l'admin tout. Le rôle est lu par `mon_role()` (security definer) pour éviter la récursion.
 - **Argent et statuts uniquement par fonctions SQL** (`reserver`, `annuler`, `signaler_absence`, `recharger_mobile_money`, `crediter`, `marquer_servie`, `retirer_menu`…) qui vérifient le rôle, les montants et les délais. Aucune écriture directe dans `mouvements` ; rôle, solde, tarif et profil alimentaire sont verrouillés par un déclencheur.
 - Réservation **sous verrou** : deux réservations simultanées ne peuvent pas dépasser le solde.
-- **Paiement simulé verrouillable** : tant que `reglages_etablissement.paiement_simule` vaut `true`, la recharge Mobile Money est une simulation. On le passe à `false` chez un vrai client : plus aucun solde ne peut être crédité sans paiement confirmé.
+- **Paiement réel sans confiance dans le navigateur** : le téléphone ne crée qu'un paiement « en attente ». Seul le serveur crédite, après avoir redemandé le statut à CinetPay (jamais celui envoyé par le navigateur), avec une clé que l'appli ne connaît pas (`confirmer_paiement`). Signature HMAC des notifications vérifiée, montant comparé, aucun double crédit si la notification revient.
+- **Mode démo** : tant que `reglages_etablissement.paiement_simule` vaut `true`, la recharge est une simulation sans argent réel.
 - **Aucune clé secrète dans le code** : seulement `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (publiques par conception, protégées par la RLS). La clé Claude vit dans les variables d'environnement Vercel, n'est lue que par `api/analyser-avis.js`, qui vérifie que l'appelant est admin.
 - **Téléphone partagé** : le cache hors ligne est vidé à la déconnexion.
 
@@ -103,6 +105,10 @@ docs/                 captures et rapport d'audit
 | `VITE_NOM_ETABLISSEMENT` | `.env` et Vercel | Nom affiché sous le logo, par exemple « Cantine du Plateau » |
 | `VITE_MODE_DEMO` | `.env` et Vercel | `true` affiche les comptes de démo en un clic ; `false` en production |
 | `ANTHROPIC_API_KEY` | Vercel seulement | Analyse des avis par l'IA. Sans elle, l'analyse passe en mode secours (mots-clés) |
+| `CINETPAY_APIKEY`, `CINETPAY_SITE_ID` | Vercel seulement | Identifiants du compte marchand CinetPay |
+| `CINETPAY_SECRET_KEY` | Vercel seulement | Clé secrète CinetPay : vérifie la signature des notifications |
+| `PAIEMENT_CLE_SERVEUR` | Vercel seulement | Clé affichée à la fin de `schema.sql` (table `secret_serveur`) |
+| `URL_APPLI` | Vercel seulement | Adresse publique, par exemple `https://cantine.exemple.ci` (retour après paiement et notifications) |
 
 ### 3. En local
 ```bash
@@ -115,7 +121,7 @@ npm run dev
 Importer le dépôt dans Vercel (préréglage Vite détecté), renseigner les variables ci-dessus, déployer. `api/analyser-avis.js` devient automatiquement une fonction serveur.
 
 ### 5. Mise en service chez un client
-1. `update public.reglages_etablissement set paiement_simule = false;` tant que le vrai paiement n'est pas branché (recharge au guichet par l'admin).
+1. **Paiement** : ouvrir un compte marchand CinetPay (service Mobile Money, Côte d'Ivoire), renseigner les 5 variables de paiement dans Vercel, puis `update public.reglages_etablissement set paiement_simule = false;`. Sans compte CinetPay, passer quand même `paiement_simule` à `false` : la recharge se fait alors au guichet par l'admin.
 2. `VITE_MODE_DEMO=false`, `VITE_NOM_ETABLISSEMENT` au nom du client.
 3. Créer le compte du gérant depuis l'appli, puis lui donner le rôle : `update public.profiles set role = 'admin' where email = '…';` (même chose avec `'cantine'` pour le comptoir).
 4. Ne lancer **aucun** fichier `donnees_*.sql`.
@@ -129,7 +135,7 @@ Importer le dépôt dans Vercel (préréglage Vite détecté), renseigner les va
 
 ## Limites connues
 
-Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT_AUDIT.md). En bref : paiement Mobile Money simulé (agrégateur à brancher), type élève / employé déclaré par l'utilisateur, un seul établissement par base, interface en français seulement.
+Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT_AUDIT.md). En bref : paiement réel prêt mais à tester avec un vrai compte CinetPay, type élève / employé déclaré par l'utilisateur, un seul établissement par base, interface en français seulement.
 
 ## Licence et crédits
 
