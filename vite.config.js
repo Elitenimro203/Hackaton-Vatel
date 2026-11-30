@@ -10,7 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'photos/*.jpg'],
       manifest: {
-        name: 'CantiJuste · Cantine Vatel',
+        name: 'CantiJuste',
         short_name: 'CantiJuste',
         description: 'Le bon repas, pour la bonne personne, en bonne quantité.',
         lang: 'fr',

@@ -65,8 +65,12 @@ export async function creerCompte({ nom, email, motDePasse, profil }) {
   return { erreur: null, connecte: Boolean(data.session) }
 }
 
+// Nom du cache hors ligne de vite.config.js : vidé à la déconnexion pour qu'un téléphone partagé ne montre pas les données du compte précédent
+const CACHE_DONNEES_HORS_LIGNE = 'cantijuste-donnees'
+
 export async function seDeconnecter() {
   const { error } = await supabase.auth.signOut()
+  if ('caches' in window) await caches.delete(CACHE_DONNEES_HORS_LIGNE)
   return error ? traduireErreur(error) : null
 }
 

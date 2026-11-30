@@ -1,9 +1,10 @@
-// Page d'accueil avant connexion : photo, accroche, carte de connexion (ou mot de passe oublié) posée sur la photo, comptes de démo et 3 atouts.
+// Page d'accueil avant connexion : photo, accroche, carte de connexion (ou mot de passe oublié) posée sur la photo, comptes de démo (mode démo seulement) et 3 atouts.
 import { useEffect, useState } from 'react'
 import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } from '../lib/authentification'
 import FormulaireConnexion from '../composants/FormulaireConnexion'
 import FormulaireMotDePasseOublie from '../composants/FormulaireMotDePasseOublie'
 import Icone from '../composants/Icone'
+import { MODE_DEMO, NOM_ETABLISSEMENT } from '../lib/etablissement'
 
 const ATOUTS = [
   { icone: 'pousse', texte: 'Moins de gaspillage' },
@@ -42,7 +43,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         <img className="hero-photo" src="/photos/accueil.jpg" alt="Poisson braisé, attiéké et sauce pimentée" />
         <div className="logo">
           Canti<em>Juste</em>
-          <span className="surtitre">Cantine Vatel · Vallon</span>
+          <span className="surtitre">{NOM_ETABLISSEMENT}</span>
         </div>
         <h1 className="hero-accroche">Le bon repas, pour la bonne personne, en bonne quantité.</h1>
       </section>
@@ -62,27 +63,29 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         )}
       </section>
 
-      <section className="demo-rapide pile-serree">
-        <div className="espace-entre">
-          <span className="surtitre">Essayer en un clic</span>
-          <span className="mention">Mot de passe : {MOT_DE_PASSE_DEMO}</span>
-        </div>
-        <div className="demo-grille">
-          {COMPTES_DEMO.map((compte) => (
-            <button
-              key={compte.role}
-              type="button"
-              className="btn btn-secondaire btn-demo"
-              onClick={() => connecterDemo(compte)}
-              disabled={occupe}
-              title={compte.email}
-            >
-              <Icone nom={ICONES_DEMO[compte.role]} />
-              {roleDemoEnCours === compte.role ? '…' : compte.libelle}
-            </button>
-          ))}
-        </div>
-      </section>
+      {MODE_DEMO && (
+        <section className="demo-rapide pile-serree">
+          <div className="espace-entre">
+            <span className="surtitre">Essayer en un clic</span>
+            <span className="mention">Mot de passe : {MOT_DE_PASSE_DEMO}</span>
+          </div>
+          <div className="demo-grille">
+            {COMPTES_DEMO.map((compte) => (
+              <button
+                key={compte.role}
+                type="button"
+                className="btn btn-secondaire btn-demo"
+                onClick={() => connecterDemo(compte)}
+                disabled={occupe}
+                title={compte.email}
+              >
+                <Icone nom={ICONES_DEMO[compte.role]} />
+                {roleDemoEnCours === compte.role ? '…' : compte.libelle}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <ul className="atouts-ligne liste">
         {ATOUTS.map((atout) => (
@@ -93,7 +96,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         ))}
       </ul>
 
-      <footer className="pied-page">CantiJuste · Hackathon Vatel 2026</footer>
+      <footer className="pied-page">CantiJuste · {NOM_ETABLISSEMENT}</footer>
     </main>
   )
 }

@@ -1,15 +1,18 @@
 // Espace admin : onglets Pilotage (tableau de bord et crédit des comptes), Service (commandes du jour au comptoir), Menus, File d'attente, Stocks, Insights (barre latérale sur PC, onglets en bas sur téléphone).
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { seDeconnecter } from '../lib/authentification'
 import { dateDuJour, formaterDateAvecAnnee } from '../lib/formatage'
 import BarreOnglets from '../composants/BarreOnglets'
-import AdminMenus from './AdminMenus'
-import AdminCommandes from './AdminCommandes'
-import AdminPilotage from './AdminPilotage'
-import FileAttente from './admin/FileAttente'
-import Stocks from './admin/Stocks'
-import Insights from './admin/Insights'
 import Icone from '../composants/Icone'
+import { NOM_ETABLISSEMENT, SERVICE, serviceEnCours } from '../lib/etablissement'
+
+// Chaque onglet est chargé quand on l'ouvre (les graphiques ne pèsent que sur Pilotage, File et Insights)
+const AdminMenus = lazy(() => import('./AdminMenus'))
+const AdminCommandes = lazy(() => import('./AdminCommandes'))
+const AdminPilotage = lazy(() => import('./AdminPilotage'))
+const FileAttente = lazy(() => import('./admin/FileAttente'))
+const Stocks = lazy(() => import('./admin/Stocks'))
+const Insights = lazy(() => import('./admin/Insights'))
 
 const ONGLETS = [
   { id: 'pilotage', icone: 'pilotage', libelle: 'Pilotage' },
@@ -60,9 +63,13 @@ export default function Admin({ afficherToast }) {
           ))}
         </nav>
         <div className="barre-laterale-pied">
-          <strong>Cantine Vatel · Vallon</strong>
-          <span>Service · 12 h – 14 h</span>
-          <span className="badge badge-succes">● Cantine ouverte</span>
+          <strong>{NOM_ETABLISSEMENT}</strong>
+          <span>Service · {SERVICE.debut} h – {SERVICE.fin} h</span>
+          {serviceEnCours() ? (
+            <span className="badge badge-succes">Service en cours</span>
+          ) : (
+            <span className="badge badge-neutre">Hors service</span>
+          )}
           <button type="button" className="btn btn-secondaire" onClick={deconnecter} disabled={deconnexionEnCours}>
             {deconnexionEnCours ? 'Déconnexion…' : 'Se déconnecter'}
           </button>
@@ -71,29 +78,38 @@ export default function Admin({ afficherToast }) {
 
       <div className="admin-contenu">
         <div className="admin-entete">
-          <span className="surtitre">Cantine Vatel · Vallon</span>
+          <span className="surtitre">{NOM_ETABLISSEMENT}</span>
           <span className="mention">{formaterDateAvecAnnee(dateDuJour())}</span>
         </div>
 
-        {ongletActif === 'pilotage' && (
-          <AdminPilotage
-            afficherToast={afficherToast}
-            onVoirCommandes={() => choisirOnglet('commandes')}
-            onVoirMenus={() => choisirOnglet('menus')}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="chargement" aria-label="Chargement…">
+              <div className="squelette squelette-ligne" />
+              <div className="squelette" />
+            </div>
+          }
+        >
+          {ongletActif === 'pilotage' && (
+            <AdminPilotage
+              afficherToast={afficherToast}
+              onVoirCommandes={() => choisirOnglet('commandes')}
+              onVoirMenus={() => choisirOnglet('menus')}
+            />
+          )}
 
-        {ongletActif === 'commandes' && (
-          <AdminCommandes afficherToast={afficherToast} onVoirMenus={() => choisirOnglet('menus')} />
-        )}
+          {ongletActif === 'commandes' && (
+            <AdminCommandes afficherToast={afficherToast} onVoirMenus={() => choisirOnglet('menus')} />
+          )}
 
-        {ongletActif === 'menus' && <AdminMenus afficherToast={afficherToast} />}
+          {ongletActif === 'menus' && <AdminMenus afficherToast={afficherToast} />}
 
-        {ongletActif === 'file' && <FileAttente />}
+          {ongletActif === 'file' && <FileAttente />}
 
-        {ongletActif === 'stocks' && <Stocks afficherToast={afficherToast} />}
+          {ongletActif === 'stocks' && <Stocks afficherToast={afficherToast} />}
 
-        {ongletActif === 'insights' && <Insights afficherToast={afficherToast} />}
+          {ongletActif === 'insights' && <Insights afficherToast={afficherToast} />}
+        </Suspense>
       </div>
 
       <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} />

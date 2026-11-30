@@ -72,7 +72,7 @@ export default function Inscription({ onRetour, afficherToast }) {
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="awa.kone@vatel.ci"
+            placeholder="awa.kone@exemple.ci"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { enregistrerLivraison } from '../lib/stocks'
 import { formaterNombreStock, formaterQuantite } from '../lib/formatage'
 import Icone from './Icone'
+import { useToucheEchap } from '../lib/useToucheEchap'
 import '../allergies.css'
 
 export default function FenetreLivraison({ ingredient, afficherToast, onEnregistre, onFermer }) {
@@ -10,6 +11,7 @@ export default function FenetreLivraison({ ingredient, afficherToast, onEnregist
   const [quantite, setQuantite] = useState(Number(ingredient.manque) > 0 ? String(Math.ceil(Number(ingredient.manque))) : '')
   const [erreur, setErreur] = useState(null)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  useToucheEchap(onFermer, !envoiEnCours)
 
   async function envoyer(evenement) {
     evenement.preventDefault()

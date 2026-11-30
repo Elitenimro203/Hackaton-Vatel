@@ -3,9 +3,11 @@ import { formaterMontant } from '../lib/formatage'
 import { alternativeCompatible, listerSansAllergenes, nommerAllergenes } from '../lib/allergenes'
 import PhotoPlat from './PhotoPlat'
 import Icone from './Icone'
+import { useToucheEchap } from '../lib/useToucheEchap'
 import '../allergies.css'
 
 export default function FenetreAllergie({ menu, profil, risques, prix, envoiEnCours, onReserverAlternative, onReserverQuandMeme, onFermer }) {
+  useToucheEchap(onFermer, !envoiEnCours)
   const prenom = profil.nom.trim().split(' ')[0] || 'Toi'
   const avecAlternative = alternativeCompatible(menu, profil.allergies || [], profil.regime || 'aucun')
 

@@ -6,6 +6,7 @@ import { chargerTicketDuJour } from '../lib/reservations'
 import { useTempsReel } from '../lib/useTempsReel'
 import { formaterCodeRetrait, formaterCreneau, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
 import Icone from './Icone'
+import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 
 // « CJ 4F2A · 9C31 » : numéro de carte stable, tiré de l'identifiant du compte
 function numeroDeCarte(idCompte) {
@@ -43,7 +44,7 @@ export default function CarteCantine({ profil }) {
         <header className="carte-cantine-haut">
           <div className="logo carte-cantine-logo">
             Canti<em>Juste</em>
-            <span className="surtitre">Cantine Vatel · Vallon</span>
+            <span className="surtitre">{NOM_ETABLISSEMENT}</span>
           </div>
           <span className="carte-cantine-puce" aria-hidden="true" />
         </header>

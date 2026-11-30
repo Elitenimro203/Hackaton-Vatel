@@ -1,0 +1,14 @@
+Copyright (c) 2026 Elitenimro203. Tous droits réservés.
+
+Ce logiciel (CantiJuste), son code source, sa base de données, son design et sa documentation
+sont la propriété exclusive de son auteur.
+
+Sauf accord écrit de l'auteur, il est interdit de copier, modifier, distribuer, vendre, louer,
+héberger pour un tiers ou exploiter commercialement tout ou partie de ce logiciel.
+
+La consultation du code est autorisée à des fins d'évaluation uniquement.
+
+Les bibliothèques tierces utilisées restent soumises à leurs propres licences
+(voir package.json et le dossier node_modules après installation).
+
+Contact : ouvrir une demande sur le dépôt GitHub de l'auteur.

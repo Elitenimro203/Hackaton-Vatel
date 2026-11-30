@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react'
 import { chargerAvisDuTheme, libelleSentiment } from '../lib/statsInsights'
 import { formaterDateCourte } from '../lib/formatage'
 import Icone from './Icone'
+import { useToucheEchap } from '../lib/useToucheEchap'
 import '../insights.css'
 import '../allergies.css'
 
 const CLASSES_SENTIMENT = { positif: 'badge badge-succes', neutre: 'badge badge-neutre', negatif: 'badge badge-erreur' }
 
 export default function FenetreAvisTheme({ theme, debut, fin, onFermer }) {
+  useToucheEchap(onFermer)
   const [avis, setAvis] = useState([])
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState(null)

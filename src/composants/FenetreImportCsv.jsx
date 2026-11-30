@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { importerAvisLignes, preparerImportAvis } from '../lib/statsInsights'
 import Icone from './Icone'
+import { useToucheEchap } from '../lib/useToucheEchap'
 import '../insights.css'
 import '../allergies.css'
 
@@ -14,6 +15,7 @@ export default function FenetreImportCsv({ afficherToast, onImporte, onFermer })
   const [tronque, setTronque] = useState(false)
   const [rejetes, setRejetes] = useState([])
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  useToucheEchap(onFermer, !envoiEnCours)
 
   async function choisirFichier(evenement) {
     const fichier = evenement.target.files?.[0]

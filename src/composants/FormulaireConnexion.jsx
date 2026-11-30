@@ -36,7 +36,7 @@ export default function FormulaireConnexion({ email, onEmail, occupe, onOccupe, 
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="awa.kone@vatel.ci"
+            placeholder="awa.kone@exemple.ci"
             value={email}
             onChange={(evenement) => onEmail(evenement.target.value)}
             required
