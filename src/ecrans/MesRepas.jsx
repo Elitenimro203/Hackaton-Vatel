@@ -146,6 +146,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
             plat={reservation.menus.plat}
             jour={reservation.menus.jour}
             code={reservation.code_retrait}
+            jeton={reservation.jeton_retrait}
             creneau={reservation.creneau}
           />
           {!reservationFermee(reservation.menus.jour) && (

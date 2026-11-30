@@ -1,13 +1,15 @@
-// Contenu du QR des tickets (« CJ:0812:2026-11-26 ») et lecture de ce contenu au comptoir.
+// Contenu du QR des tickets (« CJ1:<jeton de retrait> », sans montant ni donnée perso) et lecture de ce contenu au comptoir.
 
-export function contenuQr(code, jour) {
-  return `CJ:${code}:${jour}`
+const PREFIXE = 'CJ1:'
+
+export function contenuQr(jeton) {
+  return `${PREFIXE}${jeton}`
 }
 
-// « CJ:0812:2026-11-26 » → '0812' ; un code à 4 chiffres seul est accepté aussi ; sinon null
-export function codeDepuisQr(texte) {
-  const trouve = /^(?:CJ:)?(\d{4})(?::\d{4}-\d{2}-\d{2})?$/.exec((texte || '').trim())
-  return trouve ? trouve[1] : null
+// « CJ1:3f9c…(32 caractères) » → le jeton ; tout autre QR (y compris l'ancien « CJ:0812:… », trop facile à imiter) → null
+export function jetonDepuisQr(texte) {
+  const trouve = /^CJ1:([0-9a-f]{32})$/i.exec((texte || '').trim())
+  return trouve ? trouve[1].toLowerCase() : null
 }
 
 // Le navigateur sait-il lire un QR avec la caméra ? (Chrome sur Android : oui ; sinon on garde le clavier)

@@ -3,9 +3,9 @@ import { useMemo } from 'react'
 import QRCode from 'qrcode'
 import { contenuQr } from '../lib/qr'
 
-export default function QrTicket({ code, jour }) {
+export default function QrTicket({ jeton }) {
   const { taille, trace } = useMemo(() => {
-    const { modules } = QRCode.create(contenuQr(code, jour), { errorCorrectionLevel: 'M' })
+    const { modules } = QRCode.create(contenuQr(jeton), { errorCorrectionLevel: 'M' })
     let chemin = ''
     for (let ligne = 0; ligne < modules.size; ligne++) {
       for (let colonne = 0; colonne < modules.size; colonne++) {
@@ -13,7 +13,7 @@ export default function QrTicket({ code, jour }) {
       }
     }
     return { taille: modules.size, trace: chemin }
-  }, [code, jour])
+  }, [jeton])
 
   return (
     <div className="qr-cadre">

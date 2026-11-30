@@ -1,6 +1,6 @@
 // Onglet Comptoir du rôle cantine : on scanne le QR du ticket (ou on tape le code), la carte de remise montre le convive et ses allergies, on remet, « Bon appétit ».
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { lireTicket } from '../lib/comptoir'
+import { lireTicket, lireTicketParJeton } from '../lib/comptoir'
 import { scanDisponible } from '../lib/qr'
 import { chargerCommandesDuJour, servirRepas } from '../lib/service'
 import { dateDuJour, formaterCodeRetrait, formaterDate, formaterHeure, HORAIRE_SERVICE } from '../lib/formatage'
@@ -18,7 +18,7 @@ function messageRefus(ticket) {
     return `${formaterCodeRetrait(ticket.code_retrait)} déjà servi${ticket.servie_le ? ` à ${formaterHeure(ticket.servie_le)}` : ''}.`
   }
   if (ticket.resultat === 'pas_aujourdhui') return `Ce ticket est pour ${formaterDate(ticket.jour)}.`
-  if (ticket.resultat === 'inconnu') return `${formaterCodeRetrait(ticket.code_retrait || '')} : code inconnu. Vérifie avec le convive.`
+  if (ticket.resultat === 'inconnu' && ticket.code_retrait) return `${formaterCodeRetrait(ticket.code_retrait)} : code inconnu. Vérifie avec le convive.`
   return ticket.message
 }
 
@@ -29,7 +29,7 @@ export default function Comptoir({ afficherToast }) {
   const [servi, setServi] = useState(null)
   const [enCours, setEnCours] = useState(false)
   const [compteurs, setCompteurs] = useState({ servis: 0, total: 0 })
-  const derniereLecture = useRef({ code: null, moment: 0 })
+  const derniereLecture = useRef({ jeton: null, moment: 0 })
   const [mode, setMode] = useState(() => (scanDisponible() ? 'scanner' : 'clavier'))
 
   const chargerCompteurs = useCallback(async () => {
@@ -43,10 +43,11 @@ export default function Comptoir({ afficherToast }) {
 
   useTempsReel('reservations', chargerCompteurs)
 
-  const lire = useCallback(async (codeComplet) => {
+  // Même suite pour le code tapé et pour le QR scanné : carte de remise, ou refus sous les cases
+  const afficherLecture = useCallback(async (lecture) => {
     setRefus(null)
     setEnCours(true)
-    const resultat = await lireTicket(codeComplet)
+    const resultat = await lecture()
     setEnCours(false)
     if (resultat.erreur) {
       afficherToast(resultat.erreur, 'erreur')
@@ -60,6 +61,9 @@ export default function Comptoir({ afficherToast }) {
       setCode('')
     }
   }, [afficherToast])
+
+  const lireCode = useCallback((codeComplet) => afficherLecture(() => lireTicket(codeComplet)), [afficherLecture])
+  const lireQr = useCallback((jeton) => afficherLecture(() => lireTicketParJeton(jeton)), [afficherLecture])
 
   // Caméra refusée ou absente : on bascule sur le clavier
   const scanImpossible = useCallback(
@@ -141,9 +145,9 @@ export default function Comptoir({ afficherToast }) {
       )}
 
       {mode === 'scanner' ? (
-        <ScannerQr actif={!enCours} derniereLecture={derniereLecture} onCode={lire} onImpossible={scanImpossible} />
+        <ScannerQr actif={!enCours} derniereLecture={derniereLecture} onJeton={lireQr} onImpossible={scanImpossible} />
       ) : (
-        <ClavierCode code={code} onChange={setCode} onComplet={lire} desactive={enCours} erreur={Boolean(refus)} />
+        <ClavierCode code={code} onChange={setCode} onComplet={lireCode} desactive={enCours} erreur={Boolean(refus)} />
       )}
 
       <div className="grille-chiffres">
