@@ -35,10 +35,10 @@ Audit de CantiJuste du point de vue d'un acheteur (école, groupe scolaire, entr
 | **Paiement Mobile Money réel** | Intégration CinetPay faite (chantier 1). Reste à la tester avec un vrai compte marchand : le bac à sable de CinetPay est annoncé indisponible. |
 | **Type élève / employé déclaré par l'utilisateur** | Réglé par l'inscription contrôlée (chantier 3), à activer par chaque cantine. |
 | **Gestion de l'équipe** (donner le rôle admin ou comptoir) | Se fait en SQL. Un écran est simple, mais touche aux droits : à valider avant. |
-| **Données personnelles** (allergies d'enfants) | Mentions légales, consentement parental, durée de conservation, déclaration à l'ARTCI (loi ivoirienne 2013-450) : texte juridique à faire relire. |
+| **Données personnelles** (allergies d'enfants) | Consentement, politique, suppression du compte faits (chantier 5). Restent : faire relire la politique par un juriste, déclarer le traitement à l'ARTCI (loi 2013-450), décider du consentement parental pour les moins de 18 ans. |
 | **Photos des plats** | 6 plats sur 11 sans photo ; l'origine des photos existantes est à vérifier avant toute vente (droits). |
 | **Dépôt GitHub public** | Le code est lisible par tous. Le passer en privé avant de démarcher est une décision du propriétaire. |
-| **Tests automatisés** | Aucun. Un acheteur technique les demandera ; les fonctions SQL d'argent sont la priorité. |
+| **Tests automatisés** | 43 tests SQL des fonctions d'argent et de sécurité, lancés par GitHub Actions (chantier 5). Pas encore de tests de l'interface. |
 | Multi-langue, notifications push | Bonus, sans impact sur une première vente en Côte d'Ivoire. |
 
 ## 4. Les 5 chantiers qui augmentent le plus la valeur de revente
@@ -47,4 +47,4 @@ Audit de CantiJuste du point de vue d'un acheteur (école, groupe scolaire, entr
 2. ✅ *Fait (une base par cantine, une seule appli).* **Multi-établissements** : une seule installation pour plusieurs cantines (colonne `etablissement_id` + RLS par établissement, admin de groupe). Transforme un projet « une école » en produit SaaS vendable à un groupe ou à un prestataire de restauration.
 3. ✅ *Fait.* **Inscription contrôlée** : import de la liste des élèves et employés par l'établissement (CSV), tarifs par catégorie, code d'activation. Supprime la fraude au tarif et le travail de saisie.
 4. ✅ *Fait (journal, synthèse, relevé employés).* **Export comptable et facturation** : journal des encaissements et remboursements, rapprochement Mobile Money, facture mensuelle employeur pour les repas des employés. C'est ce que demande un intendant ou un DAF.
-5. **Conformité données personnelles et tests** : page de confidentialité, consentement parental, suppression de compte, tests automatiques des fonctions d'argent. Lève les objections d'un acheteur sérieux au moment de la vérification.
+5. ✅ *Fait (à faire relire par un juriste).* **Conformité données personnelles et tests** : page de confidentialité, consentement parental, suppression de compte, tests automatiques des fonctions d'argent. Lève les objections d'un acheteur sérieux au moment de la vérification.

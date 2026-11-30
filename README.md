@@ -93,6 +93,17 @@ docs/                 captures et rapport d'audit
 - **Mode démo** : tant que `reglages_etablissement.paiement_simule` vaut `true`, la recharge est une simulation sans argent réel.
 - **Aucune clé secrète dans le code** : seulement `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (publiques par conception, protégées par la RLS). La clé Claude vit dans les variables d'environnement Vercel, n'est lue que par `api/analyser-avis.js`, qui vérifie que l'appelant est admin.
 - **Téléphone partagé** : le cache hors ligne est vidé à la déconnexion.
+- **Données personnelles** : consentement daté à l'inscription, politique de confidentialité lisible avant et après connexion, bouton « Supprimer mon compte » qui efface nom, e-mail, allergies, liens et commentaires tout en gardant les montants anonymes pour la comptabilité.
+
+## Tests
+
+`supabase/tests/tests_argent.sql` vérifie 43 règles : profil protégé, crédit admin, réservation (solde, délai, un repas par jour, tarif employé, allergie et alerte au parent), annulation, recharge simulée, paiement CinetPay (clé du serveur, double notification, montant falsifié), comptoir, inscription contrôlée et suppression du compte. Tout se passe dans une transaction annulée : on peut les lancer sur une base de test sans rien y laisser.
+
+```bash
+psql "<adresse de la base>" -v ON_ERROR_STOP=1 -f supabase/tests/tests_argent.sql
+```
+
+À chaque push, GitHub Actions (`.github/workflows/verifications.yml`) lance le lint, le build, `schema.sql` deux fois de suite sur un Postgres neuf, puis ces tests.
 
 ## Installation
 
@@ -109,6 +120,7 @@ docs/                 captures et rapport d'audit
 | `VITE_SUPABASE_URL` | `.env` et Vercel | Adresse du projet Supabase |
 | `VITE_SUPABASE_ANON_KEY` | `.env` et Vercel | Clé publique (jamais la clé `service_role`) |
 | `VITE_NOM_ETABLISSEMENT` | `.env` et Vercel | Nom affiché sous le logo, par exemple « Cantine du Plateau » |
+| `VITE_CONTACT_DONNEES` | `.env` et Vercel | E-mail affiché dans la politique de confidentialité pour exercer ses droits |
 | `VITE_MODE_DEMO` | `.env` et Vercel | `true` affiche les comptes de démo en un clic ; `false` en production |
 | `ANTHROPIC_API_KEY` | Vercel seulement | Analyse des avis par l'IA. Sans elle, l'analyse passe en mode secours (mots-clés) |
 | `CINETPAY_APIKEY`, `CINETPAY_SITE_ID` | Vercel seulement | Identifiants du compte marchand CinetPay |

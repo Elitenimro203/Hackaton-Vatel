@@ -17,10 +17,10 @@ Compter une trentaine de minutes par cantine.
 ## 3. Les réglages dans Vercel
 Ajouter la cantine aux deux variables (*Settings > Environment Variables*), puis redéployer.
 
-`VITE_ETABLISSEMENTS` (lue par l'appli, ne contient que des valeurs publiques) :
+`VITE_ETABLISSEMENTS` (lue par l’appli, ne contient que des valeurs publiques ; `contact` est facultatif) :
 ```json
 {
-  "plateau.cantijuste.ci": { "nom": "Cantine du Plateau", "url": "https://xxxx.supabase.co", "cle": "clé publique anon" }
+  "plateau.cantijuste.ci": { "nom": "Cantine du Plateau", "url": "https://xxxx.supabase.co", "cle": "clé publique anon", "contact": "donnees@plateau.ci" }
 }
 ```
 

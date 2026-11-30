@@ -1,0 +1,54 @@
+# Vérifications à chaque push et pull request : lint et build de l'appli, base relancée deux fois et tests des fonctions d'argent.
+name: Vérifications
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  appli:
+    name: Lint et build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://exemple.supabase.co
+          VITE_SUPABASE_ANON_KEY: cle-publique-de-test
+
+  base:
+    name: Base et tests SQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imitation de Supabase
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/stub_supabase.sql
+      - name: schema.sql (première fois)
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/schema.sql > /dev/null
+      - name: schema.sql (relancé, doit passer sans erreur)
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/schema.sql > /dev/null
+      - name: Tests des fonctions d'argent et de sécurité
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/tests_argent.sql

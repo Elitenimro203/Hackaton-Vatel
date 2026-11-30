@@ -23,6 +23,9 @@ export const ETABLISSEMENT = { ...ETABLISSEMENT_PAR_DEFAUT, ...lireEtablissement
 
 export const NOM_ETABLISSEMENT = ETABLISSEMENT.nom
 
+// Adresse à écrire pour exercer ses droits sur ses données (politique de confidentialité)
+export const CONTACT_DONNEES = ETABLISSEMENT.contact || import.meta.env.VITE_CONTACT_DONNEES || ''
+
 // Les boutons « Essayer en un clic » ne s'affichent que si VITE_MODE_DEMO vaut "true" (jamais chez un vrai client)
 export const MODE_DEMO = import.meta.env.VITE_MODE_DEMO === 'true'
 

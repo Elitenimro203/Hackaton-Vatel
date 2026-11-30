@@ -4823,3 +4823,53 @@ tbody tr:hover {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* =========================================================
+   45. DONNÉES PERSONNELLES (case de consentement, lien dans un texte, politique de confidentialité)
+   ========================================================= */
+.case-consentement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--creme-2);
+  cursor: pointer;
+}
+
+.case-consentement input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--safran);
+}
+
+.lien-texte {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--safran);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.politique h3 {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--creme);
+}
+
+.politique .liste {
+  gap: 8px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--creme-2);
+}

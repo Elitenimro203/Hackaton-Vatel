@@ -49,11 +49,12 @@ export async function seConnecter(email, motDePasse) {
 }
 
 // profil : 'eleve' | 'employe' | 'parent' (jamais admin, donné à la main en SQL)
-export async function creerCompte({ nom, email, motDePasse, profil }) {
+export async function creerCompte({ nom, email, motDePasse, profil, consentement }) {
   if (nom.trim().length < 2) return { erreur: 'Écris ton nom complet.' }
   if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
     return { erreur: 'Le mot de passe doit faire au moins 8 caractères.' }
   }
+  if (!consentement) return { erreur: 'Accepte la politique de confidentialité pour créer ton compte.' }
 
   const role = profil === 'parent' ? 'parent' : 'eleve'
   const typeUsager = profil === 'employe' ? 'employe' : 'eleve'
@@ -61,7 +62,7 @@ export async function creerCompte({ nom, email, motDePasse, profil }) {
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password: motDePasse,
-    options: { data: { nom: nom.trim(), role, type_usager: typeUsager } },
+    options: { data: { nom: nom.trim(), role, type_usager: typeUsager, consentement: 'true' } },
   })
   if (error) return { erreur: traduireErreur(error) }
   return { erreur: null, connecte: Boolean(data.session) }
@@ -74,6 +75,15 @@ export async function seDeconnecter() {
   const { error } = await supabase.auth.signOut()
   if ('caches' in window) await caches.delete(CACHE_DONNEES_HORS_LIGNE)
   return error ? traduireErreur(error) : null
+}
+
+// Droit à l'effacement : efface nom, e-mail, allergies et liens (les montants restent, anonymes), puis déconnecte
+export async function supprimerMesDonnees() {
+  const { data, error } = await supabase.rpc('supprimer_mes_donnees')
+  if (error) return traduireErreur(error)
+  if (!data?.ok) return data?.message || 'Suppression impossible.'
+  await seDeconnecter()
+  return null
 }
 
 // Mot de passe oublié : Supabase envoie un lien qui ramène sur l'appli. Il ne dit jamais si le compte existe.

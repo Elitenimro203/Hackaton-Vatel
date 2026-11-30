@@ -4,6 +4,7 @@ import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } 
 import FormulaireConnexion from '../composants/FormulaireConnexion'
 import FormulaireMotDePasseOublie from '../composants/FormulaireMotDePasseOublie'
 import Icone from '../composants/Icone'
+import FenetreConfidentialite from '../composants/FenetreConfidentialite'
 import { MODE_DEMO, NOM_ETABLISSEMENT } from '../lib/etablissement'
 
 const ATOUTS = [
@@ -19,6 +20,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
   const [email, setEmail] = useState('')
   const [connexionEnCours, setConnexionEnCours] = useState(false)
   const [roleDemoEnCours, setRoleDemoEnCours] = useState(null)
+  const [politiqueOuverte, setPolitiqueOuverte] = useState(false)
 
   // Lien « mot de passe oublié » trop vieux ou déjà utilisé : on le dit et on propose d'en redemander un
   useEffect(() => {
@@ -96,7 +98,13 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         ))}
       </ul>
 
-      <footer className="pied-page">CantiJuste · {NOM_ETABLISSEMENT}</footer>
+      <footer className="pied-page">
+        CantiJuste · {NOM_ETABLISSEMENT} ·{' '}
+        <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
+          Confidentialité
+        </button>
+      </footer>
+      {politiqueOuverte && <FenetreConfidentialite onFermer={() => setPolitiqueOuverte(false)} />}
     </main>
   )
 }

@@ -1,20 +1,22 @@
-// Panneau du compte, ouvert depuis la pastille du prénom en haut à droite : initiales, nom, profil, e-mail et « Se déconnecter ».
+// Panneau du compte, ouvert depuis la pastille du prénom en haut à droite : initiales, nom, profil, e-mail, « Mes données » et « Se déconnecter ».
 import { useEffect, useState } from 'react'
 import { seDeconnecter } from '../lib/authentification'
 import { initiales, libelleDuProfil } from '../lib/formatage'
 import Icone from './Icone'
+import FenetreConfidentialite from './FenetreConfidentialite'
 
 export default function FenetreCompte({ profil, afficherToast, onFermer }) {
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  const [politiqueOuverte, setPolitiqueOuverte] = useState(false)
 
   // Échap ferme le panneau
   useEffect(() => {
     function surTouche(evenement) {
-      if (evenement.key === 'Escape') onFermer()
+      if (evenement.key === 'Escape' && !politiqueOuverte) onFermer()
     }
     window.addEventListener('keydown', surTouche)
     return () => window.removeEventListener('keydown', surTouche)
-  }, [onFermer])
+  }, [onFermer, politiqueOuverte])
 
   async function deconnecter() {
     setEnvoiEnCours(true)
@@ -40,6 +42,10 @@ export default function FenetreCompte({ profil, afficherToast, onFermer }) {
         </div>
 
         <div className="carte compte">
+          <button type="button" className="compte-deconnexion" onClick={() => setPolitiqueOuverte(true)}>
+            <Icone nom="bouclier" />
+            Mes données et confidentialité
+          </button>
           <button type="button" className="compte-deconnexion" onClick={deconnecter} disabled={envoiEnCours}>
             <Icone nom="deconnexion" className="icone-alerte" />
             {envoiEnCours ? 'Déconnexion…' : 'Se déconnecter'}
@@ -50,6 +56,9 @@ export default function FenetreCompte({ profil, afficherToast, onFermer }) {
           Fermer
         </button>
       </div>
+      {politiqueOuverte && (
+        <FenetreConfidentialite profil={profil} afficherToast={afficherToast} onFermer={() => setPolitiqueOuverte(false)} />
+      )}
     </div>
   )
 }
