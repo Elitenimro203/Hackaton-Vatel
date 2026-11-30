@@ -4225,7 +4225,7 @@ tbody tr:hover {
   animation: monter 0.7s ease-out both;
 }
 
-.page > .carte-connexion {
+.connexion-colonne > .carte-connexion {
   position: relative;
   z-index: 1;
   margin-top: -56px;
@@ -4429,7 +4429,7 @@ tbody tr:hover {
   margin-top: 6px;
 }
 
-.page > .atouts-ligne {
+.connexion-colonne > .atouts-ligne {
   margin-top: 24px;
 }
 
@@ -6132,5 +6132,185 @@ body:has(.barre-commande) .toast {
   .code-comptoir,
   .service-direct::before {
     animation: none;
+  }
+}
+
+/* =========================================================
+   49. CONNEXION ET INSCRIPTION : FINITIONS (retours du 30/11)
+   .page-connexion      page d'accueil avant connexion, sans barre d'onglets en bas
+   .connexion-colonne   tout ce qui suit la photo (carte, démo, atouts, pied de page)
+   .page-inscription    page de création de compte
+   Sur ordinateur (900 px et plus) : photo à gauche sur toute la hauteur, formulaire à droite.
+   ========================================================= */
+.page-connexion {
+  padding-bottom: 16px;
+}
+
+.connexion-colonne > * + * {
+  margin-top: 16px;
+}
+
+/* Le logo reste en haut de la photo, l'accroche descend : ils ne peuvent plus se chevaucher */
+.hero-connexion .logo {
+  position: static;
+  margin-bottom: auto;
+  text-shadow: 0 1px 3px var(--braise), 0 2px 16px var(--braise);
+}
+
+.hero-connexion {
+  justify-content: flex-start;
+  min-height: max(46svh, 340px);
+}
+
+.hero-connexion::after {
+  background: linear-gradient(180deg, var(--braise) 0%, var(--braise-voile) 18%, var(--braise-transparent) 34%, var(--braise-voile) 54%, var(--braise) 92%);
+}
+
+.hero-connexion .hero-accroche {
+  text-shadow: 0 2px 4px var(--braise), 0 4px 24px var(--braise);
+}
+
+/* Les champs prennent toute la largeur de la carte (la pile serrée les alignait à gauche) */
+.carte-connexion .pile-serree {
+  align-items: stretch;
+}
+
+.carte-connexion .pile-serree > .lien-oubli {
+  align-self: flex-end;
+}
+
+/* Comptes de démo : 2 par ligne sur téléphone, 4 sur une ligne dès qu'il y a la place, toute la largeur */
+.demo-rapide.pile-serree {
+  align-items: stretch;
+}
+
+.demo-rapide .demo-grille {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.demo-rapide .btn-demo {
+  justify-content: center;
+}
+
+@media (min-width: 420px) {
+  .demo-rapide .demo-grille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .demo-rapide .btn-demo {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 64px;
+    padding: 8px 4px;
+    font-size: 15px;
+  }
+}
+
+/* Les 3 atouts posés dans un bandeau discret au lieu de flotter */
+.connexion-colonne > .atouts-ligne {
+  padding: 16px 8px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-grand);
+  background: var(--carte);
+}
+
+.page-inscription {
+  padding-bottom: 32px;
+}
+
+@media (min-width: 900px) {
+  .page-connexion {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(400px, 1fr);
+    align-items: start;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 0;
+  }
+
+  .page-connexion > * + * {
+    margin-top: 0;
+  }
+
+  .page-connexion > .hero-connexion {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    margin: 0;
+    padding: 40px 48px 56px;
+  }
+
+  .hero-connexion .hero-accroche {
+    max-width: 12em;
+    font-size: clamp(36px, 3.6vw, 52px);
+  }
+
+  .connexion-colonne {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 520px;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 40px 48px 16px;
+  }
+
+  .connexion-colonne > .carte-connexion {
+    margin-top: 0;
+  }
+}
+
+/* =========================================================
+   50. CARTES DE PLATS : PIED DE CARTE ALIGNÉ (retours du 30/11)
+   Quelle que soit la longueur du nom ou le nombre de pastilles, le prix et le bouton
+   de chaque carte tombent sur la même ligne que ceux des cartes voisines.
+   ========================================================= */
+.carte-plat-corps {
+  flex: 1;
+}
+
+.carte-plat-bas {
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+/* Admin, cartes des jours : la ligne « + 3 autres au choix » se cale en bas de chaque carte */
+.carte-jour > .carte-jour-bouton {
+  flex: 1;
+}
+
+.carte-jour-bouton > .mention:last-child {
+  margin-top: auto;
+}
+
+/* Admin, plats du jour : le nom garde la place, le bouton Modifier reste compact et centré */
+.plat-du-jour .btn.btn-petit {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+@media (max-width: 420px) {
+  .plat-du-jour {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .plat-du-jour .choix-plat-vignette {
+    width: 48px;
+    height: 48px;
+  }
+
+  .plat-du-jour .choix-plat-nom {
+    font-size: 16px;
+  }
+
+  .plat-du-jour .btn.btn-petit {
+    padding: 0 12px;
   }
 }

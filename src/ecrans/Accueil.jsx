@@ -1,4 +1,4 @@
-// Page d'accueil avant connexion : photo, accroche, carte de connexion (ou mot de passe oublié) posée sur la photo, comptes de démo (mode démo seulement) et 3 atouts.
+// Page d'accueil avant connexion : photo et accroche, carte de connexion (ou mot de passe oublié), comptes de démo (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
 import { useEffect, useState } from 'react'
 import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } from '../lib/authentification'
 import FormulaireConnexion from '../composants/FormulaireConnexion'
@@ -40,7 +40,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
   const occupe = connexionEnCours || roleDemoEnCours !== null
 
   return (
-    <main className="page">
+    <main className="page page-connexion">
       <section className="hero hero-connexion">
         <img className="hero-photo" src="/photos/accueil.jpg" alt="Poisson braisé, attiéké et sauce pimentée" />
         <div className="logo">
@@ -50,60 +50,63 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         <h1 className="hero-accroche">Le bon repas, pour la bonne personne, en bonne quantité.</h1>
       </section>
 
-      <section className="carte-connexion" aria-live="polite">
-        {vue === 'connexion' ? (
-          <FormulaireConnexion
-            email={email}
-            onEmail={setEmail}
-            occupe={occupe}
-            onOccupe={setConnexionEnCours}
-            onMotDePasseOublie={() => setVue('oubli')}
-            onCreerCompte={onCreerCompte}
-          />
-        ) : (
-          <FormulaireMotDePasseOublie email={email} onEmail={setEmail} onRetour={() => setVue('connexion')} />
-        )}
-      </section>
+      <div className="connexion-colonne">
 
-      {MODE_DEMO && (
-        <section className="demo-rapide pile-serree">
-          <div className="espace-entre">
-            <span className="surtitre">Essayer en un clic</span>
-            <span className="mention">Mot de passe : {MOT_DE_PASSE_DEMO}</span>
-          </div>
-          <div className="demo-grille">
-            {COMPTES_DEMO.map((compte) => (
-              <button
-                key={compte.role}
-                type="button"
-                className="btn btn-secondaire btn-demo"
-                onClick={() => connecterDemo(compte)}
-                disabled={occupe}
-                title={compte.email}
-              >
-                <Icone nom={ICONES_DEMO[compte.role]} />
-                {roleDemoEnCours === compte.role ? '…' : compte.libelle}
-              </button>
-            ))}
-          </div>
+        <section className="carte-connexion" aria-live="polite">
+          {vue === 'connexion' ? (
+            <FormulaireConnexion
+              email={email}
+              onEmail={setEmail}
+              occupe={occupe}
+              onOccupe={setConnexionEnCours}
+              onMotDePasseOublie={() => setVue('oubli')}
+              onCreerCompte={onCreerCompte}
+            />
+          ) : (
+            <FormulaireMotDePasseOublie email={email} onEmail={setEmail} onRetour={() => setVue('connexion')} />
+          )}
         </section>
-      )}
 
-      <ul className="atouts-ligne liste">
-        {ATOUTS.map((atout) => (
-          <li key={atout.texte} className="atout-mini">
-            <Icone nom={atout.icone} />
-            {atout.texte}
-          </li>
-        ))}
-      </ul>
+        {MODE_DEMO && (
+          <section className="demo-rapide pile-serree">
+            <div className="espace-entre">
+              <span className="surtitre">Essayer en un clic</span>
+              <span className="mention">Comptes de démo, sans mot de passe à taper</span>
+            </div>
+            <div className="demo-grille">
+              {COMPTES_DEMO.map((compte) => (
+                <button
+                  key={compte.role}
+                  type="button"
+                  className="btn btn-secondaire btn-demo"
+                  onClick={() => connecterDemo(compte)}
+                  disabled={occupe}
+                  title={compte.email}
+                >
+                  <Icone nom={ICONES_DEMO[compte.role]} />
+                  {roleDemoEnCours === compte.role ? '…' : compte.libelle}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
-      <footer className="pied-page">
-        CantiJuste · {NOM_ETABLISSEMENT} ·{' '}
-        <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
-          Confidentialité
-        </button>
-      </footer>
+        <ul className="atouts-ligne liste">
+          {ATOUTS.map((atout) => (
+            <li key={atout.texte} className="atout-mini">
+              <Icone nom={atout.icone} />
+              {atout.texte}
+            </li>
+          ))}
+        </ul>
+
+        <footer className="pied-page">
+          CantiJuste · {NOM_ETABLISSEMENT} ·{' '}
+          <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
+            Confidentialité
+          </button>
+        </footer>
+      </div>
       {politiqueOuverte && <FenetreConfidentialite onFermer={() => setPolitiqueOuverte(false)} />}
     </main>
   )

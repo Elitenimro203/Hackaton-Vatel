@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Icone from './Icone'
 
-export default function ChampMotDePasse({ id, libelle, valeur, onChange, autoComplete, aide }) {
+export default function ChampMotDePasse({ id, libelle, valeur, onChange, autoComplete, aide, placeholder }) {
   const [visible, setVisible] = useState(false)
 
   return (
@@ -15,6 +15,7 @@ export default function ChampMotDePasse({ id, libelle, valeur, onChange, autoCom
           className="avec-oeil"
           type={visible ? 'text' : 'password'}
           autoComplete={autoComplete}
+          placeholder={placeholder}
           value={valeur}
           onChange={(evenement) => onChange(evenement.target.value)}
           required
