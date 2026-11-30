@@ -4800,3 +4800,26 @@ tbody tr:hover {
   transform: translateX(-50%);
   white-space: nowrap;
 }
+
+/* =========================================================
+   44. CHAMP FICHIER (import CSV : inscrits, avis) : le bouton du navigateur prend le style de l'appli
+   ========================================================= */
+.champ input[type='file'] {
+  padding: 8px;
+  color: var(--creme-2);
+  font-family: var(--police);
+  font-size: 14px;
+}
+
+.champ input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte-2);
+  color: var(--creme);
+  font-family: var(--police);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}

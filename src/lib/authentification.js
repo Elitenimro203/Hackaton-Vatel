@@ -27,6 +27,8 @@ const TRADUCTIONS_ERREURS = [
   ['for security purposes', 'Patiente une minute avant de redemander un lien.'],
   ['should be different', 'Choisis un mot de passe différent de l’ancien.'],
   ['session missing', 'Ce lien a expiré. Demande un nouveau lien.'],
+  // Inscription contrôlée : l'e-mail n'est pas sur la liste de l'établissement (refus du déclencheur creer_profil)
+  ['database error saving new user', 'Cette adresse n’est pas sur la liste de l’établissement. Demande à l’administration de t’inscrire, ou choisis « Parent ».'],
 ]
 
 // Lu une seule fois au chargement, avant que Supabase ne nettoie l'adresse : la page vient-elle du lien reçu par e-mail ?
