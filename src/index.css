@@ -6314,3 +6314,16 @@ body:has(.barre-commande) .toast {
     padding: 0 12px;
   }
 }
+
+/* =========================================================
+   51. VERSION DE L'APPLI
+   .version-appli   commit et date du build, sous le pied de page de l'accueil (pour vérifier une mise en ligne)
+   ========================================================= */
+.version-appli {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--creme-3);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
