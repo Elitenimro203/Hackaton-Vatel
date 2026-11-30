@@ -42,6 +42,9 @@ CantiJuste est une application de cantine pour les écoles et les entreprises. L
 - **Insights** : avis classés par thème et sentiment par l'IA (Claude), résumé de la semaine, file « À revoir » validée par un humain.
 - **File d'attente** : simulation du midi et nombre de guichets à ouvrir.
 
+### Plusieurs cantines
+Une seule appli en ligne sert plusieurs cantines : chacune a son adresse (`plateau.cantijuste.ci`) et sa propre base, donc aucune donnée ne peut passer d'une école à l'autre. Mise à jour du code en un seul déploiement. Voir [docs/NOUVEL_ETABLISSEMENT.md](docs/NOUVEL_ETABLISSEMENT.md).
+
 ### Partout
 Appli **installable** (PWA) sur Android et iOS, **mode hors ligne** (dernier menu, tickets, solde), mises à jour en temps réel, interface en français pensée d'abord pour un petit téléphone Android, thème sombre « Appétit ».
 
@@ -109,6 +112,7 @@ docs/                 captures et rapport d'audit
 | `CINETPAY_SECRET_KEY` | Vercel seulement | Clé secrète CinetPay : vérifie la signature des notifications |
 | `PAIEMENT_CLE_SERVEUR` | Vercel seulement | Clé affichée à la fin de `schema.sql` (table `secret_serveur`) |
 | `URL_APPLI` | Vercel seulement | Adresse publique, par exemple `https://cantine.exemple.ci` (retour après paiement et notifications) |
+| `VITE_ETABLISSEMENTS`, `ETABLISSEMENTS_SERVEUR` | Vercel | Plusieurs cantines : adresse → base Supabase (et secrets côté serveur). Voir [docs/NOUVEL_ETABLISSEMENT.md](docs/NOUVEL_ETABLISSEMENT.md) |
 
 ### 3. En local
 ```bash
@@ -135,7 +139,7 @@ Importer le dépôt dans Vercel (préréglage Vite détecté), renseigner les va
 
 ## Limites connues
 
-Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT_AUDIT.md). En bref : paiement réel prêt mais à tester avec un vrai compte CinetPay, type élève / employé déclaré par l'utilisateur, un seul établissement par base, interface en français seulement.
+Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT_AUDIT.md). En bref : paiement réel prêt mais à tester avec un vrai compte CinetPay, type élève / employé déclaré par l'utilisateur, pas de tableau de bord de groupe (une base par cantine), interface en français seulement.
 
 ## Licence et crédits
 

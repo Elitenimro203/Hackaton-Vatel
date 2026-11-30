@@ -3,6 +3,7 @@
 // Réservé à l'admin : l'appel doit porter le jeton de session Supabase (Authorization: Bearer <jeton>).
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
+import { etablissementDeLaRequete } from './_etablissement.js'
 
 export const config = { maxDuration: 60 }
 
@@ -92,8 +93,7 @@ async function verifierAdmin(req) {
   const jeton = entete.startsWith('Bearer ') ? entete.slice(7).trim() : ''
   if (!jeton) throw new ErreurHttp(401, 'Connexion requise.')
 
-  const url = process.env.VITE_SUPABASE_URL
-  const cleAnonyme = process.env.VITE_SUPABASE_ANON_KEY
+  const { supabase_url: url, supabase_cle: cleAnonyme } = etablissementDeLaRequete(req)
   if (!url || !cleAnonyme) throw new ErreurHttp(500, 'Supabase n’est pas configuré sur le serveur.')
 
   const supabase = createClient(url, cleAnonyme, {

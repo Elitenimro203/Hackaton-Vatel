@@ -10,16 +10,18 @@ import {
   marquerEchoue,
   repondreErreur,
 } from './_cinetpay.js'
+import { etablissementDeLaRequete } from './_etablissement.js'
 
 export default async function handler(req, res) {
   try {
     if (req.method !== 'POST') throw new ErreurHttp(405, 'Méthode non autorisée : utilise POST.')
+    const reglages = etablissementDeLaRequete(req)
     const jeton = jetonDeLaRequete(req)
     const corps = lireCorps(req)
     const numero = String(corps.numero ?? '').replace(/\D/g, '').slice(0, 10)
     if (numero.length !== 10) throw new ErreurHttp(400, 'Numéro Mobile Money : 10 chiffres.')
 
-    const { data: paiement, error } = await clientSupabase(jeton).rpc('demarrer_paiement', {
+    const { data: paiement, error } = await clientSupabase(reglages, jeton).rpc('demarrer_paiement', {
       p_eleve_id: corps.eleve_id,
       p_montant: Number(corps.montant),
       p_operateur: String(corps.operateur || ''),
@@ -28,9 +30,9 @@ export default async function handler(req, res) {
     if (!paiement?.ok) throw new ErreurHttp(400, paiement?.message || 'Paiement refusé.')
 
     const [prenom, ...reste] = String(paiement.nom || 'Client').trim().split(/\s+/)
-    const adresse = adresseAppli()
+    const adresse = adresseAppli(reglages)
     try {
-      const adressePaiement = await creerTransaction({
+      const adressePaiement = await creerTransaction(reglages, {
         transaction_id: paiement.transaction_id,
         amount: paiement.montant,
         description: `Recharge cantine ${paiement.beneficiaire || ''}`.replace(/[#/$_&]/g, ' ').trim(),
@@ -49,7 +51,7 @@ export default async function handler(req, res) {
       })
       return res.status(200).json({ transaction_id: paiement.transaction_id, adresse_paiement: adressePaiement })
     } catch (erreur) {
-      await marquerEchoue(paiement.transaction_id)
+      await marquerEchoue(reglages, paiement.transaction_id)
       throw erreur
     }
   } catch (erreur) {
