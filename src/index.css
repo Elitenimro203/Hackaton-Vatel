@@ -2274,7 +2274,10 @@ tbody tr:hover {
     flex-direction: column;
     gap: 24px;
     height: 100vh;
+    height: 100dvh;
     padding: 28px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--carte);
   }
 
@@ -2355,6 +2358,36 @@ tbody tr:hover {
   gap: 10px;
   font-size: 14px;
   color: var(--creme-3);
+}
+
+/* Le bouton de déconnexion reste dans la barre (248 px) et le badge garde sa largeur naturelle */
+.barre-laterale-pied .badge {
+  align-self: flex-start;
+}
+
+.barre-laterale-pied .btn {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Écran d'ordinateur peu haut (768 px et moins) : liens et pied plus serrés pour tout voir sans défiler */
+@media (min-width: 900px) and (max-height: 800px) {
+  .barre-laterale {
+    gap: 16px;
+    padding: 20px 16px;
+  }
+
+  .lien-lateral {
+    min-height: 42px;
+  }
+
+  .barre-laterale-pied {
+    gap: 6px;
+  }
+
+  .barre-laterale-pied .btn {
+    min-height: 48px;
+  }
 }
 
 /* =========================================================

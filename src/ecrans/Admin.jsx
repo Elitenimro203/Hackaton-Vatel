@@ -70,7 +70,7 @@ export default function Admin({ afficherToast }) {
           ) : (
             <span className="badge badge-neutre">Hors service</span>
           )}
-          <button type="button" className="btn btn-secondaire" onClick={deconnecter} disabled={deconnexionEnCours}>
+          <button type="button" className="btn btn-secondaire btn-plein" onClick={deconnecter} disabled={deconnexionEnCours}>
             {deconnexionEnCours ? 'Déconnexion…' : 'Se déconnecter'}
           </button>
         </div>
