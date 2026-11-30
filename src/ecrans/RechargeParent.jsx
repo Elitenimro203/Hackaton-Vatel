@@ -1,4 +1,4 @@
-// Onglet Recharger du parent : choix de l'enfant, paiement Mobile Money simulé, écran de succès et derniers mouvements de l'enfant.
+// Onglet Recharger du parent : choix de l'enfant, paiement Mobile Money simulé, écran de succès et derniers mouvements de l'enfant (repliés).
 import { useCallback, useEffect, useState } from 'react'
 import { chargerEnfants } from '../lib/enfants'
 import { chargerMesMouvements } from '../lib/mouvements'
@@ -8,6 +8,7 @@ import Vide from '../composants/Vide'
 import RechargeMobileMoney from './RechargeMobileMoney'
 import RechargeConfirmee from './RechargeConfirmee'
 import Icone from '../composants/Icone'
+import BlocReplie from '../composants/BlocReplie'
 import '../recharge.css'
 
 export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEnfants }) {
@@ -124,21 +125,23 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
         key={enfant.id}
         beneficiaire={enfant}
         pourParent
-        titre="Un bon repas, l’esprit léger."
-        aide="Rechargez le compte cantine de votre enfant en quelques secondes."
+        titre={`Recharger ${(enfant.nom || 'votre enfant').trim().split(' ')[0]}`}
         selecteur={selecteur}
         afficherToast={afficherToast}
         onPayee={setRecharge}
       />
 
-      <div className="titre-section">
-        <h2>Ses derniers mouvements</h2>
-      </div>
-      {mouvements.length === 0 ? (
-        <Vide icone="recu" titre="Aucun mouvement pour l’instant" texte="Les recharges et les repas apparaîtront ici." />
-      ) : (
-        <ListeMouvements mouvements={mouvements} />
-      )}
+      <BlocReplie
+        carte
+        titre="Ses derniers mouvements"
+        resume={mouvements.length === 0 ? 'Aucun pour l’instant' : `${mouvements.length} mouvement${mouvements.length > 1 ? 's' : ''}`}
+      >
+        {mouvements.length === 0 ? (
+          <p className="aide">Les recharges et les repas apparaîtront ici.</p>
+        ) : (
+          <ListeMouvements mouvements={mouvements} />
+        )}
+      </BlocReplie>
     </>
   )
 }

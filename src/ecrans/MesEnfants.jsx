@@ -1,14 +1,16 @@
-// Onglet Mes enfants du parent : ajouter un enfant avec le code qu'il a créé dans son Profil, une carte par enfant (sa carte cantine virtuelle, recharge, alertes allergie, profil alimentaire), et le délier.
+// Onglet Mes enfants du parent : ajouter un enfant avec le code qu'il a créé dans son Profil, une carte courte par enfant (solde + Recharger, alertes allergie, profil en une ligne ; carte cantine, profil et « Délier » repliés).
 import { useCallback, useEffect, useState } from 'react'
 import { LONGUEUR_CODE_PARENT, chargerEnfants, delierEnfant, formaterCodeParent, lierEnfantAvecCode, nettoyerCodeParent, prenomDe } from '../lib/enfants'
 import { chargerAlertes, marquerAlerteLue } from '../lib/alertes'
 import { formaterDate, formaterDateHeure, formaterMontant } from '../lib/formatage'
-import { decrireAllergenes } from '../lib/allergenes'
+import { decrireAllergenes, resumerProfil } from '../lib/allergenes'
+import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { SEUIL_SOLDE_BAS, soldeEstBas } from '../lib/recharges'
 import { useTempsReel } from '../lib/useTempsReel'
 import CarteCantine from '../composants/CarteCantine'
 import CarteProfilAlimentaire from '../composants/CarteProfilAlimentaire'
 import Icone from '../composants/Icone'
+import BlocReplie from '../composants/BlocReplie'
 import '../allergies.css'
 import '../recharge.css'
 import '../parent.css'
@@ -145,6 +147,8 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
   const prenom = prenomDe(enfant)
   const soldeBas = soldeEstBas(enfant.solde)
   const alertesNonLues = alertes.filter((alerte) => alerte.eleve_id === enfant.id && !alerte.lue)
+  const resumeProfil = resumerProfil(enfant)
+  const prixRepas = enfant.type_usager === 'employe' ? PRIX_EMPLOYE_PAR_DEFAUT : PRIX_ELEVE_PAR_DEFAUT
 
   return (
     <article className={soldeBas ? 'carte pile carte-enfant carte-enfant-alerte' : 'carte pile carte-enfant'}>
@@ -153,31 +157,39 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
         <span className="badge badge-neutre">{enfant.type_usager === 'employe' ? 'Employé' : 'Élève'}</span>
       </div>
 
-      <CarteCantine profil={enfant} />
-      {soldeBas && (
-        <p className="mention mention-safran">Moins de {formaterMontant(SEUIL_SOLDE_BAS)} : rechargez avant demain.</p>
-      )}
-
-      <button type="button" className="btn btn-secondaire" onClick={() => onRecharger(enfant.id)}>
-        <span className="avec-icone">
-            <Icone nom="carte-bancaire" />
-            Recharger {prenom}
+      <div className="solde-ligne solde-ligne-enfant">
+        <p className="solde-ligne-texte">
+          <span className="surtitre">Solde</span>
+          <strong>{formaterMontant(enfant.solde)}</strong>
+          <span className={soldeBas ? 'mention mention-safran' : 'mention'}>
+            {soldeBas ? `Moins de ${formaterMontant(SEUIL_SOLDE_BAS)} : rechargez` : `${Math.floor(enfant.solde / prixRepas)} repas`}
           </span>
-      </button>
+        </p>
+        <button type="button" className="btn-recharger" onClick={() => onRecharger(enfant.id)}>
+          <Icone nom="carte-bancaire" />
+          Recharger
+        </button>
+      </div>
 
-      {alertesNonLues.length === 0 ? (
-        <span className="badge badge-succes badge-seul"><Icone nom="bouclier" />Aucune alerte allergie</span>
-      ) : (
-        alertesNonLues.map((alerte) => (
-          <CarteAlerte key={alerte.id} alerte={alerte} afficherToast={afficherToast} onLue={onModifie} />
-        ))
-      )}
+      {alertesNonLues.map((alerte) => (
+        <CarteAlerte key={alerte.id} alerte={alerte} afficherToast={afficherToast} onLue={onModifie} />
+      ))}
 
-      <CarteProfilAlimentaire eleve={enfant} afficherToast={afficherToast} onEnregistre={onModifie} pourParent />
+      <p className="ligne-profil-enfant">
+        <Icone nom="bouclier" />
+        <span>
+          {resumeProfil ? `Allergies et régime : ${resumeProfil}` : 'Aucune allergie déclarée'}
+          {alertesNonLues.length === 0 && <span className="mention"> · aucune alerte</span>}
+        </span>
+      </p>
 
-      <button type="button" className="btn btn-danger btn-petit btn-delier" onClick={() => onDelier(enfant)}>
-        Délier ce compte
-      </button>
+      <BlocReplie titre="Carte cantine et profil alimentaire" resume="Allergies, carte, délier">
+        <CarteCantine profil={enfant} />
+        <CarteProfilAlimentaire eleve={enfant} afficherToast={afficherToast} onEnregistre={onModifie} pourParent />
+        <button type="button" className="btn btn-danger btn-petit btn-delier" onClick={() => onDelier(enfant)}>
+          Délier ce compte
+        </button>
+      </BlocReplie>
     </article>
   )
 }
