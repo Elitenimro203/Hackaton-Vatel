@@ -1,9 +1,10 @@
-// Onglet Mes repas de l'élève : solde en temps réel avec bouton Recharger (l'alerte solde bas est en haut de l'écran, dans Eleve), tickets à venir (annulables avant la veille 18 h, puis « Je ne viendrai pas » jusqu'à 10 h avec la moitié rendue), repas servis à noter (étoiles + mot pour la cuisine), historique et mouvements.
+// Onglet Mes repas de l'élève : solde sur une ligne, puis deux vues. « À venir » : ticket QR avec suivi en 4 étapes, annulation discrète (veille 18 h, puis « Je ne viendrai pas » jusqu'à 10 h). « Passés » : repas à noter, historique, derniers mouvements.
 import { useCallback, useEffect, useState } from 'react'
 import {
   absencePossible,
   annulerReservation,
   chargerHistoriqueReservations,
+  etapeDuRepas,
   reservationFermee,
   signalerAbsence,
   statutAffiche,
@@ -14,12 +15,15 @@ import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { dateDuJour, formaterDate, formaterMontant } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import TicketRetrait from '../composants/TicketRetrait'
+import SuiviRepas from '../composants/SuiviRepas'
 import NoterRepas from '../composants/NoterRepas'
 import Vide from '../composants/Vide'
 import ListeMouvements from '../composants/ListeMouvements'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
+
+const MOUVEMENTS_VISIBLES = 3
 
 function estAVenir(reservation, aujourdhui) {
   return reservation.statut === 'reservee' && reservation.menus.jour >= aujourdhui
@@ -34,6 +38,8 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
   const [aAnnuler, setAAnnuler] = useState(null)
   const [enAbsence, setEnAbsence] = useState(false)
   const [annulationEnCours, setAnnulationEnCours] = useState(false)
+  const [vue, setVue] = useState('tickets')
+  const [tousLesMouvements, setTousLesMouvements] = useState(false)
   const aujourdhui = dateDuJour()
   const prixRepas = profil.type_usager === 'employe' ? PRIX_EMPLOYE_PAR_DEFAUT : PRIX_ELEVE_PAR_DEFAUT
 
@@ -62,6 +68,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
     .filter((reservation) => reservation.statut === 'servie')
     .sort((a, b) => b.menus.jour.localeCompare(a.menus.jour))
   const historique = reservations.filter((reservation) => !estAVenir(reservation, aujourdhui) && reservation.statut !== 'servie')
+  const aNoter = servis.filter((reservation) => !avis[reservation.menu_id]).length
 
   // absence = true : après la veille 18 h, on prévient la cantine et on récupère la moitié
   function ouvrirAnnulation(reservation, absence) {
@@ -89,28 +96,36 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
     charger()
   }
 
+  const nombreRepas = Math.floor(profil.solde / prixRepas)
+  const mouvementsAffiches = tousLesMouvements ? mouvements : mouvements.slice(0, MOUVEMENTS_VISIBLES)
+
   return (
     <section className="pile">
       <h1>Mes repas</h1>
-      <p className="aide">Ton solde, tes tickets et tes repas passés.</p>
 
-      <div className="carte-solde">
-        <div>
-          <span className="surtitre">Ton solde</span>
-          <span className="montant">{formaterMontant(profil.solde)}</span>
-          <span className="mention">
-            {Math.floor(profil.solde / prixRepas)} repas à {formaterMontant(prixRepas)}
-          </span>
-        </div>
+      <div className="solde-ligne">
+        <Icone nom="portefeuille" className="icone-safran" />
+        <p className="solde-ligne-texte">
+          <strong>{formaterMontant(profil.solde)}</strong>
+          <span className="mention">{nombreRepas} repas à {formaterMontant(prixRepas)}</span>
+        </p>
         <button type="button" className="btn-recharger" onClick={onRecharger}>
           <Icone nom="telephone" />
           Recharger
         </button>
       </div>
 
-      <div className="titre-section">
-        <h2>Tes tickets à venir</h2>
-        {tickets.length > 0 && <span className="mention">{tickets.length} réservé{tickets.length > 1 ? 's' : ''}</span>}
+      <div className="segment" role="tablist" aria-label="Mes repas">
+        <button type="button" role="tab" aria-selected={vue === 'tickets'} className={vue === 'tickets' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('tickets')}>
+          <Icone nom="recu" />
+          À venir
+          {tickets.length > 0 && <span className="segment-pastille">{tickets.length}</span>}
+        </button>
+        <button type="button" role="tab" aria-selected={vue === 'passes'} className={vue === 'passes' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('passes')}>
+          <Icone nom="horloge" />
+          Passés
+          {aNoter > 0 && <span className="segment-pastille" aria-label={`${aNoter} à noter`}>{aNoter}</span>}
+        </button>
       </div>
 
       {chargement && (
@@ -130,7 +145,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         </div>
       )}
 
-      {!chargement && !erreur && tickets.length === 0 && (
+      {!chargement && !erreur && vue === 'tickets' && tickets.length === 0 && (
         <Vide
           icone="a-table"
           titre="Aucun repas réservé."
@@ -140,8 +155,9 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         />
       )}
 
-      {!chargement && tickets.map((reservation) => (
+      {!chargement && vue === 'tickets' && tickets.map((reservation) => (
         <div key={reservation.id} className="ticket-bloc">
+          <SuiviRepas etape={etapeDuRepas(reservation)} />
           <TicketRetrait
             plat={reservation.menus.plat}
             jour={reservation.menus.jour}
@@ -150,17 +166,14 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
             creneau={reservation.creneau}
           />
           {!reservationFermee(reservation.menus.jour) && (
-            <button type="button" className="btn btn-danger" onClick={() => ouvrirAnnulation(reservation, false)}>
+            <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
               Annuler · récupérer {formaterMontant(reservation.montant)}
             </button>
           )}
           {absencePossible(reservation.menus.jour) && (
-            <>
-              <button type="button" className="btn btn-danger" onClick={() => ouvrirAnnulation(reservation, true)}>
-                Je ne viendrai pas · récupérer {formaterMontant(Math.floor(reservation.montant / 2))}
-              </button>
-              <p className="mention centre">Ta portion est déjà commandée : prévenir avant 10 h rend la moitié du repas.</p>
-            </>
+            <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, true)}>
+              Je ne viendrai pas · récupérer {formaterMontant(Math.floor(reservation.montant / 2))}
+            </button>
           )}
           {reservationFermee(reservation.menus.jour) && !absencePossible(reservation.menus.jour) && (
             <p className="mention centre">La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.</p>
@@ -168,63 +181,58 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         </div>
       ))}
 
-      {!chargement && servis.length > 0 && (
-        <>
-          <div className="titre-section">
-            <h2>Tes repas servis</h2>
-          </div>
-          <ul className="liste-avis">
-            {servis.map((reservation) => (
-              <li key={reservation.id}>
-                <NoterRepas
-                  reservation={reservation}
-                  avisExistant={avis[reservation.menu_id]}
-                  onEnvoye={charger}
-                  afficherToast={afficherToast}
-                />
+      {!chargement && !erreur && vue === 'passes' && servis.length === 0 && historique.length === 0 && (
+        <Vide
+          icone="recu"
+          titre="Pas encore de repas passé"
+          texte="Après ton premier repas, tu pourras le noter ici."
+          libelleBouton="Voir la semaine"
+          onAction={onVoirMenu}
+        />
+      )}
+
+      {!chargement && vue === 'passes' && servis.length > 0 && (
+        <ul className="liste-avis">
+          {servis.map((reservation) => (
+            <li key={reservation.id}>
+              <NoterRepas
+                reservation={reservation}
+                avisExistant={avis[reservation.menu_id]}
+                onEnvoye={charger}
+                afficherToast={afficherToast}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!chargement && vue === 'passes' && historique.length > 0 && (
+        <ul className="carte liste-repas">
+          {historique.map((reservation) => {
+            const statut = statutAffiche(reservation)
+            return (
+              <li key={reservation.id} className="carte-ligne">
+                <div>
+                  <p className="nom-plat nom-plat-ligne">{reservation.menus.plat}</p>
+                  <p className="mention">{formaterDate(reservation.menus.jour)}</p>
+                </div>
+                <span className={statut.classe}>{statut.libelle}</span>
               </li>
-            ))}
-          </ul>
-        </>
+            )
+          })}
+        </ul>
       )}
 
-      {!chargement && historique.length > 0 && (
-        <>
-          <div className="titre-section">
-            <h2>Historique</h2>
-          </div>
-          <ul className="carte liste-repas">
-            {historique.map((reservation) => {
-              const statut = statutAffiche(reservation)
-              return (
-                <li key={reservation.id} className="carte-ligne">
-                  <div>
-                    <p className="nom-plat nom-plat-ligne">{reservation.menus.plat}</p>
-                    <p className="mention">{formaterDate(reservation.menus.jour)}</p>
-                  </div>
-                  <span className={statut.classe}>{statut.libelle}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </>
-      )}
-
-      {!chargement && !erreur && (
+      {!chargement && !erreur && vue === 'passes' && mouvements.length > 0 && (
         <>
           <div className="titre-section">
             <h2>Tes mouvements</h2>
           </div>
-          {mouvements.length === 0 ? (
-            <Vide
-              icone="recu"
-              titre="Aucun mouvement pour l’instant"
-              texte="Tes recharges et tes repas apparaîtront ici."
-              libelleBouton="Recharger par Mobile Money"
-              onAction={onRecharger}
-            />
-          ) : (
-            <ListeMouvements mouvements={mouvements} />
+          <ListeMouvements mouvements={mouvementsAffiches} />
+          {mouvements.length > MOUVEMENTS_VISIBLES && (
+            <button type="button" className="btn btn-discret" onClick={() => setTousLesMouvements(!tousLesMouvements)}>
+              {tousLesMouvements ? 'Voir moins' : `Voir les ${mouvements.length} mouvements`}
+            </button>
           )}
         </>
       )}

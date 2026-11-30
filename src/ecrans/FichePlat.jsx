@@ -1,4 +1,4 @@
-// Fiche d'un plat : grande photo, vérification des allergies et du régime du profil, choix du créneau de passage, solde, et réservation par reserver().
+// Fiche d'un plat : grande photo, verdict allergies et régime en une ligne, créneau de passage, et barre de réservation collée en bas (reserver()).
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
@@ -11,6 +11,7 @@ import { formaterCreneau, formaterDate, formaterMontant, HORAIRE_SERVICE } from 
 import BadgesAllergenes from '../composants/BadgesAllergenes'
 import FenetreAllergie from '../composants/FenetreAllergie'
 import ChoixCreneau from '../composants/ChoixCreneau'
+import BarreCommande from '../composants/BarreCommande'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 
@@ -125,6 +126,14 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
     return `Je réserve · ${formaterMontant(prix)}`
   }
 
+  // Ce que dit la barre du bas, au-dessus du bouton
+  function detailBarre() {
+    if (fermee) return 'On réserve au plus tard la veille à 18 h.'
+    if (soldeInsuffisant) return `Ton solde : ${formaterMontant(profil.solde)}`
+    if (creneauChoisi) return `Passage à ${formaterCreneau(creneauChoisi)} · il te restera ${formaterMontant(profil.solde - prix)}`
+    return `Il te restera ${formaterMontant(profil.solde - prix)} · annulable jusqu’à la veille 18 h`
+  }
+
   return (
     <section className="pile fiche">
       <div className="plat-vedette">
@@ -158,37 +167,18 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         <span className="prix prix-vedette">{formaterMontant(prix)}</span>
       </div>
 
-      <div className="separateur" />
-
-      <div className="espace-entre fiche-profil">
-        <div>
-          <h2 className="carte-titre">Ton profil alimentaire</h2>
-          <p className="aide">
-            {resumeProfil ? `Ton profil : ${resumeProfil}` : 'Aucune allergie ni régime déclaré.'}
-          </p>
-        </div>
-        <button type="button" className="btn btn-secondaire btn-petit" onClick={onModifierProfil}>
-          Modifier
-        </button>
-      </div>
-
       {verificationEnCours && (
-        <div className="verif" role="status">
+        <div className="verdict" role="status">
           <span className="anneau" aria-hidden="true" />
-          <div>
-            <p className="verif-titre">Analyse de ton profil…</p>
-            <p className="verif-texte">On compare le plat à tes allergies et à ton régime.</p>
-          </div>
+          <p className="verdict-texte">Analyse de ton profil…</p>
         </div>
       )}
 
       {!verificationEnCours && risques.length === 0 && !raisonRegime && (
-        <div className="verif verif-ok" role="status">
-          <Icone nom="bouclier" className="verif-icone" />
-          <div>
-            <p className="verif-titre">Compatible avec ton profil</p>
-            <p className="verif-texte">Allergies et régime vérifiés depuis ton profil.</p>
-          </div>
+        <div className="verdict verdict-ok" role="status">
+          <Icone nom="bouclier" />
+          <p className="verdict-texte">{resumeProfil ? 'Bon pour toi : profil vérifié' : 'Aucune allergie déclarée'}</p>
+          <button type="button" className="btn-lien" onClick={onModifierProfil}>Modifier</button>
         </div>
       )}
 
@@ -206,7 +196,6 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
           </div>
         </div>
       )}
-
 
       {!verificationEnCours && risques.length > 0 && (
         <div className="verif verif-danger" role="alert">
@@ -227,37 +216,27 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
           <Icone nom="carte-bancaire" />
           <div>
             <strong>Il te manque {formaterMontant(prix - profil.solde)}</strong>
-            <p>Demande à ton parent de recharger ton compte, puis reviens réserver.</p>
+            <p>Recharge ton solde ou demande à ton parent, puis reviens réserver.</p>
           </div>
         </div>
-      )}
-
-      {fermee && (
-        <p className="mention centre">On réserve au plus tard la veille à 18 h. Ce jour-là est fermé.</p>
       )}
 
       {!fermee && !soldeInsuffisant && creneaux.length > 0 && (
         <ChoixCreneau creneaux={creneaux} creneauChoisi={creneauChoisi} onChoisir={setCreneauChoisi} />
       )}
 
-      <button
-        type="button"
-        className="btn"
-        onClick={demanderReservation}
-        disabled={envoiEnCours || verificationEnCours || fermee || soldeInsuffisant}
-      >
-        {texteBouton()}
-      </button>
       {proposerRemplacement && !fermee && !soldeInsuffisant && (
         <button type="button" className="btn btn-discret" onClick={() => reserver()} disabled={envoiEnCours || verificationEnCours}>
           Réserver ce plat quand même
         </button>
       )}
-      {!fermee && !soldeInsuffisant && (
-        <p className="mention centre">
-          Il te restera {formaterMontant(profil.solde - prix)} · annulable jusqu’à la veille 18 h
-        </p>
-      )}
+
+      <BarreCommande
+        detail={detailBarre()}
+        libelle={texteBouton()}
+        desactive={envoiEnCours || verificationEnCours || fermee || soldeInsuffisant}
+        onValider={demanderReservation}
+      />
 
       {risquesFenetre && (
         <FenetreAllergie

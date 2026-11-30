@@ -147,7 +147,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
           </h1>
           <p className="phrase-gourmande">{decrireFormule(vedette) || 'La braise crépite. Le piment réveille.'}</p>
           <button type="button" className="btn" onClick={() => ouvrir(vedette)}>
-            {vedetteReservee ? 'Voir mon ticket' : 'Ça me donne faim'}
+            {vedetteReservee ? 'Voir mon ticket' : 'Choisir ce plat'}
             {!vedetteReservee && <span className="btn-prix">{formaterMontant(prixPourProfil(vedette, profil))}</span>}
           </button>
         </div>
