@@ -160,3 +160,5 @@ Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT
 ## Licence et crédits
 
 Logiciel propriétaire, tous droits réservés : voir [LICENSE](LICENSE). Bibliothèques tierces sous leurs propres licences libres (React, Supabase JS, Recharts, qrcode : MIT ; Lucide : ISC ; polices Fraunces et Manrope : OFL).
+
+Photos des plats Placali sauce gombo, Foutou sauce graine, Haricots rouges et riz blanc, Spaghetti à la viande, Alloco omelette et Riz gras au bœuf (`public/photos/`) : images générées par IA pour la démonstration, à remplacer par les photos réelles de la cantine.

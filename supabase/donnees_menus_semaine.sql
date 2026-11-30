@@ -1,7 +1,7 @@
 -- CantiJuste : données de démonstration, 4 plats au choix chaque jour ouvré de la semaine en cours et de la suivante
 -- (dates calculées le jour où le script est lancé : la démo n'expire jamais).
 -- À lancer après schema.sql (section 14 : plusieurs plats par jour). Relançable : un plat déjà saisi ce jour-là est mis à jour.
--- Les plats sans photo s'affichent avec une icône ; les photos sont dans public/photos/.
+-- Chaque plat a sa photo dans public/photos/ (les 6 derniers plats : images générées par IA, voir le README).
 
 -- =====================================================================
 -- 1. LA CARTE : les plats que la cantine sait faire
@@ -13,12 +13,12 @@ with carte (code, plat, allergenes, contenu, photo_url, plat_alternatif, photo_a
     ('attieke',   'Attiéké poisson braisé',      '{poisson}'::text[],  '{}'::text[],       '/photos/attieke-poisson-braise.jpg', 'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
     ('kedjenou',  'Kédjénou de poulet',          '{}'::text[],         '{viande}'::text[], '/photos/kedjenou-poulet.jpg',        'Garba maison',           '/photos/garba-maison.jpg',           '{poisson}'::text[]),
     ('piment',    'Garba au piment doux',        '{poisson}'::text[],  '{}'::text[],       '/photos/garba-piment-doux.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
-    ('alloco',    'Alloco omelette',             '{oeuf}'::text[],     '{}'::text[],       null,                                 '',                       null,                                 '{}'::text[]),
-    ('rizgras',   'Riz gras au bœuf',            '{}'::text[],         '{viande}'::text[], null,                                 '',                       null,                                 '{}'::text[]),
-    ('foutou',    'Foutou sauce graine',         '{poisson}'::text[],  '{viande}'::text[], null,                                 '',                       null,                                 '{}'::text[]),
-    ('placali',   'Placali sauce gombo',         '{poisson}'::text[],  '{}'::text[],       null,                                 '',                       null,                                 '{}'::text[]),
-    ('haricots',  'Haricots rouges et riz blanc', '{}'::text[],        '{}'::text[],       null,                                 '',                       null,                                 '{}'::text[]),
-    ('spaghetti', 'Spaghetti à la viande',       '{gluten}'::text[],   '{viande}'::text[], null,                                 '',                       null,                                 '{}'::text[])
+    ('alloco',    'Alloco omelette',             '{oeuf}'::text[],     '{}'::text[],       '/photos/alloco-omelette.jpg',        '',                       null,                                 '{}'::text[]),
+    ('rizgras',   'Riz gras au bœuf',            '{}'::text[],         '{viande}'::text[], '/photos/riz-gras-boeuf.jpg',         '',                       null,                                 '{}'::text[]),
+    ('foutou',    'Foutou sauce graine',         '{poisson}'::text[],  '{viande}'::text[], '/photos/foutou-sauce-graine.jpg',    '',                       null,                                 '{}'::text[]),
+    ('placali',   'Placali sauce gombo',         '{poisson}'::text[],  '{}'::text[],       '/photos/placali-sauce-gombo.jpg',    '',                       null,                                 '{}'::text[]),
+    ('haricots',  'Haricots rouges et riz blanc', '{}'::text[],        '{}'::text[],       '/photos/haricots-rouges-riz.jpg',    '',                       null,                                 '{}'::text[]),
+    ('spaghetti', 'Spaghetti à la viande',       '{gluten}'::text[],   '{viande}'::text[], '/photos/spaghetti-viande.jpg',       '',                       null,                                 '{}'::text[])
 ),
 
 -- =====================================================================
