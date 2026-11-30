@@ -14,6 +14,7 @@ import { chargerMesAvis } from '../lib/avis'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { dateDuJour, formaterDate, formaterMontant } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import TicketRetrait from '../composants/TicketRetrait'
 import SuiviRepas from '../composants/SuiviRepas'
 import NoterRepas from '../composants/NoterRepas'
@@ -30,10 +31,11 @@ function estAVenir(reservation, aujourdhui) {
 }
 
 export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharger }) {
-  const [reservations, setReservations] = useState([])
-  const [mouvements, setMouvements] = useState([])
-  const [avis, setAvis] = useState({})
-  const [chargement, setChargement] = useState(true)
+  const cleMemoire = `mes-repas:${profil.id}`
+  const [reservations, setReservations] = useState(() => lireMemoire(cleMemoire)?.reservations ?? [])
+  const [mouvements, setMouvements] = useState(() => lireMemoire(cleMemoire)?.mouvements ?? [])
+  const [avis, setAvis] = useState(() => lireMemoire(cleMemoire)?.avis ?? {})
+  const [chargement, setChargement] = useState(() => !lireMemoire(cleMemoire))
   const [erreur, setErreur] = useState(null)
   const [aAnnuler, setAAnnuler] = useState(null)
   const [enAbsence, setEnAbsence] = useState(false)
@@ -44,15 +46,20 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
   const prixRepas = profil.type_usager === 'employe' ? PRIX_EMPLOYE_PAR_DEFAUT : PRIX_ELEVE_PAR_DEFAUT
 
   const charger = useCallback(async () => {
-    const resultatReservations = await chargerHistoriqueReservations(profil.id)
-    const resultatMouvements = await chargerMesMouvements(profil.id)
-    const resultatAvis = await chargerMesAvis(profil.id)
+    const [resultatReservations, resultatMouvements, resultatAvis] = await Promise.all([
+      chargerHistoriqueReservations(profil.id),
+      chargerMesMouvements(profil.id),
+      chargerMesAvis(profil.id),
+    ])
+    if (!resultatReservations.erreur && !resultatMouvements.erreur) {
+      ecrireMemoire(cleMemoire, { reservations: resultatReservations.reservations, mouvements: resultatMouvements.mouvements, avis: resultatAvis.avis })
+    }
     setReservations(resultatReservations.reservations)
     setMouvements(resultatMouvements.mouvements)
     setAvis(resultatAvis.avis)
     setErreur(resultatReservations.erreur || resultatMouvements.erreur)
     setChargement(false)
-  }, [profil.id])
+  }, [profil.id, cleMemoire])
 
   useEffect(() => {
     charger()

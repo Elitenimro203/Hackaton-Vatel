@@ -12,10 +12,23 @@ import Inscription from './ecrans/Inscription'
 import NouveauMotDePasse from './ecrans/NouveauMotDePasse'
 
 // Chaque rôle est chargé à la demande : un élève ne télécharge ni les graphiques ni les écrans admin
-const Eleve = lazy(() => import('./ecrans/Eleve'))
-const Parent = lazy(() => import('./ecrans/Parent'))
-const Admin = lazy(() => import('./ecrans/Admin'))
-const Cantine = lazy(() => import('./ecrans/Cantine'))
+const IMPORTS_PAR_ROLE = {
+  eleve: () => import('./ecrans/Eleve'),
+  parent: () => import('./ecrans/Parent'),
+  admin: () => import('./ecrans/Admin'),
+  cantine: () => import('./ecrans/Cantine'),
+}
+const Eleve = lazy(IMPORTS_PAR_ROLE.eleve)
+const Parent = lazy(IMPORTS_PAR_ROLE.parent)
+const Admin = lazy(IMPORTS_PAR_ROLE.admin)
+const Cantine = lazy(IMPORTS_PAR_ROLE.cantine)
+
+// Pendant que l'utilisateur tape son mot de passe (ou que son profil se charge), on télécharge déjà les écrans
+function prechargerEcrans() {
+  const lancer = () => Object.values(IMPORTS_PAR_ROLE).forEach((importer) => importer())
+  if ('requestIdleCallback' in window) window.requestIdleCallback(lancer, { timeout: 2000 })
+  else setTimeout(lancer, 1000)
+}
 
 const ECRANS_PAR_ROLE = { eleve: Eleve, parent: Parent, admin: Admin, cantine: Cantine }
 
@@ -50,6 +63,7 @@ export default function App() {
   const idUtilisateur = session?.user?.id ?? null
 
   useEffect(() => ecouterSession(setSession), [])
+  useEffect(prechargerEcrans, [])
   useEffect(() => ecouterRecuperation(() => setRecuperationMotDePasse(true)), [])
 
   const rechargerProfil = useCallback(async () => {

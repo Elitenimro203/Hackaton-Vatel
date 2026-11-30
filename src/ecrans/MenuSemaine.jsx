@@ -1,7 +1,8 @@
 // Onglet Menu de l'élève : la semaine jour par jour, les plats au choix de chaque jour (ceux qui lui vont en premier) et l'ouverture de la fiche pour réserver.
 import { useCallback, useEffect, useState } from 'react'
 import { chargerMenusEntre, decrireFormule, platsDuJour } from '../lib/menus'
-import { chargerMesReservations, reservationFermee } from '../lib/reservations'
+import { chargerMesReservationsEntre, reservationFermee } from '../lib/reservations'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import { problemeDuPlat } from '../lib/allergenes'
 import {
   dateDuJour,
@@ -46,22 +47,28 @@ function etatDuPlat(menu, idReserve, fermee) {
 export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }) {
   const aujourdhui = dateDuJour()
   const [jourChoisi, setJourChoisi] = useState(() => jourDeDepart(aujourdhui))
-  const [menus, setMenus] = useState([])
-  const [reservations, setReservations] = useState([])
-  const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState(null)
   const joursSemaine = joursOuvresDeLaSemaine(jourChoisi)
   const lundi = joursSemaine[0]
   const vendredi = joursSemaine[4]
+  const cleMemoire = `semaine:${profil.id}:${lundi}`
+  const [menus, setMenus] = useState(() => lireMemoire(cleMemoire)?.menus ?? [])
+  const [reservations, setReservations] = useState(() => lireMemoire(cleMemoire)?.reservations ?? [])
+  const [chargement, setChargement] = useState(() => !lireMemoire(cleMemoire))
 
   const charger = useCallback(async () => {
-    const resultatMenus = await chargerMenusEntre(lundi, vendredi)
-    const resultatReservations = await chargerMesReservations(profil.id, resultatMenus.menus.map((menu) => menu.id))
+    const [resultatMenus, resultatReservations] = await Promise.all([
+      chargerMenusEntre(lundi, vendredi),
+      chargerMesReservationsEntre(profil.id, lundi, vendredi),
+    ])
+    if (!resultatMenus.erreur && !resultatReservations.erreur) {
+      ecrireMemoire(cleMemoire, { menus: resultatMenus.menus, reservations: resultatReservations.reservations })
+    }
     setMenus(resultatMenus.menus)
     setReservations(resultatReservations.reservations)
     setErreur(resultatMenus.erreur || resultatReservations.erreur)
     setChargement(false)
-  }, [lundi, vendredi, profil.id])
+  }, [lundi, vendredi, profil.id, cleMemoire])
 
   useEffect(() => {
     charger()
@@ -76,7 +83,13 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
   const formule = decrireFormule(plats[0])
 
   function changerSemaine(nouveauLundi) {
-    setChargement(true)
+    const enMemoire = lireMemoire(`semaine:${profil.id}:${nouveauLundi}`)
+    if (enMemoire) {
+      setMenus(enMemoire.menus)
+      setReservations(enMemoire.reservations)
+    } else {
+      setChargement(true)
+    }
     setJourChoisi(nouveauLundi)
   }
 

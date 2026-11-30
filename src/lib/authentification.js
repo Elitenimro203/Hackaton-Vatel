@@ -1,5 +1,6 @@
 // Connexion, inscription, déconnexion et lecture du profil : tous les appels Supabase liés au compte.
 import { supabase } from './supabaseClient'
+import { viderMemoire } from './memoireEcrans'
 import { avecNomPropre } from './formatage'
 
 export const MOT_DE_PASSE_DEMO = 'Demo2026!'
@@ -75,6 +76,7 @@ const CACHE_DONNEES_HORS_LIGNE = 'cantijuste-donnees'
 
 export async function seDeconnecter() {
   const { error } = await supabase.auth.signOut()
+  viderMemoire()
   if ('caches' in window) await caches.delete(CACHE_DONNEES_HORS_LIGNE)
   return error ? traduireErreur(error) : null
 }

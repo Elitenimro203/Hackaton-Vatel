@@ -137,7 +137,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
   return (
     <section className="pile fiche">
       <div className="plat-vedette">
-        {menu.photo_url && <img className="plat-vedette-photo" src={menu.photo_url} alt={menu.plat} />}
+        {menu.photo_url && <img className="plat-vedette-photo" src={menu.photo_url} alt={menu.plat} fetchPriority="high" decoding="async" />}
         <div className="plat-vedette-haut">
           <button type="button" className="btn-retour" onClick={onRetour} aria-label="Retour au menu">
             <Icone nom="retour" />

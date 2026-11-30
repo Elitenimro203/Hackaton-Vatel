@@ -12,6 +12,7 @@ import {
   formaterPourcent,
 } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import GraphiqueService from '../composants/GraphiqueService'
 import PrevisionSemaine from '../composants/PrevisionSemaine'
 import FavorisCantine from '../composants/FavorisCantine'
@@ -22,6 +23,9 @@ import AdminInscriptions from './AdminInscriptions'
 import AdminComptabilite from './AdminComptabilite'
 import Icone from '../composants/Icone'
 import '../pilotage.css'
+
+// Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
+const CLE_MEMOIRE = 'admin-pilotage'
 
 // Ligne verte (pertes en baisse) ou piment (pertes en hausse) sous le montant
 function LigneEvolution({ evolution, aujourdhui }) {
@@ -55,13 +59,14 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
   const aujourdhui = dateDuJour()
   const [vue, setVue] = useState('tableau')
   const vueActive = VUES.find((option) => option.id === vue)
-  const [tableau, setTableau] = useState(null)
-  const [chargement, setChargement] = useState(true)
+  const [tableau, setTableau] = useState(() => lireMemoire(CLE_MEMOIRE) ?? null)
+  const [chargement, setChargement] = useState(() => !lireMemoire(CLE_MEMOIRE))
   const [miseAJour, setMiseAJour] = useState(null)
   const [exportEnCours, setExportEnCours] = useState(false)
 
   const charger = useCallback(async () => {
     const resultat = await chargerTableauDeBord()
+    if (!resultat.erreur) ecrireMemoire(CLE_MEMOIRE, resultat)
     setTableau(resultat)
     setMiseAJour(new Date())
     setChargement(false)

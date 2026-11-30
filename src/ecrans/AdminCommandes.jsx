@@ -1,16 +1,20 @@
 // Onglet Service de l'admin (maquette 14) : titre selon l'heure (avant, pendant, après le service), code de retrait au comptoir, bilan du jour, repas à préparer, répartition par plat, convives et allergies, en temps réel.
 import { useCallback, useEffect, useState } from 'react'
-import { chargerAllergiesDuJour, chargerProchainJourDeService } from '../lib/allergies'
+import { chargerAllergiesDuJour, chargerDeuxProchainsJoursDeService } from '../lib/allergies'
 import { chargerCommandesDuJour, phaseDuService, repartirParPlat, servirRepas } from '../lib/service'
 import { lireTicketParJeton } from '../lib/comptoir'
-import { ajouterJours, dateDuJour, formaterDate, formaterHeure, HORAIRE_SERVICE } from '../lib/formatage'
+import { dateDuJour, formaterDate, formaterHeure, HORAIRE_SERVICE } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import GuichetRetrait from '../composants/GuichetRetrait'
 import RepartitionPlats from '../composants/RepartitionPlats'
 import ListeConvives from '../composants/ListeConvives'
 import CarteAllergiesDuJour from '../composants/CarteAllergiesDuJour'
 import Icone from '../composants/Icone'
 import '../commandes.css'
+
+// Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
+const CLE_MEMOIRE = 'admin-service'
 
 const UNE_MINUTE = 60 * 1000
 
@@ -23,16 +27,17 @@ const TEXTES_PHASE = {
 
 export default function AdminCommandes({ afficherToast, onVoirMenus }) {
   const aujourdhui = dateDuJour()
-  const [jour, setJour] = useState(aujourdhui)
-  const [commandes, setCommandes] = useState([])
-  const [allergies, setAllergies] = useState([])
-  const [chargement, setChargement] = useState(true)
+  const enMemoire = lireMemoire(CLE_MEMOIRE)
+  const [jour, setJour] = useState(enMemoire?.jour ?? aujourdhui)
+  const [commandes, setCommandes] = useState(enMemoire?.commandes ?? [])
+  const [allergies, setAllergies] = useState(enMemoire?.allergies ?? [])
+  const [chargement, setChargement] = useState(!enMemoire)
   const [erreur, setErreur] = useState(null)
   const [miseAJour, setMiseAJour] = useState(null)
   const [resultat, setResultat] = useState(null)
   const [numeroResultat, setNumeroResultat] = useState(0)
   const [codeEnCours, setCodeEnCours] = useState(null)
-  const [lendemain, setLendemain] = useState(null)
+  const [lendemain, setLendemain] = useState(enMemoire?.lendemain ?? null)
   const [maintenant, setMaintenant] = useState(() => new Date())
   const estAujourdhui = jour === aujourdhui
   const phase = estAujourdhui ? phaseDuService(maintenant) : 'avant'
@@ -46,15 +51,20 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
 
   // Jour affiché : aujourd'hui s'il a un menu, sinon le prochain jour de service
   const charger = useCallback(async () => {
-    const prochain = await chargerProchainJourDeService(aujourdhui)
-    const suivant = await chargerProchainJourDeService(ajouterJours(prochain.jour, 1))
+    const jours = await chargerDeuxProchainsJoursDeService(aujourdhui)
+    const prochain = { jour: jours.prochain, erreur: jours.erreur }
+    const suivant = { jour: jours.suivant }
     const [resultatCommandes, resultatAllergies, resultatSuivant] = await Promise.all([
       chargerCommandesDuJour(prochain.jour),
       chargerAllergiesDuJour(prochain.jour),
       chargerCommandesDuJour(suivant.jour),
     ])
+    const nouveauLendemain = { jour: suivant.jour, total: resultatSuivant.commandes.length }
+    if (!prochain.erreur && !resultatCommandes.erreur && !resultatAllergies.erreur) {
+      ecrireMemoire(CLE_MEMOIRE, { jour: prochain.jour, commandes: resultatCommandes.commandes, allergies: resultatAllergies.lignes, lendemain: nouveauLendemain })
+    }
     setJour(prochain.jour)
-    setLendemain({ jour: suivant.jour, total: resultatSuivant.commandes.length })
+    setLendemain(nouveauLendemain)
     setCommandes(resultatCommandes.commandes)
     setAllergies(resultatAllergies.lignes)
     setErreur(prochain.erreur || resultatCommandes.erreur || resultatAllergies.erreur)

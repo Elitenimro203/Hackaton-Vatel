@@ -4,6 +4,7 @@ import { chargerEnfants, prenomDe } from '../lib/enfants'
 import { chargerRepasEnfant, statutAffiche } from '../lib/reservations'
 import { dateDuJour, formaterDate } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import '../reservation.css'
@@ -34,10 +35,11 @@ function LigneRepas({ repas }) {
 }
 
 export default function CeQuilMange({ onVoirEnfants }) {
-  const [enfants, setEnfants] = useState([])
+  // Les enfants déjà chargés par « Mes enfants » s'affichent tout de suite
+  const [enfants, setEnfants] = useState(() => lireMemoire('mes-enfants')?.enfants ?? [])
   const [idChoisi, setIdChoisi] = useState(null)
   const [repas, setRepas] = useState([])
-  const [chargementEnfants, setChargementEnfants] = useState(true)
+  const [chargementEnfants, setChargementEnfants] = useState(() => !lireMemoire('mes-enfants'))
   const [chargementRepas, setChargementRepas] = useState(true)
   const [erreur, setErreur] = useState(null)
 
@@ -54,6 +56,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
   const chargerLesRepas = useCallback(async () => {
     if (!idEnfant) return
     const resultat = await chargerRepasEnfant(idEnfant)
+    if (!resultat.erreur) ecrireMemoire(`repas-enfant:${idEnfant}`, resultat.repas)
     setRepas(resultat.repas)
     setErreur(resultat.erreur)
     setChargementRepas(false)
@@ -64,9 +67,11 @@ export default function CeQuilMange({ onVoirEnfants }) {
   }, [chargerLesEnfants])
 
   useEffect(() => {
-    setChargementRepas(true)
+    const enMemoire = idEnfant ? lireMemoire(`repas-enfant:${idEnfant}`) : null
+    if (enMemoire) setRepas(enMemoire)
+    setChargementRepas(!enMemoire)
     chargerLesRepas()
-  }, [chargerLesRepas])
+  }, [chargerLesRepas, idEnfant])
 
   // Un repas réservé ou servi à la cantine apparaît aussitôt
   useTempsReel(idEnfant ? 'reservations' : null, chargerLesRepas, idEnfant ? `eleve_id=eq.${idEnfant}` : null)

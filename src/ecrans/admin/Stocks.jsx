@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { chargerBesoins, chargerDernieresLivraisons } from '../../lib/stocks'
 import { ajouterJours, dateDuJour, formaterDate, formaterDateHeure, formaterQuantite } from '../../lib/formatage'
 import { useTempsReel } from '../../lib/useTempsReel'
+import { ecrireMemoire, lireMemoire } from '../../lib/memoireEcrans'
 import CarteIngredient from '../../composants/CarteIngredient'
 import LigneIngredient from '../../composants/LigneIngredient'
 import BlocReplie from '../../composants/BlocReplie'
@@ -10,6 +11,9 @@ import FenetreLivraison from '../../composants/FenetreLivraison'
 import Vide from '../../composants/Vide'
 import Icone from '../../composants/Icone'
 import '../../stocks.css'
+
+// Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
+const CLE_MEMOIRE = 'admin-stocks'
 
 // « d'aujourd'hui », « de demain » ou « du lundi 23 novembre » : pour finir la phrase « …les réservations ___ »
 function libelleDuJour(jour) {
@@ -20,14 +24,15 @@ function libelleDuJour(jour) {
 }
 
 export default function Stocks({ afficherToast }) {
-  const [besoins, setBesoins] = useState([])
-  const [livraisons, setLivraisons] = useState([])
-  const [chargement, setChargement] = useState(true)
+  const [besoins, setBesoins] = useState(() => lireMemoire(CLE_MEMOIRE)?.besoins ?? [])
+  const [livraisons, setLivraisons] = useState(() => lireMemoire(CLE_MEMOIRE)?.livraisons ?? [])
+  const [chargement, setChargement] = useState(() => !lireMemoire(CLE_MEMOIRE))
   const [erreur, setErreur] = useState(null)
   const [ingredientLivraison, setIngredientLivraison] = useState(null)
 
   const charger = useCallback(async () => {
     const [resultatBesoins, resultatLivraisons] = await Promise.all([chargerBesoins(), chargerDernieresLivraisons()])
+    if (!resultatBesoins.erreur) ecrireMemoire(CLE_MEMOIRE, { besoins: resultatBesoins.besoins, livraisons: resultatLivraisons.livraisons })
     setBesoins(resultatBesoins.besoins)
     setLivraisons(resultatLivraisons.livraisons)
     setErreur(resultatBesoins.erreur)

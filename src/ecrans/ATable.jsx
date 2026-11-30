@@ -1,7 +1,8 @@
 // Onglet « À table » de l'élève : rappel de l'heure limite (ou du jour raté), le prochain repas à réserver, un plat vedette en grand et les autres plats au choix du même jour.
 import { useCallback, useEffect, useState } from 'react'
 import { chargerMenusEntre, decrireFormule, platsDuJour, prixPourProfil } from '../lib/menus'
-import { chargerMesReservations, reservationFermee } from '../lib/reservations'
+import { chargerMesReservationsEntre, reservationFermee } from '../lib/reservations'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import { problemeDuPlat } from '../lib/allergenes'
 import { ajouterJours, dateDuJour, formaterDateCourte, formaterMontant, prenomAffiche } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
@@ -16,21 +17,28 @@ const UNE_MINUTE = 60 * 1000
 
 export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReservations }) {
   const aujourdhui = dateDuJour()
-  const [menus, setMenus] = useState([])
-  const [reservations, setReservations] = useState([])
-  const [chargement, setChargement] = useState(true)
+  const cleMemoire = `a-table:${profil.id}`
+  const [menus, setMenus] = useState(() => lireMemoire(cleMemoire)?.menus ?? [])
+  const [reservations, setReservations] = useState(() => lireMemoire(cleMemoire)?.reservations ?? [])
+  const [chargement, setChargement] = useState(() => !lireMemoire(cleMemoire))
   const [erreur, setErreur] = useState(null)
   const [maintenant, setMaintenant] = useState(() => new Date())
   const prenom = prenomAffiche(profil.nom, 'toi')
 
   const charger = useCallback(async () => {
-    const resultatMenus = await chargerMenusEntre(aujourdhui, ajouterJours(aujourdhui, JOURS_AFFICHES))
-    const resultatReservations = await chargerMesReservations(profil.id, resultatMenus.menus.map((menu) => menu.id))
+    const fin = ajouterJours(aujourdhui, JOURS_AFFICHES)
+    const [resultatMenus, resultatReservations] = await Promise.all([
+      chargerMenusEntre(aujourdhui, fin),
+      chargerMesReservationsEntre(profil.id, aujourdhui, fin),
+    ])
+    if (!resultatMenus.erreur && !resultatReservations.erreur) {
+      ecrireMemoire(cleMemoire, { menus: resultatMenus.menus, reservations: resultatReservations.reservations })
+    }
     setMenus(resultatMenus.menus)
     setReservations(resultatReservations.reservations)
     setErreur(resultatMenus.erreur || resultatReservations.erreur)
     setChargement(false)
-  }, [aujourdhui, profil.id])
+  }, [aujourdhui, profil.id, cleMemoire])
 
   useEffect(() => {
     charger()
@@ -131,7 +139,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
       />
 
       <article className="plat-vedette">
-        {vedette.photo_url && <img className="plat-vedette-photo" src={vedette.photo_url} alt={vedette.plat} />}
+        {vedette.photo_url && <img className="plat-vedette-photo" src={vedette.photo_url} alt={vedette.plat} fetchPriority="high" decoding="async" />}
         <div className="plat-vedette-contenu">
           <div className="rangee">
             <span className="pastille">{vedette.jour === aujourdhui ? 'Le feu du jour' : formaterDateCourte(vedette.jour)}</span>
