@@ -1,6 +1,7 @@
 // Création de compte : nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin).
 import { useState } from 'react'
 import { creerCompte } from '../lib/authentification'
+import FenetreConfidentialite from '../composants/FenetreConfidentialite'
 import { formaterMontant } from '../lib/formatage'
 import Icone from '../composants/Icone'
 
@@ -17,12 +18,14 @@ export default function Inscription({ onRetour, afficherToast }) {
   const [profil, setProfil] = useState('eleve')
   const [erreur, setErreur] = useState(null)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  const [consentement, setConsentement] = useState(false)
+  const [politiqueOuverte, setPolitiqueOuverte] = useState(false)
 
   async function inscrire(evenement) {
     evenement.preventDefault()
     setErreur(null)
     setEnvoiEnCours(true)
-    const resultat = await creerCompte({ nom, email, motDePasse, profil })
+    const resultat = await creerCompte({ nom, email, motDePasse, profil, consentement })
     setEnvoiEnCours(false)
 
     if (resultat.erreur) {
@@ -119,13 +122,21 @@ export default function Inscription({ onRetour, afficherToast }) {
           </div>
         )}
 
-        <button type="submit" className="btn" disabled={envoiEnCours || !nom || !email || !motDePasse}>
+        <label className="case-consentement">
+          <input type="checkbox" checked={consentement} onChange={(e) => setConsentement(e.target.checked)} />
+          <span>
+            J’accepte que la cantine garde mes données, y compris mes allergies, pour gérer mes repas.{' '}
+            <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
+              Lire la politique de confidentialité
+            </button>
+          </span>
+        </label>
+
+        <button type="submit" className="btn" disabled={envoiEnCours || !nom || !email || !motDePasse || !consentement}>
           {envoiEnCours ? 'Création…' : 'Créer mon compte'}
         </button>
-        <p className="mention centre">
-          En continuant, tu acceptes les conditions d’utilisation et la politique de confidentialité.
-        </p>
       </form>
+      {politiqueOuverte && <FenetreConfidentialite onFermer={() => setPolitiqueOuverte(false)} />}
     </main>
   )
 }

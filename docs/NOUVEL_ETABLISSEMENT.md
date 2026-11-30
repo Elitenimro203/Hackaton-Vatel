@@ -17,10 +17,10 @@ Compter une trentaine de minutes par cantine.
 ## 3. Les réglages dans Vercel
 Ajouter la cantine aux deux variables (*Settings > Environment Variables*), puis redéployer.
 
-`VITE_ETABLISSEMENTS` (lue par l'appli, ne contient que des valeurs publiques) :
+`VITE_ETABLISSEMENTS` (lue par l’appli, ne contient que des valeurs publiques ; `contact` est facultatif) :
 ```json
 {
-  "plateau.cantijuste.ci": { "nom": "Cantine du Plateau", "url": "https://xxxx.supabase.co", "cle": "clé publique anon" }
+  "plateau.cantijuste.ci": { "nom": "Cantine du Plateau", "url": "https://xxxx.supabase.co", "cle": "clé publique anon", "contact": "donnees@plateau.ci" }
 }
 ```
 
@@ -41,8 +41,9 @@ Les champs CinetPay sont facultatifs tant que la cantine n'a pas de compte march
 
 ## 4. L'ouverture
 1. Ouvrir l'adresse, créer le compte du gérant, puis dans le *SQL Editor* de sa base : `update public.profiles set role = 'admin' where email = '…';`
-2. Paiement : `update public.reglages_etablissement set paiement_simule = false;` (recharge CinetPay si elle est configurée, sinon au guichet par l'admin).
-3. Ne lancer aucun fichier `donnees_*.sql`.
+2. Inscriptions : *Pilotage > Qui peut s'inscrire*, importer la liste et activer « Inscription réservée à la liste ».
+3. Paiement : `update public.reglages_etablissement set paiement_simule = false;` (recharge CinetPay si elle est configurée, sinon au guichet par l'admin).
+4. Ne lancer aucun fichier `donnees_*.sql`.
 
 ## Mettre à jour toutes les cantines
 Un nouveau patch SQL (`supabase/patchs/…`) se colle dans le *SQL Editor* de **chaque** base. Les scripts sont relançables : en cas de doute, on peut le relancer sans risque. Le code de l'appli, lui, se met à jour pour toutes les cantines en un seul déploiement.

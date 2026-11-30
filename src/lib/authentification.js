@@ -27,6 +27,8 @@ const TRADUCTIONS_ERREURS = [
   ['for security purposes', 'Patiente une minute avant de redemander un lien.'],
   ['should be different', 'Choisis un mot de passe différent de l’ancien.'],
   ['session missing', 'Ce lien a expiré. Demande un nouveau lien.'],
+  // Inscription contrôlée : l'e-mail n'est pas sur la liste de l'établissement (refus du déclencheur creer_profil)
+  ['database error saving new user', 'Cette adresse n’est pas sur la liste de l’établissement. Demande à l’administration de t’inscrire, ou choisis « Parent ».'],
 ]
 
 // Lu une seule fois au chargement, avant que Supabase ne nettoie l'adresse : la page vient-elle du lien reçu par e-mail ?
@@ -47,11 +49,12 @@ export async function seConnecter(email, motDePasse) {
 }
 
 // profil : 'eleve' | 'employe' | 'parent' (jamais admin, donné à la main en SQL)
-export async function creerCompte({ nom, email, motDePasse, profil }) {
+export async function creerCompte({ nom, email, motDePasse, profil, consentement }) {
   if (nom.trim().length < 2) return { erreur: 'Écris ton nom complet.' }
   if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
     return { erreur: 'Le mot de passe doit faire au moins 8 caractères.' }
   }
+  if (!consentement) return { erreur: 'Accepte la politique de confidentialité pour créer ton compte.' }
 
   const role = profil === 'parent' ? 'parent' : 'eleve'
   const typeUsager = profil === 'employe' ? 'employe' : 'eleve'
@@ -59,7 +62,7 @@ export async function creerCompte({ nom, email, motDePasse, profil }) {
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password: motDePasse,
-    options: { data: { nom: nom.trim(), role, type_usager: typeUsager } },
+    options: { data: { nom: nom.trim(), role, type_usager: typeUsager, consentement: 'true' } },
   })
   if (error) return { erreur: traduireErreur(error) }
   return { erreur: null, connecte: Boolean(data.session) }
@@ -72,6 +75,15 @@ export async function seDeconnecter() {
   const { error } = await supabase.auth.signOut()
   if ('caches' in window) await caches.delete(CACHE_DONNEES_HORS_LIGNE)
   return error ? traduireErreur(error) : null
+}
+
+// Droit à l'effacement : efface nom, e-mail, allergies et liens (les montants restent, anonymes), puis déconnecte
+export async function supprimerMesDonnees() {
+  const { data, error } = await supabase.rpc('supprimer_mes_donnees')
+  if (error) return traduireErreur(error)
+  if (!data?.ok) return data?.message || 'Suppression impossible.'
+  await seDeconnecter()
+  return null
 }
 
 // Mot de passe oublié : Supabase envoie un lien qui ramène sur l'appli. Il ne dit jamais si le compte existe.

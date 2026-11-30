@@ -4277,3 +4277,451 @@ end $$;
 -- Mise en service : copier la clé ci-dessous dans Vercel (variable PAIEMENT_CLE_SERVEUR), puis
 --   update public.reglages_etablissement set paiement_simule = false, modifie_le = now();
 select cle as a_copier_dans_vercel_PAIEMENT_CLE_SERVEUR from public.secret_serveur;
+
+-- =====================================================================
+-- PATCH INSCRIPTION CONTRÔLÉE (30/11/2026) : l'établissement fournit la liste de ses élèves et employés.
+-- Inscription contrôlée active : seul un e-mail de la liste peut créer un compte élève ou employé, et le tarif
+-- (élève 1 000 F / employé 1 500 F) vient de la liste, plus de ce que la personne déclare. Les parents restent libres :
+-- ils ne mangent pas et ne voient un enfant qu'avec le code créé sur son téléphone.
+-- À coller tel quel dans Supabase > SQL Editor (relançable). Prérequis : patch_vente.sql.
+-- =====================================================================
+
+-- 1. LA LISTE
+create table if not exists public.inscrits (
+  email       text primary key check (email = lower(email) and position('@' in email) > 1),
+  nom         text not null default '',
+  type_usager text not null default 'eleve' check (type_usager in ('eleve', 'employe')),
+  ajoute_le   timestamptz not null default now()
+);
+alter table public.inscrits enable row level security;
+drop policy if exists inscrits_lecture_admin on public.inscrits;
+create policy inscrits_lecture_admin on public.inscrits
+  for select to authenticated using (public.mon_role() = 'admin');
+revoke insert, update, delete on public.inscrits from anon, authenticated;
+
+alter table public.reglages_etablissement add column if not exists inscription_controlee boolean not null default false;
+
+-- 2. L'INSCRIPTION : le profil prend le nom et le tarif de la liste ; hors liste, refus si l'inscription est contrôlée
+create or replace function public.creer_profil()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  role_demande text := new.raw_user_meta_data ->> 'role';
+  type_demande text := new.raw_user_meta_data ->> 'type_usager';
+  nom_saisi text := coalesce(new.raw_user_meta_data ->> 'nom', '');
+  inscrit record;
+begin
+  select * into inscrit from public.inscrits where email = lower(new.email);
+
+  if found then
+    insert into public.profiles (id, email, nom, role, type_usager)
+    values (new.id, new.email, coalesce(nullif(trim(nom_saisi), ''), inscrit.nom), 'eleve', inscrit.type_usager)
+    on conflict (id) do nothing;
+    return new;
+  end if;
+
+  if role_demande is distinct from 'parent'
+     and coalesce((select inscription_controlee from public.reglages_etablissement where id), false) then
+    raise exception 'INSCRIPTION_HORS_LISTE : cette adresse n''est pas sur la liste de l''établissement.';
+  end if;
+
+  insert into public.profiles (id, email, nom, role, type_usager)
+  values (
+    new.id,
+    new.email,
+    nom_saisi,
+    case when role_demande in ('eleve', 'parent') then role_demande else 'eleve' end,
+    case when type_demande in ('eleve', 'employe') then type_demande else 'eleve' end
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+-- 3. AJOUTER OU METTRE À JOUR DES INSCRITS (import CSV ou saisie). Les comptes déjà créés prennent le tarif de la liste.
+-- p_lignes : [{"email": "...", "nom": "...", "type_usager": "eleve" | "employe"}, ...]
+create or replace function public.enregistrer_inscrits(p_lignes jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  ligne jsonb;
+  numero integer := 0;
+  adresse text;
+  type_lu text;
+  enregistres integer := 0;
+  rejetes jsonb := '[]'::jsonb;
+  comptes integer := 0;
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  if jsonb_typeof(p_lignes) <> 'array' or jsonb_array_length(p_lignes) > 5000 then
+    raise exception 'Liste invalide (5 000 lignes au plus).';
+  end if;
+
+  for ligne in select * from jsonb_array_elements(p_lignes) loop
+    numero := numero + 1;
+    adresse := lower(trim(coalesce(ligne ->> 'email', '')));
+    type_lu := case lower(trim(coalesce(ligne ->> 'type_usager', 'eleve')))
+                 when 'employe' then 'employe' when 'employé' then 'employe' when '' then 'eleve' when 'eleve' then 'eleve' when 'élève' then 'eleve'
+               end;
+    if adresse !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+      rejetes := rejetes || jsonb_build_object('ligne', numero, 'raison', 'E-mail invalide');
+      continue;
+    end if;
+    if type_lu is null then
+      rejetes := rejetes || jsonb_build_object('ligne', numero, 'raison', 'Type inconnu (élève ou employé)');
+      continue;
+    end if;
+
+    insert into public.inscrits (email, nom, type_usager)
+    values (adresse, trim(coalesce(ligne ->> 'nom', '')), type_lu)
+    on conflict (email) do update set
+      nom = case when excluded.nom <> '' then excluded.nom else public.inscrits.nom end,
+      type_usager = excluded.type_usager;
+    enregistres := enregistres + 1;
+
+    update public.profiles set type_usager = type_lu
+    where lower(email) = adresse and role = 'eleve' and type_usager <> type_lu;
+    if found then comptes := comptes + 1; end if;
+  end loop;
+
+  return jsonb_build_object('enregistres', enregistres, 'rejetes', rejetes, 'tarifs_corriges', comptes);
+end;
+$$;
+
+create or replace function public.retirer_inscrit(p_email text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  delete from public.inscrits where email = lower(trim(p_email));
+end;
+$$;
+
+create or replace function public.regler_inscription_controlee(p_actif boolean)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  update public.reglages_etablissement set inscription_controlee = coalesce(p_actif, false), modifie_le = now() where id;
+end;
+$$;
+
+-- 4. LE POINT POUR L'ADMIN : réglage, nombre d'inscrits, comptes élèves ou employés absents de la liste
+create or replace function public.point_inscriptions()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  return jsonb_build_object(
+    'controlee', coalesce((select inscription_controlee from public.reglages_etablissement where id), false),
+    'inscrits', (select count(*) from public.inscrits),
+    'hors_liste', coalesce((
+      select jsonb_agg(jsonb_build_object('nom', p.nom, 'email', p.email, 'type_usager', p.type_usager) order by p.nom)
+      from (
+        select nom, email, type_usager from public.profiles
+        where role = 'eleve'
+          and email not like '%@demo.cantijuste.ci'
+          and lower(email) not in (select email from public.inscrits)
+        order by nom
+        limit 50
+      ) p
+    ), '[]'::jsonb),
+    'nombre_hors_liste', (
+      select count(*) from public.profiles
+      where role = 'eleve' and email not like '%@demo.cantijuste.ci'
+        and lower(email) not in (select email from public.inscrits)
+    )
+  );
+end;
+$$;
+
+revoke execute on function public.enregistrer_inscrits(jsonb)            from public, anon;
+revoke execute on function public.retirer_inscrit(text)                  from public, anon;
+revoke execute on function public.regler_inscription_controlee(boolean)  from public, anon;
+revoke execute on function public.point_inscriptions()                   from public, anon;
+grant  execute on function public.enregistrer_inscrits(jsonb)            to authenticated;
+grant  execute on function public.retirer_inscrit(text)                  to authenticated;
+grant  execute on function public.regler_inscription_controlee(boolean)  to authenticated;
+grant  execute on function public.point_inscriptions()                   to authenticated;
+
+-- =====================================================================
+-- PATCH EXPORT COMPTABLE (30/11/2026) : journal des opérations, synthèse avec encaissements Mobile Money
+-- (rapprochement avec le relevé CinetPay) et relevé des repas des employés, sur une période choisie.
+-- Lecture seule, réservé à l'admin. À coller tel quel dans Supabase > SQL Editor (relançable).
+-- Les périodes sont en jours d'Abidjan : du p_debut inclus au p_fin exclu.
+-- =====================================================================
+
+-- Catégorie comptable d'un mouvement du porte-monnaie, d'après son motif
+create or replace function public.categorie_mouvement(p_motif text, p_montant integer)
+returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select case
+    when p_motif like 'Repas : %' then 'Repas'
+    when p_motif like 'Remboursement%' then 'Remboursement'
+    when p_motif like 'Absence signalée%' then 'Remboursement d''absence'
+    when p_motif like 'Recharge %' then 'Recharge Mobile Money'
+    when p_montant > 0 then 'Crédit au guichet'
+    else 'Autre débit'
+  end;
+$$;
+
+-- 1. LE JOURNAL : chaque mouvement de la période, du plus ancien au plus récent
+create or replace function public.journal_comptable(p_debut date, p_fin date)
+returns table (
+  date_heure timestamptz,
+  compte     text,
+  email      text,
+  tarif      text,
+  categorie  text,
+  libelle    text,
+  montant    integer
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  return query
+    select m.cree_le, p.nom, p.email,
+           case when p.type_usager = 'employe' then 'Employé' else 'Élève' end,
+           public.categorie_mouvement(m.motif, m.montant), m.motif, m.montant
+    from public.mouvements m
+    join public.profiles p on p.id = m.eleve_id
+    where (m.cree_le at time zone 'Africa/Abidjan')::date >= p_debut
+      and (m.cree_le at time zone 'Africa/Abidjan')::date < p_fin
+    order by m.cree_le, m.id;
+end;
+$$;
+
+-- 2. LA SYNTHÈSE : totaux par catégorie, encaissements en ligne par opérateur, avances des convives
+create or replace function public.synthese_comptable(p_debut date, p_fin date)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  limite_debut timestamptz := p_debut::timestamp at time zone 'Africa/Abidjan';
+  limite_fin timestamptz := p_fin::timestamp at time zone 'Africa/Abidjan';
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  return jsonb_build_object(
+    'categories', coalesce((
+      select jsonb_agg(jsonb_build_object('categorie', categorie, 'nombre', nombre, 'total', total) order by categorie)
+      from (
+        select public.categorie_mouvement(motif, montant) as categorie, count(*) as nombre, sum(montant) as total
+        from public.mouvements
+        where cree_le >= limite_debut and cree_le < limite_fin
+        group by 1
+      ) c
+    ), '[]'::jsonb),
+    'encaissements_en_ligne', coalesce((
+      select jsonb_agg(jsonb_build_object('operateur', operateur, 'nombre', nombre, 'total', total) order by operateur)
+      from (
+        select operateur, count(*) as nombre, sum(montant) as total
+        from public.paiements
+        where statut = 'reussi' and confirme_le >= limite_debut and confirme_le < limite_fin
+        group by operateur
+      ) e
+    ), '[]'::jsonb),
+    'paiements_echoues', (
+      select count(*) from public.paiements
+      where statut = 'echoue' and cree_le >= limite_debut and cree_le < limite_fin
+    ),
+    'paiements_en_attente', (select count(*) from public.paiements where statut = 'en_attente' and cree_le < limite_fin),
+    -- Argent déjà versé par les convives et pas encore consommé (dette de la cantine envers eux) :
+    -- les soldes d'aujourd'hui, moins les mouvements arrivés depuis la date voulue (période en cours : les soldes d'aujourd'hui)
+    'avances_ouverture', (select coalesce(sum(solde), 0) from public.profiles)
+                         - (select coalesce(sum(montant), 0) from public.mouvements where cree_le >= limite_debut and limite_debut < now()),
+    'avances_cloture', (select coalesce(sum(solde), 0) from public.profiles)
+                       - (select coalesce(sum(montant), 0) from public.mouvements where cree_le >= limite_fin and limite_fin < now())
+  );
+end;
+$$;
+
+-- 3. LE RELEVÉ DES EMPLOYÉS : repas de chaque employé sur la période, pour l'employeur
+create or replace function public.releve_employes(p_debut date, p_fin date)
+returns table (
+  nom     text,
+  email   text,
+  repas   integer,
+  servis  integer,
+  montant integer
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if public.mon_role() is distinct from 'admin' then
+    raise exception 'Réservé à l''administration.';
+  end if;
+  return query
+    select p.nom, p.email,
+           count(*)::integer,
+           count(*) filter (where r.statut = 'servie')::integer,
+           sum(r.montant)::integer
+    from public.reservations r
+    join public.profiles p on p.id = r.eleve_id
+    join public.menus m on m.id = r.menu_id
+    where p.type_usager = 'employe'
+      and r.statut <> 'annulee'
+      and m.jour >= p_debut and m.jour < p_fin
+    group by p.id, p.nom, p.email
+    order by p.nom;
+end;
+$$;
+
+revoke execute on function public.journal_comptable(date, date)  from public, anon;
+revoke execute on function public.synthese_comptable(date, date) from public, anon;
+revoke execute on function public.releve_employes(date, date)    from public, anon;
+grant  execute on function public.journal_comptable(date, date)  to authenticated;
+grant  execute on function public.synthese_comptable(date, date) to authenticated;
+grant  execute on function public.releve_employes(date, date)    to authenticated;
+
+-- =====================================================================
+-- PATCH DONNÉES PERSONNELLES (30/11/2026) : consentement enregistré à l'inscription et suppression
+-- du compte par son titulaire (droit à l'effacement), sans perdre l'historique comptable.
+-- À coller tel quel dans Supabase > SQL Editor (relançable). Prérequis : patch_inscription_controlee.sql.
+-- =====================================================================
+
+-- 1. CONSENTEMENT : date à laquelle la personne a accepté la politique de confidentialité
+alter table public.profiles add column if not exists consentement_le timestamptz;
+alter table public.profiles add column if not exists supprime_le timestamptz;
+
+create or replace function public.creer_profil()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  role_demande text := new.raw_user_meta_data ->> 'role';
+  type_demande text := new.raw_user_meta_data ->> 'type_usager';
+  nom_saisi text := coalesce(new.raw_user_meta_data ->> 'nom', '');
+  consentement timestamptz := case when new.raw_user_meta_data ->> 'consentement' = 'true' then now() end;
+  inscrit record;
+begin
+  select * into inscrit from public.inscrits where email = lower(new.email);
+
+  if found then
+    insert into public.profiles (id, email, nom, role, type_usager, consentement_le)
+    values (new.id, new.email, coalesce(nullif(trim(nom_saisi), ''), inscrit.nom), 'eleve', inscrit.type_usager, consentement)
+    on conflict (id) do nothing;
+    return new;
+  end if;
+
+  if role_demande is distinct from 'parent'
+     and coalesce((select inscription_controlee from public.reglages_etablissement where id), false) then
+    raise exception 'INSCRIPTION_HORS_LISTE : cette adresse n''est pas sur la liste de l''établissement.';
+  end if;
+
+  insert into public.profiles (id, email, nom, role, type_usager, consentement_le)
+  values (
+    new.id,
+    new.email,
+    nom_saisi,
+    case when role_demande in ('eleve', 'parent') then role_demande else 'eleve' end,
+    case when type_demande in ('eleve', 'employe') then type_demande else 'eleve' end,
+    consentement
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+-- 2. SUPPRIMER MON COMPTE : efface nom, e-mail, allergies, liens et avis écrits ; garde les montants
+-- (obligation comptable) sous un nom anonyme. Refusé tant qu'il reste de l'argent ou un repas à venir.
+create or replace function public.supprimer_mes_donnees()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  moi record;
+  adresse_anonyme text;
+begin
+  if auth.uid() is null then
+    return jsonb_build_object('ok', false, 'message', 'Connectez-vous d''abord.');
+  end if;
+  select * into moi from public.profiles where id = auth.uid() for update;
+  if not found or moi.supprime_le is not null then
+    return jsonb_build_object('ok', false, 'message', 'Compte introuvable.');
+  end if;
+  if moi.role = 'admin' then
+    return jsonb_build_object('ok', false, 'message', 'Un compte administrateur se retire par un autre administrateur.');
+  end if;
+  if moi.solde > 0 then
+    return jsonb_build_object('ok', false, 'message', 'Il reste de l''argent sur ce compte : demandez son remboursement à la cantine avant de le supprimer.');
+  end if;
+  if exists (select 1 from public.reservations where eleve_id = moi.id and statut = 'reservee'
+             and jour >= (now() at time zone 'Africa/Abidjan')::date) then
+    return jsonb_build_object('ok', false, 'message', 'Un repas est encore réservé : annulez-le avant de supprimer le compte.');
+  end if;
+
+  adresse_anonyme := 'supprime-' || moi.id || '@invalide.cantijuste';
+
+  delete from public.liens_parent where parent_id = moi.id or eleve_id = moi.id;
+  delete from public.codes_parent where eleve_id = moi.id;
+  delete from public.alertes where eleve_id = moi.id;
+  delete from public.inscrits where email = lower(moi.email);
+  update public.avis set commentaire = null where eleve_id = moi.id;
+
+  update public.profiles
+  set nom = 'Compte supprimé', email = adresse_anonyme, allergies = '{}', regime = 'aucun', autre_allergie = '',
+      supprime_le = now()
+  where id = moi.id;
+
+  -- Plus de connexion possible : e-mail remplacé, mot de passe effacé, sessions fermées
+  update auth.users
+  set email = adresse_anonyme, encrypted_password = '', raw_user_meta_data = '{}'::jsonb
+  where id = moi.id;
+  if to_regclass('auth.sessions') is not null then
+    execute 'delete from auth.sessions where user_id = $1' using moi.id;
+  end if;
+  if to_regclass('auth.refresh_tokens') is not null then
+    execute 'delete from auth.refresh_tokens where user_id = $1::text' using moi.id;
+  end if;
+
+  return jsonb_build_object('ok', true, 'message', 'Vos données personnelles ont été effacées.');
+end;
+$$;
+
+revoke execute on function public.supprimer_mes_donnees() from public, anon;
+grant  execute on function public.supprimer_mes_donnees() to authenticated;
