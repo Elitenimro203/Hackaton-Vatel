@@ -18,6 +18,7 @@ import FavorisCantine from '../composants/FavorisCantine'
 import Vide from '../composants/Vide'
 import AdminSoldes from './AdminSoldes'
 import AdminInscriptions from './AdminInscriptions'
+import AdminComptabilite from './AdminComptabilite'
 import Icone from '../composants/Icone'
 import '../pilotage.css'
 
@@ -184,6 +185,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
         </>
       )}
 
+      <AdminComptabilite afficherToast={afficherToast} />
       <AdminSoldes afficherToast={afficherToast} />
       <AdminInscriptions afficherToast={afficherToast} />
     </section>
