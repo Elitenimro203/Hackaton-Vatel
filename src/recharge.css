@@ -66,16 +66,6 @@
   font-weight: 700;
 }
 
-.slogan {
-  margin-top: 8px;
-  font-family: var(--police-plat);
-  font-style: italic;
-  font-weight: 800;
-  font-variation-settings: 'SOFT' 100;
-  font-size: clamp(26px, 7.5vw, 32px);
-  line-height: 1.1;
-}
-
 /* ---------- Tuiles d'opérateur et de montant (3 par ligne) ---------- */
 .groupe-choix {
   min-width: 0;

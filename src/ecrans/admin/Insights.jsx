@@ -215,7 +215,7 @@ export default function Insights({ afficherToast }) {
             </div>
             <div className="chiffre pilotage-chiffre">
               <span className="chiffre-nombre">{stats.accord_ia_humain === null ? '—' : `${stats.accord_ia_humain} %`}</span>
-              <span className="chiffre-libelle">accord IA / humain</span>
+              <span className="chiffre-libelle">accord avec l’IA</span>
               <span className="mention">{stats.valides} validés, {stats.corriges} corrigés</span>
             </div>
           </div>

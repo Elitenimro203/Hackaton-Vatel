@@ -1,4 +1,4 @@
-// Carte rouge « À surveiller » des Commandes du jour : convives avec allergies, régime ou autre allergie, et plats à risque.
+// Carte « À surveiller » (rouge s'il y a quelqu'un, calme sinon) des Commandes du jour : convives avec allergies, régime ou autre allergie, et plats à risque.
 import { trouverAllergene } from '../lib/allergenes'
 import { trouverRegime } from '../lib/regimes'
 import { formaterCodeRetrait, formaterDate } from '../lib/formatage'
@@ -18,9 +18,11 @@ function phraseResume(lignes) {
 
 export default function CarteAllergiesDuJour({ lignes, jour, estAujourdhui }) {
   return (
-    <section className="carte-alerte pile">
+    <section className={lignes.length > 0 ? 'carte-alerte pile' : 'carte-alerte carte-alerte-calme pile'}>
       <div>
-        <h2><Icone nom="alerte" /> À surveiller {estAujourdhui ? 'aujourd’hui' : formaterDate(jour)}</h2>
+        <h2>
+          <Icone nom={lignes.length > 0 ? 'alerte' : 'coche-ronde'} /> À surveiller {estAujourdhui ? 'aujourd’hui' : formaterDate(jour)}
+        </h2>
         <p className="aide">{phraseResume(lignes)}</p>
       </div>
 
@@ -65,7 +67,9 @@ export default function CarteAllergiesDuJour({ lignes, jour, estAujourdhui }) {
         </ul>
       )}
 
-      <p className="mention liste-allergies-pied">Vérifie le code, les allergies et le régime avant de servir.</p>
+      {lignes.length > 0 && (
+        <p className="mention liste-allergies-pied">Vérifie le code, les allergies et le régime avant de servir.</p>
+      )}
     </section>
   )
 }

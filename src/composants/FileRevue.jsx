@@ -105,8 +105,8 @@ export default function FileRevue({ codages, total, themes, accord, afficherToas
     <section className="carte pilotage-carte file-revue" aria-labelledby="titre-revue">
       <h2 id="titre-revue" className="titre-pilotage">À revoir ({total})</h2>
       <p className="aide">
-        Taux d’accord IA / humain : <strong>{accord === null || accord === undefined ? '—' : `${accord} %`}</strong>
-        <span className="mention revue-accord"> (validés ÷ validés + corrigés)</span>
+        Accord avec l’IA : <strong>{accord === null || accord === undefined ? 'pas encore de décision' : `${accord} %`}</strong>
+        <span className="mention revue-accord"> · part des propositions validées sans correction</span>
       </p>
 
       {codages.length === 0 ? (

@@ -124,7 +124,7 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
         key={enfant.id}
         beneficiaire={enfant}
         pourParent
-        titre="Espace parent"
+        titre="Un bon repas, l’esprit léger."
         aide="Rechargez le compte cantine de votre enfant en quelques secondes."
         selecteur={selecteur}
         afficherToast={afficherToast}

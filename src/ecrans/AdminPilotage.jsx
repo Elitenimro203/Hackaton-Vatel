@@ -1,4 +1,4 @@
-// Onglet Pilotage de l'admin (maquette 15) : gaspillage évité, repas à préparer, taux de gaspillage, réservés/servis sur 4 semaines, prévision, favoris et rapport du mois, en temps réel.
+// Onglet Pilotage de l'admin (maquette 15) en trois vues : tableau de bord en temps réel (gaspillage évité, prévision, favoris), comptes (crédit, inscriptions) et rapports (rapport du mois, comptabilité).
 import { useCallback, useEffect, useState } from 'react'
 import { chargerTableauDeBord } from '../lib/pilotage'
 import { exporterRapportDuMois } from '../lib/rapport'
@@ -26,16 +26,34 @@ import '../pilotage.css'
 function LigneEvolution({ evolution, aujourdhui }) {
   if (evolution === null || evolution === undefined) return null
   const enBaisse = evolution <= 0
+  const mois = formaterMoisPrecedent(aujourdhui)
+  // Au-delà de ±300 %, un pourcentage n'a plus de sens (mois précédent presque vide) : on le dit en mots
+  if (Math.abs(evolution) > 300) {
+    return (
+      <p className={enBaisse ? 'evolution' : 'evolution evolution-hausse'}>
+        Pertes en {enBaisse ? 'forte baisse' : 'forte hausse'} par rapport à {mois}
+      </p>
+    )
+  }
   const valeur = `${enBaisse ? '−' : '+'}${formaterPourcent(Math.abs(evolution))}`
   return (
     <p className={enBaisse ? 'evolution' : 'evolution evolution-hausse'}>
-      {valeur} de pertes par rapport à {formaterMoisPrecedent(aujourdhui)}
+      {valeur} de pertes par rapport à {mois}
     </p>
   )
 }
 
+// Trois vues pour ne pas tout empiler : le tableau de bord d'abord, la gestion à part
+const VUES = [
+  { id: 'tableau', libelle: 'Aperçu', titre: 'Du goût. Moins de pertes.', aide: 'Chaque réservation compte. Voici l’impact de la cantine ce mois-ci.' },
+  { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Créditez un compte et choisissez qui peut s’inscrire.' },
+  { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport de service et la comptabilité, prêts pour Excel.' },
+]
+
 export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMenus }) {
   const aujourdhui = dateDuJour()
+  const [vue, setVue] = useState('tableau')
+  const vueActive = VUES.find((option) => option.id === vue)
   const [tableau, setTableau] = useState(null)
   const [chargement, setChargement] = useState(true)
   const [miseAJour, setMiseAJour] = useState(null)
@@ -74,16 +92,31 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
   return (
     <section className="pile pilotage">
       <div>
-        <h1 className="admin-titre">Du goût. Moins de pertes.</h1>
-        <p className="aide">Chaque réservation compte. Voici l’impact de la cantine ce mois-ci.</p>
-        {miseAJour && (
+        <h1 className="admin-titre">{vueActive.titre}</h1>
+        <p className="aide">{vueActive.aide}</p>
+        {vue === 'tableau' && miseAJour && (
           <p className="mention en-direct">
             <span className="point point-feuille" aria-hidden="true" /> En direct · mis à jour à {formaterHeure(miseAJour)}
           </p>
         )}
       </div>
 
-      {chargement && (
+      <div className="segment segment-vues" role="tablist" aria-label="Vues du pilotage">
+        {VUES.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            role="tab"
+            aria-selected={option.id === vue}
+            className={option.id === vue ? 'segment-option actif' : 'segment-option'}
+            onClick={() => setVue(option.id)}
+          >
+            {option.libelle}
+          </button>
+        ))}
+      </div>
+
+      {vue === 'tableau' && chargement && (
         <div className="chargement" aria-label="Chargement du tableau de bord…">
           <div className="squelette squelette-photo" />
           <div className="squelette squelette-ligne" />
@@ -91,7 +124,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
         </div>
       )}
 
-      {!chargement && tableau?.erreur && (
+      {vue === 'tableau' && !chargement && tableau?.erreur && (
         <div className="pile">
           <div className="alerte alerte-erreur" role="alert">
             <Icone nom="alerte" />
@@ -106,27 +139,45 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
         </div>
       )}
 
-      {!chargement && !tableau?.erreur && (
+      {vue === 'tableau' && !chargement && !tableau?.erreur && (
         <>
           <section className="pile" aria-labelledby="titre-cuisiner-juste">
             <h2 id="titre-cuisiner-juste" className="surtitre">CantiJuste · cuisiner juste ce qu’il faut</h2>
 
             <div className="pilotage-chiffres">
-              <div className="carte-vedette pilotage-vedette">
-                <span className="surtitre">Gaspillage évité ce mois</span>
-                <span className="chiffre-vedette">
-                  {formaterNombre(chiffres?.fcfa_evites ?? 0)}
-                  <small>FCFA</small>
-                </span>
-                <p className="vedette-repas">
-                  soit <strong>{formaterNombre(chiffres?.repas_evites ?? 0)} repas</strong> qui ne finissent pas à la poubelle
-                </p>
-                <LigneEvolution evolution={chiffres?.evolution_pertes} aujourdhui={aujourdhui} />
-                <p className="mention">
-                  Hypothèse : une cantine sans réservation prépare {chiffres?.surplus_sans_resa ?? 15} % de trop.
-                  Prix moyen d’un repas : {formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA')}.
-                </p>
-              </div>
+              {(chiffres?.fcfa_evites ?? 0) > 0 || !chiffres?.reserves_mois ? (
+                <div className="carte-vedette pilotage-vedette">
+                  <span className="surtitre">Gaspillage évité ce mois</span>
+                  <span className="chiffre-vedette">
+                    {formaterNombre(chiffres?.fcfa_evites ?? 0)}
+                    <small>FCFA</small>
+                  </span>
+                  <p className="vedette-repas">
+                    soit <strong>{formaterNombre(chiffres?.repas_evites ?? 0)} repas</strong> qui ne finissent pas à la poubelle
+                  </p>
+                  <LigneEvolution evolution={chiffres?.evolution_pertes} aujourdhui={aujourdhui} />
+                  <p className="mention">
+                    Hypothèse : une cantine sans réservation prépare {chiffres?.surplus_sans_resa ?? 15} % de trop.
+                    Prix moyen d’un repas : {formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA')}.
+                  </p>
+                </div>
+              ) : (
+                // Plus de non-venus que la marge d'une cantine classique : on le dit franchement, avec quoi faire
+                <div className="carte-vedette pilotage-vedette pilotage-vedette-alerte">
+                  <span className="surtitre">À corriger ce mois</span>
+                  <span className="chiffre-vedette">
+                    {formaterNombre(chiffres.reserves_mois - chiffres.servis_mois)}
+                    <small>repas</small>
+                  </span>
+                  <p className="vedette-repas">
+                    réservés mais <strong>jamais retirés</strong> ce mois : {formaterPourcent(chiffres.taux_gaspillage)}, plus que les {chiffres.surplus_sans_resa ?? 15} % qu’une cantine sans réservation jette déjà.
+                  </p>
+                  <LigneEvolution evolution={chiffres.evolution_pertes} aujourdhui={aujourdhui} />
+                  <p className="mention">
+                    Piste : rappelez la règle des repas non retirés et le bouton « Je ne viendrai pas » aux élèves.
+                  </p>
+                </div>
+              )}
 
               <div className="chiffre pilotage-chiffre chiffre-safran">
                 <span className="chiffre-nombre">{formaterNombre(chiffres?.repas_a_preparer ?? 0)}</span>
@@ -170,6 +221,11 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
 
           <FavorisCantine favoris={tableau.favoris} onVoirMenus={onVoirMenus} />
 
+        </>
+      )}
+
+      {vue === 'chiffres' && (
+        <>
           <section className="carte pile" aria-labelledby="titre-rapport">
             <h2 id="titre-rapport" className="titre-pilotage">Le rapport du mois.</h2>
             <p className="aide">
@@ -182,12 +238,16 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
               </span>
             </button>
           </section>
+          <AdminComptabilite afficherToast={afficherToast} />
         </>
       )}
 
-      <AdminComptabilite afficherToast={afficherToast} />
-      <AdminSoldes afficherToast={afficherToast} />
-      <AdminInscriptions afficherToast={afficherToast} />
+      {vue === 'comptes' && (
+        <>
+          <AdminSoldes afficherToast={afficherToast} />
+          <AdminInscriptions afficherToast={afficherToast} />
+        </>
+      )}
     </section>
   )
 }

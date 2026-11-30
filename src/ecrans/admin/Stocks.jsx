@@ -53,9 +53,13 @@ export default function Stocks({ afficherToast }) {
   return (
     <section className="pile pilotage">
       <div>
-        <h1 className="admin-titre">Rien ne manque demain.</h1>
+        <h1 className="admin-titre">
+          {!chargement && acommander.length > 0 ? 'Quelques courses à prévoir.' : 'Rien ne manque demain.'}
+        </h1>
         <p className="aide">
-          Calculé à partir des {repas} réservation{repas > 1 ? 's' : ''} {libelleJour}.
+          {repas > 0
+            ? `Calculé à partir des ${repas} réservation${repas > 1 ? 's' : ''} ${libelleJour}.`
+            : `Aucune réservation ${libelleJour} pour l’instant : seuls les seuils d’alerte comptent.`}
         </p>
       </div>
 
@@ -135,7 +139,7 @@ export default function Stocks({ afficherToast }) {
           <section className="carte pilotage-carte" aria-labelledby="titre-livraisons">
             <h2 id="titre-livraisons" className="titre-pilotage">Les dernières livraisons</h2>
             {livraisons.length === 0 ? (
-              <p className="aide">Aucune livraison enregistrée. Touchez « + Livraison » sur un ingrédient quand il arrive.</p>
+              <p className="aide">Aucune livraison enregistrée. Touchez « Livraison » sur un ingrédient quand il arrive.</p>
             ) : (
               <ul className="liste-livraisons">
                 {livraisons.map((livraison) => (

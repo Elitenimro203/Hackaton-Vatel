@@ -16,7 +16,7 @@ export default function VedetteInsights({ stats, mode, progres, onAnalyser, onIm
   return (
     <div className="carte-vedette pilotage-vedette insights-vedette">
       <div className="espace-entre insights-surtitre">
-        <span className="surtitre">Ce que disent les élèves</span>
+        <span className="surtitre">Avis de la période</span>
         {badge && <span className={badge.classe}>{badge.libelle}</span>}
       </div>
 
