@@ -36,6 +36,7 @@ CantiJuste est une application de cantine pour les écoles et les entreprises. L
 
 ### Administration (barre latérale sur PC, onglets sur téléphone)
 - **Pilotage** : gaspillage évité en FCFA, repas à préparer demain, graphique réservés / servis, prévision, plats favoris, crédit manuel d'un compte, **export du rapport du mois** (CSV).
+- **Comptabilité du mois** : journal de chaque franc encaissé et consommé, synthèse avec avances des convives et encaissements Mobile Money à rapprocher du relevé CinetPay, relevé des repas des employés pour l'employeur (CSV pour Excel).
 - **Qui peut s'inscrire** : import de la liste de la scolarité et des RH (CSV), inscription réservée à la liste, tarif élève / employé imposé par la liste, comptes hors liste signalés.
 - **Service** : repas du jour par plat, liste des convives, « Allergies à surveiller ».
 - **Menus** : semaine en grille, plat de remplacement, prix élève / employé, photo, allergènes, recette ; dupliquer, retirer (remboursement automatique), copier la semaine.
