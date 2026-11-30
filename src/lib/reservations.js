@@ -2,6 +2,7 @@
 import { supabase } from './supabaseClient'
 import { traduireErreur } from './authentification'
 import { ajouterJours, dateDuJour } from './formatage'
+import { SERVICE } from './etablissement'
 
 // Statut technique d'une réservation → mot français et couleur du badge
 export const STATUTS_RESERVATION = {
@@ -89,6 +90,15 @@ export async function annulerReservation(idReservation) {
 // Même règle que la base : la veille du repas à 18 h, heure d'Abidjan (UTC+0, sans heure d'été)
 export function reservationFermee(jourIso) {
   return new Date() >= new Date(`${ajouterJours(jourIso, -1)}T18:00:00Z`)
+}
+
+// Les 4 étapes du suivi d'un repas, comme une commande : réservé, en cuisine (le jour même), prêt (pendant le service), retiré
+export const ETAPES_REPAS = ['Réservé', 'En cuisine', 'Prêt', 'Retiré']
+
+export function etapeDuRepas(reservation, maintenant = new Date()) {
+  if (reservation.statut === 'servie') return 3
+  if (reservation.menus.jour > dateDuJour()) return 0
+  return maintenant.getUTCHours() < SERVICE.debut ? 1 : 2
 }
 
 // Après la veille 18 h et avant 10 h le jour du repas : on peut encore prévenir qu'on ne viendra pas (moitié rendue)

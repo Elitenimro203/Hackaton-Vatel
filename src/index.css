@@ -4867,6 +4867,7 @@ tbody tr:hover {
 
 /* =========================================================
    45. FINITIONS « PRODUIT » (revue design du 30/11)
+   46. PARCOURS DE COMMANDE (barre collée, verdict, suivi du repas, rappel d'une ligne)
    .carte-alerte-calme     « À surveiller » sans personne : carte calme, coche verte
    .fichier-cache          vrai champ fichier, caché mais accessible au clavier
    .tuile-fichier          tuile « Choisir un fichier » en français (+ -choisi)
@@ -5031,4 +5032,266 @@ tbody tr:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+/* =========================================================
+   46. PARCOURS DE COMMANDE (refonte façon app de commande)
+   .barre-commande       récapitulatif + bouton principal collés au-dessus des onglets
+   .verdict              verdict allergies/régime en une ligne (+ -ok)
+   .rappel-ligne         rappel d'une ligne en haut de « À table » (+ -urgent)
+   .suivi-repas          suivi en 4 étapes au-dessus du ticket (.suivi-etape .faite / .actif)
+   .solde-ligne          solde compact + bouton Recharger
+   ========================================================= */
+.fiche {
+  padding-bottom: 96px;
+}
+
+.barre-commande {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--hauteur-onglets) + env(safe-area-inset-bottom));
+  z-index: 39;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px var(--marge) 12px;
+  border-top: 1px solid var(--trait);
+  background: var(--braise);
+  animation: monter-du-bas 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.barre-commande-detail {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--creme-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barre-commande .btn {
+  width: 100%;
+}
+
+body:has(.barre-commande) .toast {
+  bottom: calc(var(--hauteur-onglets) + 124px + env(safe-area-inset-bottom));
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--carte);
+  color: var(--creme-2);
+}
+
+.verdict .anneau {
+  width: 22px;
+  height: 22px;
+}
+
+.verdict-texte {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.verdict-ok {
+  background: var(--feuille-fond);
+  color: var(--feuille);
+}
+
+.verdict-ok .verdict-texte {
+  color: var(--creme);
+}
+
+.verdict .btn-lien {
+  font-size: 14px;
+}
+
+.rappel-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 16px;
+  background: var(--carte);
+  color: var(--creme-2);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+button.rappel-ligne {
+  cursor: pointer;
+}
+
+.rappel-ligne > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.rappel-ligne strong {
+  color: var(--safran);
+}
+
+.rappel-ligne .icone {
+  flex-shrink: 0;
+  color: var(--safran);
+}
+
+.rappel-ligne-urgent {
+  border-color: var(--safran);
+  background: var(--safran-fond);
+  color: var(--creme);
+}
+
+/* À table : le prix et le bouton du plat du jour tiennent sur le premier écran */
+.a-table .plat-vedette {
+  min-height: 46vh;
+  min-height: 46svh;
+}
+
+.a-table .a-table-salut {
+  margin-bottom: 0;
+}
+
+.suivi-repas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.suivi-etape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--creme-3);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Le trait qui relie une étape à la suivante */
+.suivi-etape + .suivi-etape::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--carte-2);
+  z-index: -1;
+}
+
+.suivi-etape.faite + .suivi-etape::before,
+.suivi-etape.faite + .suivi-etape.faite::before {
+  background: var(--feuille);
+}
+
+.suivi-point {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--carte-2);
+  color: var(--braise);
+}
+
+.suivi-point .icone {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.suivi-etape.faite {
+  color: var(--creme-2);
+}
+
+.suivi-etape.faite .suivi-point {
+  background: var(--feuille);
+}
+
+.suivi-etape.actif {
+  color: var(--safran);
+}
+
+.suivi-etape.actif .suivi-point {
+  background: var(--safran);
+  box-shadow: 0 0 0 6px var(--safran-fond);
+  animation: pulsation-suivi 1.8s ease-in-out infinite;
+}
+
+@keyframes pulsation-suivi {
+  50% { box-shadow: 0 0 0 10px var(--braise-transparent); }
+}
+
+.ticket-bloc .suivi-repas {
+  isolation: isolate;
+}
+
+.solde-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--rayon);
+  background: var(--carte);
+}
+
+.solde-ligne-texte {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.solde-ligne-texte strong {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barre-commande,
+  .suivi-etape.actif .suivi-point {
+    animation: none;
+  }
+}
+
+.solde-ligne .btn-recharger {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 6px;
+  font-size: 15px;
+}
+
+/* Petit compteur safran dans une option de .segment (« Passés 2 ») */
+.segment-pastille {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--safran);
+  color: var(--braise);
+  font-size: 12px;
+  font-weight: 800;
 }
