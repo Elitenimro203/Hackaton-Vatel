@@ -36,6 +36,7 @@ CantiJuste est une application de cantine pour les écoles et les entreprises. L
 
 ### Administration (barre latérale sur PC, onglets sur téléphone)
 - **Pilotage** : gaspillage évité en FCFA, repas à préparer demain, graphique réservés / servis, prévision, plats favoris, crédit manuel d'un compte, **export du rapport du mois** (CSV).
+- **Qui peut s'inscrire** : import de la liste de la scolarité et des RH (CSV), inscription réservée à la liste, tarif élève / employé imposé par la liste, comptes hors liste signalés.
 - **Service** : repas du jour par plat, liste des convives, « Allergies à surveiller ».
 - **Menus** : semaine en grille, plat de remplacement, prix élève / employé, photo, allergènes, recette ; dupliquer, retirer (remboursement automatique), copier la semaine.
 - **Stocks** : besoins calculés sur les réservations, stock déduit à chaque repas servi, liste de courses, livraisons.
@@ -85,6 +86,7 @@ docs/                 captures et rapport d'audit
 
 - **RLS sur toutes les tables** : chacun ne voit que ses données, un parent seulement ses enfants liés, l'admin tout. Le rôle est lu par `mon_role()` (security definer) pour éviter la récursion.
 - **Argent et statuts uniquement par fonctions SQL** (`reserver`, `annuler`, `signaler_absence`, `recharger_mobile_money`, `crediter`, `marquer_servie`, `retirer_menu`…) qui vérifient le rôle, les montants et les délais. Aucune écriture directe dans `mouvements` ; rôle, solde, tarif et profil alimentaire sont verrouillés par un déclencheur.
+- **Tarif non falsifiable** : avec l'inscription contrôlée, un e-mail absent de la liste ne peut pas créer de compte élève ou employé, et le tarif vient de la liste, pas de ce que la personne déclare.
 - Réservation **sous verrou** : deux réservations simultanées ne peuvent pas dépasser le solde.
 - **Paiement réel sans confiance dans le navigateur** : le téléphone ne crée qu'un paiement « en attente ». Seul le serveur crédite, après avoir redemandé le statut à CinetPay (jamais celui envoyé par le navigateur), avec une clé que l'appli ne connaît pas (`confirmer_paiement`). Signature HMAC des notifications vérifiée, montant comparé, aucun double crédit si la notification revient.
 - **Mode démo** : tant que `reglages_etablissement.paiement_simule` vaut `true`, la recharge est une simulation sans argent réel.
@@ -125,10 +127,11 @@ npm run dev
 Importer le dépôt dans Vercel (préréglage Vite détecté), renseigner les variables ci-dessus, déployer. `api/analyser-avis.js` devient automatiquement une fonction serveur.
 
 ### 5. Mise en service chez un client
-1. **Paiement** : ouvrir un compte marchand CinetPay (service Mobile Money, Côte d'Ivoire), renseigner les 5 variables de paiement dans Vercel, puis `update public.reglages_etablissement set paiement_simule = false;`. Sans compte CinetPay, passer quand même `paiement_simule` à `false` : la recharge se fait alors au guichet par l'admin.
-2. `VITE_MODE_DEMO=false`, `VITE_NOM_ETABLISSEMENT` au nom du client.
-3. Créer le compte du gérant depuis l'appli, puis lui donner le rôle : `update public.profiles set role = 'admin' where email = '…';` (même chose avec `'cantine'` pour le comptoir).
-4. Ne lancer **aucun** fichier `donnees_*.sql`.
+1. Créer le compte du gérant depuis l'appli, puis lui donner le rôle : `update public.profiles set role = 'admin' where email = '…';` (même chose avec `'cantine'` pour le comptoir).
+2. **Inscriptions** : *Pilotage > Qui peut s'inscrire*, importer la liste des élèves et employés, puis activer « Inscription réservée à la liste ».
+3. **Paiement** : ouvrir un compte marchand CinetPay (service Mobile Money, Côte d'Ivoire), renseigner les 5 variables de paiement dans Vercel, puis `update public.reglages_etablissement set paiement_simule = false;`. Sans compte CinetPay, passer quand même `paiement_simule` à `false` : la recharge se fait alors au guichet par l'admin.
+4. `VITE_MODE_DEMO=false`, `VITE_NOM_ETABLISSEMENT` au nom du client.
+5. Ne lancer **aucun** fichier `donnees_*.sql`.
 
 ## Démonstration
 
@@ -139,7 +142,7 @@ Importer le dépôt dans Vercel (préréglage Vite détecté), renseigner les va
 
 ## Limites connues
 
-Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT_AUDIT.md). En bref : paiement réel prêt mais à tester avec un vrai compte CinetPay, type élève / employé déclaré par l'utilisateur, pas de tableau de bord de groupe (une base par cantine), interface en français seulement.
+Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT_AUDIT.md). En bref : paiement réel prêt mais à tester avec un vrai compte CinetPay, pas de tableau de bord de groupe (une base par cantine), interface en français seulement.
 
 ## Licence et crédits
 
