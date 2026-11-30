@@ -1,10 +1,22 @@
-// Guichet du comptoir : grand champ « Code de retrait » (servi dès le 4e chiffre) et grand résultat à côté.
-import { useRef, useState } from 'react'
+// Guichet du comptoir : grand champ « Code de retrait » (servi dès le 4e chiffre) ou scan du QR du ticket, et grand résultat à côté.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { raisonScanIndisponible } from '../lib/qr'
 import ResultatService from './ResultatService'
+import ZoneScan from './ZoneScan'
+import Icone from './Icone'
 
-export default function GuichetRetrait({ resultat, numeroResultat, enCours, onServir }) {
+export default function GuichetRetrait({ resultat, numeroResultat, enCours, onServir, onScan }) {
   const [code, setCode] = useState('')
+  const [scanOuvert, setScanOuvert] = useState(false)
+  const [raisonSansScan, setRaisonSansScan] = useState(raisonScanIndisponible)
   const champ = useRef(null)
+  const derniereLecture = useRef({ jeton: null, moment: 0 })
+  // Fonction stable pour le scanner (sinon la caméra se relancerait à chaque mise à jour de l'écran)
+  const dernierOnScan = useRef(onScan)
+  useEffect(() => {
+    dernierOnScan.current = onScan
+  }, [onScan])
+  const scanner = useCallback((jeton) => dernierOnScan.current(jeton), [])
 
   async function envoyer(codeAEnvoyer) {
     if (codeAEnvoyer.length !== 4 || enCours) return
@@ -48,6 +60,23 @@ export default function GuichetRetrait({ resultat, numeroResultat, enCours, onSe
         <button type="submit" className="btn" disabled={enCours || code.length !== 4}>
           {enCours ? 'Vérification…' : 'Servir ce ticket'}
         </button>
+        <button type="button" className="btn btn-secondaire" aria-expanded={scanOuvert} onClick={() => setScanOuvert(!scanOuvert)}>
+          <Icone nom={scanOuvert ? 'clavier' : 'qr'} />
+          {scanOuvert ? 'Fermer le scanner' : 'Scanner le QR du ticket'}
+        </button>
+        {scanOuvert && (
+          <ZoneScan
+            raison={raisonSansScan}
+            actif={!enCours}
+            derniereLecture={derniereLecture}
+            onJeton={scanner}
+            onImpossible={setRaisonSansScan}
+            onTaperCode={() => {
+              setScanOuvert(false)
+              champ.current?.focus()
+            }}
+          />
+        )}
       </form>
 
       <ResultatService key={numeroResultat} resultat={resultat} />

@@ -1,12 +1,12 @@
 // Onglet Comptoir du rôle cantine : on scanne le QR du ticket (ou on tape le code), la carte de remise montre le convive et ses allergies, on remet, « Bon appétit ».
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { lireTicket, lireTicketParJeton } from '../lib/comptoir'
-import { scanDisponible } from '../lib/qr'
+import { raisonScanIndisponible } from '../lib/qr'
 import { chargerCommandesDuJour, servirRepas } from '../lib/service'
 import { dateDuJour, formaterCodeRetrait, formaterDate, formaterHeure, HORAIRE_SERVICE } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import ClavierCode from '../composants/ClavierCode'
-import ScannerQr from '../composants/ScannerQr'
+import ZoneScan from '../composants/ZoneScan'
 import CarteRemise from '../composants/CarteRemise'
 import RemiseConfirmee from '../composants/RemiseConfirmee'
 import Icone from '../composants/Icone'
@@ -30,7 +30,8 @@ export default function Comptoir({ afficherToast }) {
   const [enCours, setEnCours] = useState(false)
   const [compteurs, setCompteurs] = useState({ servis: 0, total: 0 })
   const derniereLecture = useRef({ jeton: null, moment: 0 })
-  const [mode, setMode] = useState(() => (scanDisponible() ? 'scanner' : 'clavier'))
+  const [raisonSansScan, setRaisonSansScan] = useState(raisonScanIndisponible)
+  const [mode, setMode] = useState(() => (raisonScanIndisponible() ? 'clavier' : 'scanner'))
 
   const chargerCompteurs = useCallback(async () => {
     const { commandes } = await chargerCommandesDuJour(dateDuJour())
@@ -65,14 +66,11 @@ export default function Comptoir({ afficherToast }) {
   const lireCode = useCallback((codeComplet) => afficherLecture(() => lireTicket(codeComplet)), [afficherLecture])
   const lireQr = useCallback((jeton) => afficherLecture(() => lireTicketParJeton(jeton)), [afficherLecture])
 
-  // Caméra refusée ou absente : on bascule sur le clavier
-  const scanImpossible = useCallback(
-    (message) => {
-      setMode('clavier')
-      afficherToast(message, 'erreur')
-    },
-    [afficherToast],
-  )
+  // Caméra refusée ou absente : la raison reste affichée sous « Scanner », et on passe au clavier
+  const scanImpossible = useCallback((message) => {
+    setRaisonSansScan(message)
+    setMode('clavier')
+  }, [])
 
   async function remettre() {
     setEnCours(true)
@@ -121,18 +119,16 @@ export default function Comptoir({ afficherToast }) {
         </p>
       </div>
 
-      {scanDisponible() && (
-        <div className="segment" role="group" aria-label="Façon de lire le ticket">
-          <button type="button" className={mode === 'scanner' ? 'segment-option actif' : 'segment-option'} aria-pressed={mode === 'scanner'} onClick={() => setMode('scanner')}>
-            <Icone nom="qr" />
-            Scanner
-          </button>
-          <button type="button" className={mode === 'clavier' ? 'segment-option actif' : 'segment-option'} aria-pressed={mode === 'clavier'} onClick={() => setMode('clavier')}>
-            <Icone nom="clavier" />
-            Taper le code
-          </button>
-        </div>
-      )}
+      <div className="segment" role="group" aria-label="Façon de lire le ticket">
+        <button type="button" className={mode === 'scanner' ? 'segment-option actif' : 'segment-option'} aria-pressed={mode === 'scanner'} onClick={() => setMode('scanner')}>
+          <Icone nom="qr" />
+          Scanner
+        </button>
+        <button type="button" className={mode === 'clavier' ? 'segment-option actif' : 'segment-option'} aria-pressed={mode === 'clavier'} onClick={() => setMode('clavier')}>
+          <Icone nom="clavier" />
+          Taper le code
+        </button>
+      </div>
 
       {refus && (
         <div className="alerte alerte-erreur" role="alert">
@@ -145,7 +141,14 @@ export default function Comptoir({ afficherToast }) {
       )}
 
       {mode === 'scanner' ? (
-        <ScannerQr actif={!enCours} derniereLecture={derniereLecture} onJeton={lireQr} onImpossible={scanImpossible} />
+        <ZoneScan
+          raison={raisonSansScan}
+          actif={!enCours}
+          derniereLecture={derniereLecture}
+          onJeton={lireQr}
+          onImpossible={scanImpossible}
+          onTaperCode={() => setMode('clavier')}
+        />
       ) : (
         <ClavierCode code={code} onChange={setCode} onComplet={lireCode} desactive={enCours} erreur={Boolean(refus)} />
       )}
