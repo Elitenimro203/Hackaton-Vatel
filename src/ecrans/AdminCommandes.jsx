@@ -1,4 +1,4 @@
-// Onglet Service de l'admin (maquette 14) : titre selon l'heure (avant, pendant, après le service), code de retrait au comptoir, bilan du jour, repas à préparer, répartition par plat, convives et allergies, en temps réel.
+// Onglet Service de l'admin, façon écran de cuisine : 3 compteurs en direct, scan ou code au comptoir, convives à surveiller, répartition par plat et convives, en temps réel.
 import { useCallback, useEffect, useState } from 'react'
 import { chargerAllergiesDuJour, chargerDeuxProchainsJoursDeService } from '../lib/allergies'
 import { chargerCommandesDuJour, phaseDuService, repartirParPlat, servirRepas } from '../lib/service'
@@ -123,20 +123,38 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
   return (
     <section className="pile">
       <div>
-        <h1 className="admin-titre">{textes.titre}</h1>
-        <p className="aide premiere-majuscule">
-          {formaterDate(jour)} · Service de {HORAIRE_SERVICE}
-        </p>
+        <div className="service-entete">
+          <h1 className="admin-titre">{textes.titre}</h1>
+          {estAujourdhui && phase !== 'apres' && <span className="service-direct">En direct</span>}
+        </div>
+        <p className="aide">Service de {HORAIRE_SERVICE}</p>
       </div>
 
       {!chargement && !erreur && !estAujourdhui && (
-        <div className="alerte alerte-info">
+        <p className="rappel-ligne" role="status">
           <Icone nom="calendrier" />
-          <div>
-            <strong>Pas de service aujourd’hui</strong>
-            <p>Voici les commandes du {formaterDate(jour)}. Les tickets se servent le jour même.</p>
+          <span>Pas de service aujourd’hui : voici les commandes du <strong>{formaterDate(jour)}</strong>.</span>
+        </p>
+      )}
+
+      {!chargement && !erreur && (
+        <section aria-label="Compteurs du service">
+          <div className="kpis-service">
+            <div className="kpi-service">
+              <strong>{total}</strong>
+              <span>réservés</span>
+            </div>
+            <div className="kpi-service kpi-service-ok">
+              <strong>{servis}</strong>
+              <span>servi{servis > 1 ? 's' : ''}</span>
+            </div>
+            <div className="kpi-service kpi-service-attente">
+              <strong>{restant}</strong>
+              <span>{phase === 'apres' ? `pas retiré${restant > 1 ? 's' : ''}` : 'à servir'}</span>
+            </div>
           </div>
-        </div>
+          <p className="mention">{textes.phrase} Mis à jour à {formaterHeure(miseAJour)}.</p>
+        </section>
       )}
 
       {phase !== 'apres' && (
@@ -151,8 +169,8 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
 
       {chargement && (
         <div className="chargement" aria-label="Chargement des commandes…">
-          <div className="squelette squelette-photo" />
           <div className="squelette squelette-ligne" />
+          <div className="squelette squelette-photo" />
           <div className="squelette" />
         </div>
       )}
@@ -169,39 +187,19 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
 
       {!chargement && !erreur && (
         <>
-          <section className="carte-repas" aria-label="Repas à préparer">
-            <span className="repas-nombre">{total}</span>
-            <div>
-              <h2 className="repas-titre">{textes.libelleTotal}</h2>
-              <p className="aide">{textes.phrase}</p>
-            </div>
-            <div className="repas-maj">
-              <strong>
-                <span className="texte-feuille">{servis} servi{servis > 1 ? 's' : ''}</span> ·{' '}
-                <span className="texte-safran">
-                  {restant} {phase === 'apres' ? `pas retiré${restant > 1 ? 's' : ''}` : 'à servir'}
-                </span>
-              </strong>
-              <span className="mention">Mis à jour à {formaterHeure(miseAJour)}</span>
-            </div>
-          </section>
+          {allergies.length > 0 && <CarteAllergiesDuJour lignes={allergies} jour={jour} estAujourdhui={estAujourdhui} />}
 
           {phase === 'apres' && lendemain && lendemain.jour !== jour && (
-            <div className="alerte alerte-info">
+            <p className="rappel-ligne premiere-majuscule">
               <Icone nom="calendrier" />
-              <div>
-                <strong className="premiere-majuscule">
-                  {formaterDate(lendemain.jour)} : {lendemain.total} repas réservé{lendemain.total > 1 ? 's' : ''}
-                </strong>
-                <p>Les réservations ferment la veille à 18&nbsp;h : après, ce chiffre ne bouge plus.</p>
-              </div>
-            </div>
+              <span>{formaterDate(lendemain.jour)} : <strong>{lendemain.total} repas réservé{lendemain.total > 1 ? 's' : ''}</strong>. Fermé la veille à 18&nbsp;h.</span>
+            </p>
           )}
 
           {plats.length > 0 && <RepartitionPlats plats={plats} total={total} termine={phase === 'apres'} />}
 
           <div className="commandes-bas">
-            <CarteAllergiesDuJour lignes={allergies} jour={jour} estAujourdhui={estAujourdhui} />
+            {allergies.length === 0 && <CarteAllergiesDuJour lignes={allergies} jour={jour} estAujourdhui={estAujourdhui} />}
             <ListeConvives
               commandes={commandes}
               peutServir={estAujourdhui}
