@@ -1,4 +1,4 @@
-// Onglet admin « File d'attente » (charte 11.3) : attente avant / avec CantiJuste calculée par simulation de Markov, curseur d'adhésion, guichets conseillés et affluence réelle du jour.
+// Onglet admin « File d'attente » (charte 11.3) : attente avant / avec CantiJuste (simulation de Markov), guichets conseillés, affluence réelle du jour, simulateur replié.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { chargerAffluence, REGLAGES_PAR_DEFAUT } from '../../lib/affluence'
 import { chargerProchainJourDeService } from '../../lib/allergies'
@@ -16,6 +16,7 @@ import { dateDuJour, formaterAttente, formaterCreneau, formaterDate, formaterMin
 import { useTempsReel } from '../../lib/useTempsReel'
 import CourbeFile from '../../composants/CourbeFile'
 import Vide from '../../composants/Vide'
+import BlocReplie from '../../composants/BlocReplie'
 import Icone from '../../composants/Icone'
 import '../../pilotage.css'
 import '../../file-attente.css'
@@ -81,6 +82,7 @@ export default function FileAttente() {
   const plusChargeIndex = profil.indexOf(Math.max(...profil))
   const creneauxDuJour = useMemo(() => preparerCreneaux(lignes, reglages), [lignes, reglages])
   const maximumDuJour = Math.max(1, ...lignes.map((ligne) => ligne.reservations))
+  const totalDuJour = lignes.reduce((total, ligne) => total + ligne.reservations, 0)
 
   return (
     <section className="pile pilotage">
@@ -120,12 +122,55 @@ export default function FileAttente() {
           {formaterCreneau(plage.fin)}
           {plage.ensuite ? `, ${plage.ensuite} ensuite.` : '.'}
         </p>
-        <p className="mention">Le plus petit nombre de guichets qui garde l’attente sous 5 minutes à chaque créneau.</p>
+        <p className="mention">Pour garder l’attente sous 5 minutes à chaque créneau.</p>
       </section>
 
-      <section className="carte pilotage-carte" aria-labelledby="titre-simulation">
-        <h2 id="titre-simulation" className="titre-pilotage">Simulez votre midi</h2>
+      <section className="carte pilotage-carte" aria-labelledby="titre-aujourdhui">
+        <h2 id="titre-aujourdhui" className="titre-pilotage">Créneau par créneau</h2>
+        <span className="surtitre premiere-lettre">{formaterDate(jour)} · réservations réelles</span>
 
+        {chargement && <div className="squelette squelette-photo" aria-label="Chargement des créneaux…" />}
+
+        {!chargement && lignes.length === 0 && (
+          <Vide
+            icone="chronometre"
+            titre="Pas encore de créneaux"
+            texte="Lancez supabase/patch_file_attente.sql pour activer les créneaux de passage."
+          />
+        )}
+
+        {!chargement && lignes.length > 0 && totalDuJour === 0 && (
+          <p className="ligne-calme">
+            <Icone nom="feuille" /> Aucune réservation pour l’instant : tout est calme.
+          </p>
+        )}
+
+        {!chargement && lignes.length > 0 && totalDuJour > 0 && (
+          <ul className="creneaux-du-jour">
+            {creneauxDuJour.map((creneau) => {
+              const badgeCreneau = BADGES[creneau.complet ? 'charge' : creneau.badge]
+              return (
+                <li key={creneau.creneau} className="creneau-ligne">
+                  <span className="prevision-jour">{formaterCreneau(creneau.creneau)}</span>
+                  <progress className="barre-safran" value={creneau.reservations} max={maximumDuJour}>
+                    {creneau.reservations}
+                  </progress>
+                  <strong className="prevision-valeur">{creneau.reservations}</strong>
+                  <span className="creneau-ligne-detail">
+                    <span className="mention">{creneau.complet ? 'Complet' : formaterAttente(creneau.attente)}</span>
+                    <span className={badgeCreneau.classe}>
+                      {badgeCreneau.icone && <Icone nom={badgeCreneau.icone} />}
+                      {badgeCreneau.texte}
+                    </span>
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <BlocReplie carte titre="Simulez votre midi" resume="Adhésion, guichets et ticket prépayé">
         <div className="champ">
           <label htmlFor="adhesion">
             Élèves qui suivent le créneau conseillé : <strong className="texte-safran">{adhesion} %</strong>
@@ -178,46 +223,7 @@ export default function FileAttente() {
         </div>
         <CourbeFile avant={avant.courbe} apres={apres.courbe} />
         <p className="mention">Personnes dans la file, minute par minute, de 11 h 50 à 13 h 30.</p>
-      </section>
-
-      <section className="carte pilotage-carte" aria-labelledby="titre-aujourdhui">
-        <h2 id="titre-aujourdhui" className="titre-pilotage">Aujourd’hui, créneau par créneau</h2>
-        <span className="surtitre premiere-lettre">{formaterDate(jour)} · réservations réelles</span>
-
-        {chargement && <div className="squelette squelette-photo" aria-label="Chargement des créneaux…" />}
-
-        {!chargement && lignes.length === 0 && (
-          <Vide
-            icone="chronometre"
-            titre="Pas encore de créneaux"
-            texte="Lancez supabase/patch_file_attente.sql pour activer les créneaux de passage."
-          />
-        )}
-
-        {!chargement && lignes.length > 0 && (
-          <ul className="creneaux-du-jour">
-            {creneauxDuJour.map((creneau) => {
-              const badgeCreneau = BADGES[creneau.complet ? 'charge' : creneau.badge]
-              return (
-                <li key={creneau.creneau} className="creneau-ligne">
-                  <span className="prevision-jour">{formaterCreneau(creneau.creneau)}</span>
-                  <progress className="barre-safran" value={creneau.reservations} max={maximumDuJour}>
-                    {creneau.reservations}
-                  </progress>
-                  <strong className="prevision-valeur">{creneau.reservations}</strong>
-                  <span className="creneau-ligne-detail">
-                    <span className="mention">{creneau.complet ? 'Complet' : formaterAttente(creneau.attente)}</span>
-                    <span className={badgeCreneau.classe}>
-                      {badgeCreneau.icone && <Icone nom={badgeCreneau.icone} />}
-                      {badgeCreneau.texte}
-                    </span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
+      </BlocReplie>
     </section>
   )
 }

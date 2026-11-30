@@ -16,6 +16,7 @@ import GraphiqueService from '../composants/GraphiqueService'
 import PrevisionSemaine from '../composants/PrevisionSemaine'
 import FavorisCantine from '../composants/FavorisCantine'
 import Vide from '../composants/Vide'
+import BlocReplie from '../composants/BlocReplie'
 import AdminSoldes from './AdminSoldes'
 import AdminInscriptions from './AdminInscriptions'
 import AdminComptabilite from './AdminComptabilite'
@@ -141,9 +142,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
 
       {vue === 'tableau' && !chargement && !tableau?.erreur && (
         <>
-          <section className="pile" aria-labelledby="titre-cuisiner-juste">
-            <h2 id="titre-cuisiner-juste" className="surtitre">CantiJuste · cuisiner juste ce qu’il faut</h2>
-
+          <section className="pile" aria-label="Les chiffres du mois">
             <div className="pilotage-chiffres">
               {(chiffres?.fcfa_evites ?? 0) > 0 || !chiffres?.reserves_mois ? (
                 <div className="carte-vedette pilotage-vedette">
@@ -156,10 +155,6 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     soit <strong>{formaterNombre(chiffres?.repas_evites ?? 0)} repas</strong> qui ne finissent pas à la poubelle
                   </p>
                   <LigneEvolution evolution={chiffres?.evolution_pertes} aujourdhui={aujourdhui} />
-                  <p className="mention">
-                    Hypothèse : une cantine sans réservation prépare {chiffres?.surplus_sans_resa ?? 15} % de trop.
-                    Prix moyen d’un repas : {formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA')}.
-                  </p>
                 </div>
               ) : (
                 // Plus de non-venus que la marge d'une cantine classique : on le dit franchement, avec quoi faire
@@ -173,9 +168,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     réservés mais <strong>jamais retirés</strong> ce mois : {formaterPourcent(chiffres.taux_gaspillage)}, plus que les {chiffres.surplus_sans_resa ?? 15} % qu’une cantine sans réservation jette déjà.
                   </p>
                   <LigneEvolution evolution={chiffres.evolution_pertes} aujourdhui={aujourdhui} />
-                  <p className="mention">
-                    Piste : rappelez la règle des repas non retirés et le bouton « Je ne viendrai pas » aux élèves.
-                  </p>
+                  <p className="mention">Piste : rappelez aux élèves le bouton « Je ne viendrai pas ».</p>
                 </div>
               )}
 
@@ -184,13 +177,11 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                 <span className="chiffre-libelle">
                   repas à préparer {chiffres?.jour_a_preparer ? formaterNomJour(chiffres.jour_a_preparer) : ''}
                 </span>
-                <span className="mention">Marge de 5 % comprise</span>
               </div>
 
               <div className="chiffre pilotage-chiffre">
                 <span className="chiffre-nombre">{formaterPourcent(chiffres?.taux_gaspillage)}</span>
                 <span className="chiffre-libelle">taux de gaspillage</span>
-                <span className="mention">Réservés mais pas servis, ce mois-ci</span>
               </div>
             </div>
 
@@ -206,12 +197,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     onAction={onVoirCommandes}
                   />
                 ) : (
-                  <>
-                    <GraphiqueService jours={tableau.historique} />
-                    <p className="mention">
-                      4 dernières semaines, un jour par paire de barres. L’écart, ce sont les repas réservés mais pas venus.
-                    </p>
-                  </>
+                  <GraphiqueService jours={tableau.historique} />
                 )}
               </section>
 
@@ -221,6 +207,20 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
 
           <FavorisCantine favoris={tableau.favoris} onVoirMenus={onVoirMenus} />
 
+          <BlocReplie carte titre="Comment lire ces chiffres" resume="Hypothèses et méthode de calcul">
+            <p className="aide">
+              Gaspillage évité : une cantine sans réservation prépare {chiffres?.surplus_sans_resa ?? 15} % de trop. Prix moyen
+              d’un repas : {formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA')}.
+            </p>
+            <p className="aide">Taux de gaspillage : repas réservés mais pas servis, ce mois-ci.</p>
+            <p className="aide">
+              Graphique : les 4 dernières semaines, un jour par paire de barres. L’écart, ce sont les repas réservés mais pas venus.
+            </p>
+            <p className="aide">
+              Semaine prochaine : le plus grand entre les réservations déjà faites et la moyenne des 4 derniers mêmes jours, plus
+              5 % de marge pour ne jamais manquer.
+            </p>
+          </BlocReplie>
         </>
       )}
 

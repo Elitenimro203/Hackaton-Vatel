@@ -27,11 +27,6 @@ export default function PrevisionSemaine({ jours }) {
           </li>
         ))}
       </ul>
-
-      <p className="mention">
-        Prévision = le plus grand entre les réservations déjà faites et la moyenne des 4 derniers mêmes jours.
-        On conseille d’en préparer 5 % de plus, pour ne jamais manquer.
-      </p>
     </section>
   )
 }
