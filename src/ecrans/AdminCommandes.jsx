@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { chargerAllergiesDuJour, chargerProchainJourDeService } from '../lib/allergies'
 import { chargerCommandesDuJour, phaseDuService, repartirParPlat, servirRepas } from '../lib/service'
+import { lireTicketParJeton } from '../lib/comptoir'
 import { ajouterJours, dateDuJour, formaterDate, formaterHeure, HORAIRE_SERVICE } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import GuichetRetrait from '../composants/GuichetRetrait'
@@ -87,6 +88,23 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
     if (reponse.resultat.ok) charger()
   }
 
+  // QR scanné au guichet : le jeton est vérifié par la base, puis le ticket est servi comme avec son code
+  async function servirParJeton(jeton) {
+    setCodeEnCours('qr')
+    const lecture = await lireTicketParJeton(jeton)
+    setCodeEnCours(null)
+    if (lecture.erreur) {
+      afficherToast(lecture.erreur, 'erreur')
+      return
+    }
+    if (lecture.ticket.resultat === 'a_remettre') {
+      await servir(lecture.ticket.code_retrait)
+      return
+    }
+    setResultat(lecture.ticket)
+    setNumeroResultat((numero) => numero + 1)
+  }
+
   const total = commandes.length
   const servis = commandes.filter((commande) => commande.statut === 'servie').length
   const restant = total - servis
@@ -117,6 +135,7 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
           numeroResultat={numeroResultat}
           enCours={Boolean(codeEnCours)}
           onServir={(code) => servir(code)}
+          onScan={servirParJeton}
         />
       )}
 

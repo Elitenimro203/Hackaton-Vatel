@@ -50,7 +50,7 @@ export default function ScannerQr({ actif, derniereLecture, onJeton, onImpossibl
         await video.current.play()
         lireUneImage()
       } catch {
-        if (!arrete) onImpossible('Caméra indisponible ou refusée. Tape le code à la main.')
+        if (!arrete) onImpossible('La caméra est refusée ou absente. Autorise-la dans les réglages du navigateur (icône à gauche de l’adresse), puis rouvre le Comptoir.')
       }
     }
 

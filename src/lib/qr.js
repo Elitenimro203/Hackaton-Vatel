@@ -12,9 +12,11 @@ export function jetonDepuisQr(texte) {
   return trouve ? trouve[1].toLowerCase() : null
 }
 
-// Le scan demande une caméra et une page sécurisée (https) ; sinon on garde le clavier
-export function scanDisponible() {
-  return typeof window !== 'undefined' && window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia)
+// Pourquoi le scan est impossible ici (page non sécurisée, navigateur sans caméra), ou null s'il peut marcher
+export function raisonScanIndisponible() {
+  if (!window.isSecureContext) return 'Le scan demande une adresse sécurisée (https). Ouvre l’appli depuis son adresse en https.'
+  if (!navigator.mediaDevices?.getUserMedia) return 'Ce navigateur ne donne pas accès à la caméra. Essaie Chrome ou Safari à jour.'
+  return null
 }
 
 // Lecteur de QR : celui du navigateur quand il existe (Chrome Android, rapide), sinon jsQR chargée à la demande (iPhone, PC).
