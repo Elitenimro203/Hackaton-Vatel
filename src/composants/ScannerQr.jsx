@@ -1,6 +1,6 @@
-// Scanner du comptoir : caméra arrière, viseur safran, lecture du QR par le navigateur (BarcodeDetector) ; renvoie le jeton de retrait du ticket.
+// Scanner du comptoir : caméra arrière, viseur safran, lecture du QR (navigateur ou jsQR, voir lib/qr.js) ; renvoie le jeton de retrait du ticket.
 import { useEffect, useRef, useState } from 'react'
-import { jetonDepuisQr } from '../lib/qr'
+import { creerLecteurQr, jetonDepuisQr } from '../lib/qr'
 import Icone from './Icone'
 
 const PAUSE_ENTRE_LECTURES = 250
@@ -17,13 +17,13 @@ export default function ScannerQr({ actif, derniereLecture, onJeton, onImpossibl
     let flux = null
     let minuteur = null
     let arrete = false
-    const detecteur = new window.BarcodeDetector({ formats: ['qr_code'] })
+    let lireQr = null
 
     async function lireUneImage() {
       if (arrete) return
       try {
-        const trouves = await detecteur.detect(video.current)
-        const jeton = trouves.map((trouve) => jetonDepuisQr(trouve.rawValue)).find(Boolean)
+        const textes = await lireQr(video.current)
+        const jeton = textes.map(jetonDepuisQr).find(Boolean)
         const dejaLu = jeton === derniereLecture.current.jeton && Date.now() - derniereLecture.current.moment < DELAI_MEME_CODE
         if (jeton && !dejaLu) {
           derniereLecture.current = { jeton, moment: Date.now() }
@@ -40,8 +40,12 @@ export default function ScannerQr({ actif, derniereLecture, onJeton, onImpossibl
 
     async function demarrer() {
       try {
+        lireQr = await creerLecteurQr()
         flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
-        if (arrete) return
+        if (arrete) {
+          flux.getTracks().forEach((piste) => piste.stop())
+          return
+        }
         video.current.srcObject = flux
         await video.current.play()
         lireUneImage()

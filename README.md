@@ -31,7 +31,7 @@ CantiJuste est une application de cantine pour les écoles et les entreprises. L
 - **Ce qu'il mange** : repas réservés, servis et notés.
 
 ### Comptoir (personnel de cantine)
-- Saisie du code ou scan du QR, carte de remise avec les allergies en rouge, « J'ai vérifié, remettre ».
+- Saisie du code ou scan du QR (sur tout téléphone avec caméra ; le QR ne contient qu'un jeton aléatoire vérifié par la base), carte de remise avec les allergies en rouge, « J'ai vérifié, remettre ».
 - Liste des convives du jour, sans accès aux finances, menus ni stocks.
 
 ### Administration (barre latérale sur PC, onglets sur téléphone)
@@ -81,7 +81,7 @@ supabase/
 docs/                 captures et rapport d'audit
 ```
 
-**Stack** : React 19, Vite, JavaScript, CSS sans framework, Supabase, Recharts, lucide-react, qrcode, vite-plugin-pwa, @anthropic-ai/sdk (côté serveur uniquement). Chaque rôle est chargé à la demande : un élève ne télécharge pas les écrans d'administration.
+**Stack** : React 19, Vite, JavaScript, CSS sans framework, Supabase, Recharts, lucide-react, qrcode, jsQR (lecture du QR au comptoir quand le navigateur ne sait pas le faire), vite-plugin-pwa, @anthropic-ai/sdk (côté serveur uniquement). Chaque rôle est chargé à la demande : un élève ne télécharge pas les écrans d'administration.
 
 ## Sécurité
 
@@ -159,6 +159,6 @@ Le détail, classé par priorité, est dans [docs/RAPPORT_AUDIT.md](docs/RAPPORT
 
 ## Licence et crédits
 
-Logiciel propriétaire, tous droits réservés : voir [LICENSE](LICENSE). Bibliothèques tierces sous leurs propres licences libres (React, Supabase JS, Recharts, qrcode : MIT ; Lucide : ISC ; polices Fraunces et Manrope : OFL).
+Logiciel propriétaire, tous droits réservés : voir [LICENSE](LICENSE). Bibliothèques tierces sous leurs propres licences libres (React, Supabase JS, Recharts, qrcode : MIT ; jsQR : Apache 2.0 ; Lucide : ISC ; polices Fraunces et Manrope : OFL).
 
 Photos des plats Placali sauce gombo, Foutou sauce graine, Haricots rouges et riz blanc, Spaghetti à la viande, Alloco omelette et Riz gras au bœuf (`public/photos/`) : images générées par IA pour la démonstration, à remplacer par les photos réelles de la cantine.
