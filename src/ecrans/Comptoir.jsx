@@ -10,6 +10,7 @@ import ScannerQr from '../composants/ScannerQr'
 import CarteRemise from '../composants/CarteRemise'
 import RemiseConfirmee from '../composants/RemiseConfirmee'
 import Icone from '../composants/Icone'
+import { serviceEnCours } from '../lib/etablissement'
 
 // Ticket lu mais pas à remettre : le message affiché sous les cases
 function messageRefus(ticket) {
@@ -101,7 +102,11 @@ export default function Comptoir({ afficherToast }) {
     <section className="pile">
       <div className="espace-entre">
         <span className="surtitre">Comptoir</span>
-        <span className="badge badge-succes">Service {HORAIRE_SERVICE}</span>
+        {serviceEnCours() ? (
+          <span className="badge badge-succes">Service en cours · {HORAIRE_SERVICE}</span>
+        ) : (
+          <span className="badge badge-neutre">Hors service · {HORAIRE_SERVICE}</span>
+        )}
       </div>
       <div>
         <h1 className="admin-titre">Ton code, s’il te plaît</h1>

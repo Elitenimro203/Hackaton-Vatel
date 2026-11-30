@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { importerAvisLignes, preparerImportAvis } from '../lib/statsInsights'
 import Icone from './Icone'
+import ChampFichier from './ChampFichier'
 import { useToucheEchap } from '../lib/useToucheEchap'
 import '../insights.css'
 import '../allergies.css'
@@ -73,10 +74,14 @@ export default function FenetreImportCsv({ afficherToast, onImporte, onFermer })
           Colonnes : date (AAAA-MM-JJ ou JJ/MM/AAAA) ; plat ; étoiles (1 à 5) ; commentaire. Séparateur ; ou , détecté tout seul.
         </p>
 
-        <div className="champ">
-          <label htmlFor="fichier-avis">Fichier .csv</label>
-          <input id="fichier-avis" type="file" accept=".csv,text/csv,text/plain" onChange={choisirFichier} disabled={envoiEnCours} />
-        </div>
+        <ChampFichier
+          id="fichier-avis"
+          libelle="Fichier .csv"
+          accept=".csv,text/csv,text/plain"
+          nomFichier={nomFichier}
+          onChange={choisirFichier}
+          disabled={envoiEnCours}
+        />
 
         {erreur && <p className="alerte alerte-erreur" role="alert">{erreur}</p>}
 

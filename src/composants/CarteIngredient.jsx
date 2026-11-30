@@ -1,5 +1,6 @@
-// Carte d'un ingrédient : nom, quantité restante en gros avec son unité, jauge (feuille, safran, rouge), besoin du jour et bouton « + Livraison ».
+// Carte d'un ingrédient : nom, quantité restante en gros avec son unité, jauge (feuille, safran, rouge), besoin du jour s'il y en a, seuil et bouton « Livraison » (discret si le stock va bien).
 import { formaterNombreStock, formaterQuantite } from '../lib/formatage'
+import Icone from './Icone'
 
 const STATUTS = {
   ok: { libelle: 'En stock', classeBadge: 'badge badge-succes', classeJauge: 'jauge' },
@@ -28,16 +29,23 @@ export default function CarteIngredient({ ingredient, libelleJour, onLivraison }
         {formaterQuantite(ingredient.quantite, ingredient.unite)}
       </progress>
 
-      <p className="aide">
-        {Number(ingredient.besoin) > 0
-          ? `Il en faut ${formaterQuantite(ingredient.besoin, ingredient.unite)} pour les réservations ${libelleJour}.`
-          : `Aucun besoin pour les réservations ${libelleJour}.`}
-      </p>
-      <p className="mention">Seuil d’alerte : {formaterQuantite(ingredient.seuil, ingredient.unite)}</p>
+      {Number(ingredient.besoin) > 0 && (
+        <p className="aide">
+          Il en faut {formaterQuantite(ingredient.besoin, ingredient.unite)} pour les réservations {libelleJour}.
+        </p>
+      )}
 
-      <button type="button" className="btn btn-secondaire" onClick={() => onLivraison(ingredient)}>
-        + Livraison
-      </button>
+      <div className="ingredient-pied">
+        <span className="mention">Seuil d’alerte : {formaterQuantite(ingredient.seuil, ingredient.unite)}</span>
+        <button
+          type="button"
+          className={ingredient.statut === 'ok' ? 'btn btn-petit btn-discret' : 'btn btn-petit btn-secondaire'}
+          onClick={() => onLivraison(ingredient)}
+          aria-label={`Enregistrer une livraison de ${ingredient.nom}`}
+        >
+          <Icone nom="plus" /> Livraison
+        </button>
+      </div>
     </li>
   )
 }

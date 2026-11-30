@@ -109,19 +109,16 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
       <div className="carte-beneficiaire">
         <span className="surtitre">
-          {beneficiaire.nom || prenom} · {beneficiaire.type_usager === 'employe' ? 'Employé' : 'Élève'}
+          {pourParent ? 'Solde actuel' : 'Ton solde'} · {beneficiaire.type_usager === 'employe' ? 'Employé' : 'Élève'}
         </span>
-        <p className="nom-solde">
-          {prenom} · {formaterMontant(beneficiaire.solde)}
-        </p>
+        <p className="nom-solde">{formaterMontant(beneficiaire.solde)}</p>
+        <p className="mention">{beneficiaire.nom || prenom}</p>
         {soldeBas && (
           <p className="solde-bas-texte">{pourParent ? 'Solde bas : rechargez avant demain' : 'Solde bas : recharge avant demain'}</p>
         )}
       </div>
 
       {selecteur}
-
-      <h2 className="slogan">Un bon repas, l’esprit léger.</h2>
 
       <form className="pile" onSubmit={payer}>
         <fieldset className="groupe-choix">

@@ -124,7 +124,7 @@ export default function AdminSoldes({ afficherToast }) {
 
       <div className="pile">
         {!personne && (
-          <Vide icone="portefeuille" titre="Aucune personne choisie" texte="Cherchez un nom à gauche, puis saisissez le montant à créditer." />
+          <Vide icone="portefeuille" titre="Aucune personne choisie" texte="Cherchez un nom, choisissez la personne, puis saisissez le montant à créditer." />
         )}
 
         {personne && (

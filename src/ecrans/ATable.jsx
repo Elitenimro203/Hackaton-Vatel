@@ -71,7 +71,9 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   if (chargement) {
     return (
       <section className="pile">
-        <p className="aide">Eh, {prenom}. On mange quoi ?</p>
+        <p className="a-table-salut">
+          Eh, {prenom}.<span>On mange quoi ?</span>
+        </p>
         <div className="chargement" aria-label="Chargement du plat du jour…">
           <div className="squelette squelette-photo" />
           <div className="squelette squelette-ligne" />
@@ -118,7 +120,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   return (
     <section className="pile a-table">
       <p className="a-table-salut">
-        Eh, {prenom}. On mange quoi ?
+        Eh, {prenom}.<span>On mange quoi ?</span>
       </p>
 
       <RappelReservation

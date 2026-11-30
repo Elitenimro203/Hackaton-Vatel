@@ -12,6 +12,7 @@ import {
 import { formaterNombre } from '../lib/formatage'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
+import ChampFichier from '../composants/ChampFichier'
 import '../file-attente-admin.css'
 import '../recharge.css'
 
@@ -178,13 +179,15 @@ export default function AdminInscriptions({ afficherToast }) {
       )}
 
       <div className="pile-serree">
-        <div className="champ">
-          <label htmlFor="fichier-inscrits">Importer la liste (CSV : e-mail ; nom ; type)</label>
-          <input id="fichier-inscrits" type="file" accept=".csv,text/csv" onChange={choisirFichier} disabled={importEnCours} />
-          <span className="champ-message">
-            {erreurImport || (nomFichier ? `${nomFichier} · ${formaterNombre(lignesImport.length)} ligne(s) prête(s)` : 'Type : élève ou employé (élève si vide).')}
-          </span>
-        </div>
+        <ChampFichier
+          id="fichier-inscrits"
+          libelle="Importer la liste (CSV : e-mail ; nom ; type)"
+          accept=".csv,text/csv"
+          nomFichier={nomFichier}
+          aide={erreurImport || (nomFichier ? `${formaterNombre(lignesImport.length)} ligne(s) prête(s)` : 'Type : élève ou employé (élève si vide).')}
+          onChange={choisirFichier}
+          disabled={importEnCours}
+        />
         {lignesImport.length > 0 && !erreurImport && (
           <button type="button" className="btn" onClick={importer} disabled={importEnCours}>
             {importEnCours ? 'Import…' : `Importer ${formaterNombre(lignesImport.length)} ligne(s)`}
@@ -206,6 +209,7 @@ export default function AdminInscriptions({ afficherToast }) {
       </div>
 
       <form className="pile-serree" onSubmit={ajouter}>
+        <div className="grille-formulaire">
         <div className="champ">
           <label htmlFor="inscrit-email">Ajouter une personne</label>
           <input
@@ -228,6 +232,7 @@ export default function AdminInscriptions({ afficherToast }) {
             <option value="eleve">Élève</option>
             <option value="employe">Employé</option>
           </select>
+        </div>
         </div>
         <button type="submit" className="btn btn-secondaire" disabled={ajoutEnCours || !nouvel.email.includes('@')}>
           {ajoutEnCours ? 'Ajout…' : 'Ajouter à la liste'}
