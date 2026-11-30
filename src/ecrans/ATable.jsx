@@ -1,18 +1,21 @@
-// Onglet « À table » de l'élève : rappel de l'heure limite (ou du jour raté), le prochain repas à réserver, un plat vedette en grand et les autres plats au choix du même jour.
+// Onglet « À table » de l'élève, façon app de commande : carte de statut (repas réservé ou temps restant), puces des jours ouverts, carrousel des plats du jour choisi.
 import { useCallback, useEffect, useState } from 'react'
-import { chargerMenusEntre, decrireFormule, platsDuJour, prixPourProfil } from '../lib/menus'
+import { chargerMenusEntre, platsDuJour } from '../lib/menus'
 import { chargerMesReservationsEntre, reservationFermee } from '../lib/reservations'
-import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
+import { chargerChoixDuJour } from '../lib/choixDuJour'
 import { problemeDuPlat } from '../lib/allergenes'
-import { ajouterJours, dateDuJour, formaterDateCourte, formaterMontant, prenomAffiche } from '../lib/formatage'
+import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
+import { ajouterJours, dateDuJour, formaterJourCourt, formaterNumeroJour, prenomAffiche } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import { MINUTES_RAPPEL_URGENT, jourRate, minutesAvantLimite } from '../lib/rappels'
 import RappelReservation from '../composants/RappelReservation'
-import ChoixPlat from '../composants/ChoixPlat'
+import CarteStatut from '../composants/CarteStatut'
+import CartePlat from '../composants/CartePlat'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 
 const JOURS_AFFICHES = 13
+const JOURS_EN_PUCES = 5
 const UNE_MINUTE = 60 * 1000
 
 export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReservations }) {
@@ -23,6 +26,8 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   const [chargement, setChargement] = useState(() => !lireMemoire(cleMemoire))
   const [erreur, setErreur] = useState(null)
   const [maintenant, setMaintenant] = useState(() => new Date())
+  const [jourChoisi, setJourChoisi] = useState(null)
+  const [choix, setChoix] = useState({})
   const prenom = prenomAffiche(profil.nom, 'toi')
 
   const charger = useCallback(async () => {
@@ -53,39 +58,65 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   useTempsReel('menus', charger)
   useTempsReel('reservations', charger, `eleve_id=eq.${profil.id}`)
 
-  // Le premier jour encore ouvert à la réservation (jusqu'à la veille 18 h) et ses plats au choix
+  // Les jours encore ouverts à la réservation (jusqu'à la veille 18 h)
   const menusOuverts = menus.filter((menu) => !reservationFermee(menu.jour))
-  const prochainJour = menusOuverts[0]?.jour
-  const platsDuProchainJour = prochainJour ? platsDuJour(menusOuverts, prochainJour) : []
-  const idReserve = reservations.find((resa) => platsDuProchainJour.some((menu) => menu.id === resa.menu_id))?.menu_id ?? null
-  // La vedette : le plat réservé, sinon le premier qui va au profil (avec photo de préférence), sinon le premier du jour
-  const vedette =
-    platsDuProchainJour.find((menu) => menu.id === idReserve) ||
-    platsDuProchainJour.find((menu) => !problemeDuPlat(menu, profil) && menu.photo_url) ||
-    platsDuProchainJour.find((menu) => !problemeDuPlat(menu, profil)) ||
-    platsDuProchainJour[0]
-  const autresChoix = platsDuProchainJour.filter((menu) => menu !== vedette)
-  const estReserve = (menu) => menu.id === idReserve
+  const joursOuverts = [...new Set(menusOuverts.map((menu) => menu.jour))].slice(0, JOURS_EN_PUCES)
+  const prochainJour = joursOuverts[0]
+  const jourAffiche = joursOuverts.includes(jourChoisi) ? jourChoisi : prochainJour
+  // Les plats qui vont au profil passent devant ceux qui posent problème
+  const platsAffiches = (jourAffiche ? platsDuJour(menusOuverts, jourAffiche) : [])
+    .map((menu, position) => ({ menu, rang: (problemeDuPlat(menu, profil) ? 10 : 0) + position }))
+    .sort((a, b) => a.rang - b.rang)
+    .map(({ menu }) => menu)
+
+  // Combien d'élèves ont choisi chaque plat du jour affiché (rien si le patch SQL manque)
+  useEffect(() => {
+    if (!jourAffiche) return
+    let actif = true
+    chargerChoixDuJour(jourAffiche).then((nombres) => actif && setChoix(nombres))
+    return () => {
+      actif = false
+    }
+  }, [jourAffiche, reservations])
+
+  const menuDe = (reservation) => menus.find((menu) => menu.id === reservation.menu_id)
+  const reservationDuJour = (jour) => reservations.find((reservation) => menuDe(reservation)?.jour === jour)
+  const idReserveAffiche = jourAffiche ? reservationDuJour(jourAffiche)?.menu_id ?? null : null
+
+  // Le repas réservé le plus proche (aujourd'hui d'abord), pour la carte de statut
+  const reservationProche = [...reservations]
+    .filter((reservation) => menuDe(reservation))
+    .sort((a, b) => menuDe(a).jour.localeCompare(menuDe(b).jour))[0]
+  const repasProche = reservationProche ? { reservation: reservationProche, menu: menuDe(reservationProche) } : null
 
   const minutesRestantes = prochainJour ? minutesAvantLimite(prochainJour, maintenant) : null
-  const jourUrgent = prochainJour && !idReserve && minutesRestantes <= MINUTES_RAPPEL_URGENT ? prochainJour : null
+  const prochainReserve = prochainJour ? Boolean(reservationDuJour(prochainJour)) : false
+  const urgent = Boolean(prochainJour) && !prochainReserve && minutesRestantes <= MINUTES_RAPPEL_URGENT
   const jourManque = jourRate(menus, reservations, aujourdhui, maintenant)
 
-  function ouvrir(menu) {
-    if (estReserve(menu)) onVoirReservations()
-    else onOuvrirPlat(menu)
+  function etatDuPlat(menu) {
+    if (menu.id === idReserveAffiche) return 'reserve'
+    return idReserveAffiche ? 'autre' : 'libre'
+  }
+
+  function ouvrir(menu, evenement) {
+    if (menu.id === idReserveAffiche) {
+      onVoirReservations()
+      return
+    }
+    onOuvrirPlat(menu, evenement?.currentTarget?.querySelector('img'))
   }
 
   if (chargement) {
     return (
-      <section className="pile">
-        <p className="a-table-salut">
-          Eh, {prenom}.<span>On mange quoi ?</span>
-        </p>
-        <div className="chargement" aria-label="Chargement du plat du jour…">
-          <div className="squelette squelette-photo" />
-          <div className="squelette squelette-ligne" />
-          <div className="squelette" />
+      <section className="pile a-table">
+        <p className="a-table-bonjour">Eh, {prenom}. On mange quoi ?</p>
+        <div className="chargement" aria-label="Chargement des plats…">
+          <div className="squelette squelette-statut" />
+          <div className="carrousel-plats">
+            <div className="squelette squelette-carte-plat" />
+            <div className="squelette squelette-carte-plat" />
+          </div>
         </div>
       </section>
     )
@@ -93,7 +124,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
 
   if (erreur) {
     return (
-      <section className="pile">
+      <section className="pile a-table">
         <h1>Eh, {prenom}. On mange quoi ?</h1>
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
@@ -106,11 +137,21 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
     )
   }
 
-  if (!vedette) {
-    return (
-      <section className="pile">
-        <h1>Eh, {prenom}. On mange quoi ?</h1>
-        <RappelReservation jourManque={jourManque} onVoirMenu={onVoirMenu} />
+  return (
+    <section className="pile a-table">
+      <p className="a-table-bonjour">Eh, {prenom}. On mange quoi ?</p>
+
+      <CarteStatut
+        repas={repasProche && (!prochainJour || prochainReserve || repasProche.menu.jour === aujourdhui) ? repasProche : null}
+        prochainJour={prochainJour}
+        minutesRestantes={minutesRestantes}
+        urgent={urgent}
+        onVoirRepas={onVoirReservations}
+      />
+
+      <RappelReservation jourManque={jourManque} onVoirMenu={onVoirMenu} />
+
+      {!jourAffiche && (
         <Vide
           icone="a-table"
           titre="La cuisine prépare la suite"
@@ -118,57 +159,42 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
           libelleBouton="Voir la semaine"
           onAction={onVoirMenu}
         />
-      </section>
-    )
-  }
+      )}
 
-  const problemeVedette = problemeDuPlat(vedette, profil)
-  const vedetteReservee = estReserve(vedette)
-
-  return (
-    <section className="pile a-table">
-      <p className="a-table-salut">
-        Eh, {prenom}.<span>On mange quoi ?</span>
-      </p>
-
-      <RappelReservation
-        jourUrgent={jourUrgent}
-        minutesRestantes={minutesRestantes}
-        jourManque={jourManque}
-        onVoirMenu={onVoirMenu}
-      />
-
-      <article className="plat-vedette">
-        {vedette.photo_url && <img className="plat-vedette-photo" src={vedette.photo_url} alt={vedette.plat} fetchPriority="high" decoding="async" />}
-        <div className="plat-vedette-contenu">
-          <div className="rangee">
-            <span className="pastille">{vedette.jour === aujourdhui ? 'Le feu du jour' : formaterDateCourte(vedette.jour)}</span>
-            {vedetteReservee && <span className="pastille pastille-ok"><Icone nom="coche" />Réservé</span>}
-            {!vedetteReservee && problemeVedette && (
-              <span className="pastille pastille-danger"><Icone nom="alerte" />{problemeVedette}</span>
-            )}
-          </div>
-          <h1 className="nom-vedette mots">
-            {vedette.plat.split(' ').map((mot, position) => (
-              <span key={position}>{mot}&nbsp;</span>
-            ))}
-          </h1>
-          <p className="phrase-gourmande">{decrireFormule(vedette) || 'La braise crépite. Le piment réveille.'}</p>
-          <button type="button" className="btn" onClick={() => ouvrir(vedette)}>
-            {vedetteReservee ? 'Voir mon ticket' : 'Choisir ce plat'}
-            {!vedetteReservee && <span className="btn-prix">{formaterMontant(prixPourProfil(vedette, profil))}</span>}
-          </button>
-        </div>
-      </article>
-
-      {autresChoix.length > 0 && (
+      {jourAffiche && (
         <>
-          <div className="titre-section">
-            <h2>Ou un autre plat au choix</h2>
+          <div className="puces-jours" role="tablist" aria-label="Jour du repas">
+            {joursOuverts.map((jour) => (
+              <button
+                key={jour}
+                type="button"
+                role="tab"
+                aria-selected={jour === jourAffiche}
+                className={jour === jourAffiche ? 'puce-jour actif' : 'puce-jour'}
+                onClick={() => setJourChoisi(jour)}
+              >
+                <span className="puce-jour-nom">{formaterJourCourt(jour)}</span>
+                <span className="puce-jour-numero">{formaterNumeroJour(jour)}</span>
+                {reservationDuJour(jour) && <span className="puce-jour-point" aria-label="réservé" />}
+              </button>
+            ))}
           </div>
-          <div className="liste-choix cascade">
-            {autresChoix.map((menu) => (
-              <ChoixPlat key={menu.id} menu={menu} profil={profil} etat={idReserve ? 'autre' : 'libre'} onOuvrir={ouvrir} />
+
+          <div className="titre-section">
+            <h2>{platsAffiches.length} plats au choix</h2>
+            <span className="mention">{idReserveAffiche ? 'Ton repas est réservé' : 'Touche un plat'}</span>
+          </div>
+
+          <div className="carrousel-plats cascade" key={jourAffiche}>
+            {platsAffiches.map((menu) => (
+              <CartePlat
+                key={menu.id}
+                menu={menu}
+                profil={profil}
+                etat={etatDuPlat(menu)}
+                nombreChoix={choix[menu.id]}
+                onOuvrir={ouvrir}
+              />
             ))}
           </div>
         </>

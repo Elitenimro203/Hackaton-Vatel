@@ -14,6 +14,7 @@ import RechargeMobileMoney from './RechargeMobileMoney'
 import RechargeConfirmee from './RechargeConfirmee'
 import { soldeEstBas } from '../lib/recharges'
 import { formaterMontant } from '../lib/formatage'
+import { changerEcran } from '../lib/transitions'
 
 const ONGLETS = [
   { id: 'table', icone: 'a-table', libelle: 'À table' },
@@ -38,15 +39,24 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
     window.scrollTo(0, 0)
   }
 
-  function ouvrirPlat(menu) {
-    setPlatOuvert(menu)
-    window.scrollTo(0, 0)
+  // La photo touchée s'envole vers la fiche (si le téléphone gère les transitions)
+  function ouvrirPlat(menu, imageSource) {
+    changerEcran(() => {
+      setPlatOuvert(menu)
+      window.scrollTo(0, 0)
+    }, imageSource)
+  }
+
+  function fermerPlat() {
+    changerEcran(() => setPlatOuvert(null))
   }
 
   function confirmerReservation(menu) {
-    setPlatOuvert(null)
-    setPlatReserve(menu)
-    window.scrollTo(0, 0)
+    changerEcran(() => {
+      setPlatOuvert(null)
+      setPlatReserve(menu)
+      window.scrollTo(0, 0)
+    })
   }
 
   function ouvrirRecharge() {
@@ -102,7 +112,7 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
           menu={platOuvert}
           profil={profil}
           afficherToast={afficherToast}
-          onRetour={() => setPlatOuvert(null)}
+          onRetour={fermerPlat}
           onReserve={confirmerReservation}
           onModifierProfil={() => choisirOnglet('profil')}
         />
