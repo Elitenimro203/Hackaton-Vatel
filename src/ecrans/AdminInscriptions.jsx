@@ -223,7 +223,7 @@ export default function AdminInscriptions({ afficherToast }) {
           />
         </div>
         <div className="champ">
-          <label htmlFor="inscrit-nom">Nom</label>
+          <label htmlFor="inscrit-nom">Prénom et nom</label>
           <input id="inscrit-nom" type="text" value={nouvel.nom} onChange={(e) => setNouvel({ ...nouvel, nom: e.target.value })} disabled={ajoutEnCours} />
         </div>
         <div className="champ">

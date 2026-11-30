@@ -4875,6 +4875,7 @@ tbody tr:hover {
    .ingredient-pied        seuil d'alerte + bouton « Livraison » sur une ligne
    .pilotage-vedette-alerte vedette du pilotage quand les non-venus dépassent la marge
    Plat sans photo : fond chaud et icône safran plutôt qu'un carré gris
+   .champs-nom             prénom et nom côte à côte (inscription)
    ========================================================= */
 .carte-alerte-calme {
   border-color: var(--trait);
@@ -5023,4 +5024,11 @@ tbody tr:hover {
 .photo:not(:has(img)) .photo-icone {
   color: var(--safran);
   opacity: 0.8;
+}
+
+/* Inscription : prénom et nom côte à côte, même à 360 px */
+.champs-nom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }

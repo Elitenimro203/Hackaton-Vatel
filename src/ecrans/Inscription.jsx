@@ -1,4 +1,4 @@
-// Création de compte : nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin).
+// Création de compte : prénom, nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin).
 import { useState } from 'react'
 import { creerCompte } from '../lib/authentification'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
@@ -12,6 +12,7 @@ const PROFILS = [
 ]
 
 export default function Inscription({ onRetour, afficherToast }) {
+  const [prenom, setPrenom] = useState('')
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
@@ -25,13 +26,13 @@ export default function Inscription({ onRetour, afficherToast }) {
     evenement.preventDefault()
     setErreur(null)
     setEnvoiEnCours(true)
-    const resultat = await creerCompte({ nom, email, motDePasse, profil, consentement })
+    const resultat = await creerCompte({ prenom, nom, email, motDePasse, profil, consentement })
     setEnvoiEnCours(false)
 
     if (resultat.erreur) {
       setErreur(resultat.erreur)
     } else if (resultat.connecte) {
-      afficherToast(`Bienvenue, ${nom.trim().split(' ')[0]} !`)
+      afficherToast(`Bienvenue, ${prenom.trim()} !`)
     } else {
       afficherToast('Compte créé. Confirme ton e-mail, puis connecte-toi.')
       onRetour()
@@ -55,18 +56,33 @@ export default function Inscription({ onRetour, afficherToast }) {
       </div>
 
       <form className="pile" onSubmit={inscrire} noValidate>
-        <div className="champ">
-          <label htmlFor="nom-inscription">Ton nom complet</label>
-          <input
-            id="nom-inscription"
-            type="text"
-            autoComplete="name"
-            placeholder="Awa Koné"
-            value={nom}
-            onChange={(e) => setNom(e.target.value)}
-            required
-          />
+        <div className="champs-nom">
+          <div className="champ">
+            <label htmlFor="prenom-inscription">Ton prénom</label>
+            <input
+              id="prenom-inscription"
+              type="text"
+              autoComplete="given-name"
+              placeholder="Awa"
+              value={prenom}
+              onChange={(e) => setPrenom(e.target.value)}
+              required
+            />
+          </div>
+          <div className="champ">
+            <label htmlFor="nom-inscription">Ton nom</label>
+            <input
+              id="nom-inscription"
+              type="text"
+              autoComplete="family-name"
+              placeholder="Koné"
+              value={nom}
+              onChange={(e) => setNom(e.target.value)}
+              required
+            />
+          </div>
         </div>
+        <p className="mention">On t’appellera par ton prénom dans l’appli.</p>
 
         <div className="champ">
           <label htmlFor="email-inscription">Ton adresse e-mail</label>
@@ -132,7 +148,7 @@ export default function Inscription({ onRetour, afficherToast }) {
           </span>
         </label>
 
-        <button type="submit" className="btn" disabled={envoiEnCours || !nom || !email || !motDePasse || !consentement}>
+        <button type="submit" className="btn" disabled={envoiEnCours || !prenom || !nom || !email || !motDePasse || !consentement}>
           {envoiEnCours ? 'Création…' : 'Créer mon compte'}
         </button>
       </form>
