@@ -1,14 +1,15 @@
 // Carte « La semaine prochaine » : pour chaque jour ouvré, repas prévus et quantité conseillée à préparer (calculés en SQL).
 import { formaterJourCourt, formaterNombre, formaterNumeroJour, formaterPlageSemaine } from '../lib/formatage'
+import { t } from '../lib/langue'
 
 export default function PrevisionSemaine({ jours }) {
   const plusGrand = Math.max(1, ...jours.map((jour) => jour.conseille))
 
   return (
     <section className="carte pilotage-carte" aria-labelledby="titre-prevision">
-      <h2 id="titre-prevision" className="titre-pilotage">La semaine prochaine</h2>
+      <h2 id="titre-prevision" className="titre-pilotage">{t('La semaine prochaine')}</h2>
       {jours.length > 0 && (
-        <span className="surtitre">{formaterPlageSemaine(jours[0].jour)} · portions conseillées</span>
+        <span className="surtitre">{formaterPlageSemaine(jours[0].jour)} · {t('portions conseillées')}</span>
       )}
 
       <ul className="prevision-liste">
@@ -22,7 +23,7 @@ export default function PrevisionSemaine({ jours }) {
             </progress>
             <strong className="prevision-valeur">{formaterNombre(jour.conseille)}</strong>
             <span className="prevision-detail mention">
-              {formaterNombre(jour.prevision)} prévus · {formaterNombre(jour.reserves)} déjà réservés
+              {t('{prevus} prévus · {reserves} déjà réservés', { prevus: formaterNombre(jour.prevision), reserves: formaterNombre(jour.reserves) })}
             </span>
           </li>
         ))}

@@ -1,4 +1,4 @@
-// Langue de l'interface élève, parent et connexion : français par défaut, anglais en option, choix gardé sur le téléphone.
+// Langue de toute l'interface : français par défaut, anglais en option, choix gardé sur le téléphone.
 // t('Texte en français', { valeur }) renvoie la traduction anglaise (src/lib/traductions.js) quand l'anglais est choisi.
 import { useSyncExternalStore } from 'react'
 import { ANGLAIS } from './traductions'
@@ -15,18 +15,10 @@ function lireLangueGardee() {
 }
 
 let langueChoisie = lireLangueGardee()
-// Admin et comptoir restent en français, quelle que soit la langue choisie à l'accueil
-let francaisImpose = false
 document.documentElement.lang = langueChoisie
 
 export function langueCourante() {
-  return francaisImpose ? 'fr' : langueChoisie
-}
-
-// Appelé par App selon le rôle connecté, avant de dessiner l'écran
-export function imposerFrancais(impose) {
-  francaisImpose = impose
-  document.documentElement.lang = langueCourante()
+  return langueChoisie
 }
 
 // « fr-FR » ou « en-GB » pour les dates et les nombres

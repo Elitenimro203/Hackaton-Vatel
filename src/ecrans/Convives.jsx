@@ -9,6 +9,7 @@ import ListeConvives from '../composants/ListeConvives'
 import Vide from '../composants/Vide'
 import '../commandes.css'
 import { MOTS } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 export default function Convives() {
   const aujourdhui = dateDuJour()
@@ -33,16 +34,16 @@ export default function Convives() {
   return (
     <section className="pile">
       <div>
-        <h1 className="admin-titre">Les convives du jour</h1>
-        <p className="aide">Qui vient, quel plat, et qui surveiller avant de servir.</p>
+        <h1 className="admin-titre">{t('Les convives du jour')}</h1>
+        <p className="aide">{t('Qui vient, quel plat, et qui surveiller avant de servir.')}</p>
       </div>
       {commandes.length === 0 && allergies.length === 0 ? (
         // Rien aujourd'hui : un seul état vide, pas deux blocs vides empilés
         <div className="carte">
           <Vide
             icone="a-table"
-            titre="Aucune réservation aujourd’hui"
-            texte={`Les ${MOTS.convives} réservent jusqu’à la veille 18 h. La liste et les allergies à surveiller s’afficheront ici.`}
+            titre={t('Aucune réservation aujourd’hui')}
+            texte={t('Les {convives} réservent jusqu’à la veille 18 h. La liste et les allergies à surveiller s’afficheront ici.', { convives: t(MOTS.convives) })}
           />
         </div>
       ) : (
@@ -53,8 +54,8 @@ export default function Convives() {
             peutServir={false}
             codeEnCours={null}
             onServir={() => {}}
-            titre="Tous les tickets"
-            aide="Pour remettre un repas, tape son code dans l’onglet Comptoir."
+            titre={t('Tous les tickets')}
+            aide={t('Pour remettre un repas, tape son code dans l’onglet Comptoir.')}
           />
         </>
       )}

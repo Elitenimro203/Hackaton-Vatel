@@ -6,6 +6,7 @@ import BarreOnglets from '../composants/BarreOnglets'
 import Icone from '../composants/Icone'
 import { NOM_ETABLISSEMENT, RESTAURANT_PERSONNEL, SERVICE, serviceEnCours } from '../lib/etablissement'
 import Logo from '../composants/Logo'
+import { t } from '../lib/langue'
 
 // Chaque onglet est chargé quand on l'ouvre (les graphiques ne pèsent que sur Pilotage, File et Insights)
 const AdminMenus = lazy(() => import('./AdminMenus'))
@@ -45,7 +46,7 @@ export default function Admin({ afficherToast }) {
   return (
     <div className="admin">
       <aside className="barre-laterale">
-        <Logo surtitre={RESTAURANT_PERSONNEL ? 'L’atelier du restaurant' : 'L’atelier de la cantine'} />
+        <Logo surtitre={t(RESTAURANT_PERSONNEL ? 'L’atelier du restaurant' : 'L’atelier de la cantine')} />
         <nav className="menu-lateral" aria-label="Navigation admin">
           {ONGLETS.map((onglet) => (
             <button
@@ -56,20 +57,20 @@ export default function Admin({ afficherToast }) {
               onClick={() => choisirOnglet(onglet.id)}
             >
               <Icone nom={onglet.icone} className="lien-lateral-icone" />
-              {onglet.libelle}
+              {t(onglet.libelle)}
             </button>
           ))}
         </nav>
         <div className="barre-laterale-pied">
           <strong>{NOM_ETABLISSEMENT}</strong>
-          <span>Service · {SERVICE.debut} h – {SERVICE.fin} h</span>
+          <span>{t('Service')} · {SERVICE.debut} h – {SERVICE.fin} h</span>
           {serviceEnCours() ? (
-            <span className="badge badge-succes">Service en cours</span>
+            <span className="badge badge-succes">{t('Service en cours')}</span>
           ) : (
-            <span className="badge badge-neutre">Hors service</span>
+            <span className="badge badge-neutre">{t('Hors service')}</span>
           )}
           <button type="button" className="btn btn-secondaire btn-plein" onClick={deconnecter} disabled={deconnexionEnCours}>
-            {deconnexionEnCours ? 'Déconnexion…' : 'Se déconnecter'}
+            {deconnexionEnCours ? t('Déconnexion…') : t('Se déconnecter')}
           </button>
         </div>
       </aside>
@@ -82,7 +83,7 @@ export default function Admin({ afficherToast }) {
 
         <Suspense
           fallback={
-            <div className="chargement" aria-label="Chargement…">
+            <div className="chargement" aria-label={t('Chargement…')}>
               <div className="squelette squelette-ligne" />
               <div className="squelette" />
             </div>

@@ -12,14 +12,17 @@ import RemiseConfirmee from '../composants/RemiseConfirmee'
 import ChiffreAnime from '../composants/ChiffreAnime'
 import Icone from '../composants/Icone'
 import { serviceEnCours } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 // Ticket lu mais pas à remettre : le message affiché sous les cases
 function messageRefus(ticket) {
   if (ticket.resultat === 'deja_servi') {
-    return `${formaterCodeRetrait(ticket.code_retrait)} déjà servi${ticket.servie_le ? ` à ${formaterHeure(ticket.servie_le)}` : ''}.`
+    return ticket.servie_le
+      ? t('{code} déjà servi à {heure}.', { code: formaterCodeRetrait(ticket.code_retrait), heure: formaterHeure(ticket.servie_le) })
+      : t('{code} déjà servi.', { code: formaterCodeRetrait(ticket.code_retrait) })
   }
-  if (ticket.resultat === 'pas_aujourdhui') return `Ce ticket est pour ${formaterDate(ticket.jour)}.`
-  if (ticket.resultat === 'inconnu' && ticket.code_retrait) return `${formaterCodeRetrait(ticket.code_retrait)} : code inconnu. Vérifie avec le convive.`
+  if (ticket.resultat === 'pas_aujourdhui') return t('Ce ticket est pour {jour}.', { jour: formaterDate(ticket.jour) })
+  if (ticket.resultat === 'inconnu' && ticket.code_retrait) return t('{code} : code inconnu. Vérifie avec le convive.', { code: formaterCodeRetrait(ticket.code_retrait) })
   return ticket.message
 }
 
@@ -104,30 +107,30 @@ export default function Comptoir({ afficherToast }) {
   return (
     <section className="pile comptoir-accueil">
       <div className="espace-entre">
-        <span className="surtitre">Comptoir</span>
+        <span className="surtitre">{t('Comptoir')}</span>
         {serviceEnCours() ? (
-          <span className="badge badge-succes">Service en cours · {HORAIRE_SERVICE}</span>
+          <span className="badge badge-succes">{t('Service en cours')} · {HORAIRE_SERVICE}</span>
         ) : (
-          <span className="badge badge-neutre">Hors service · {HORAIRE_SERVICE}</span>
+          <span className="badge badge-neutre">{t('Hors service')} · {HORAIRE_SERVICE}</span>
         )}
       </div>
       <div>
-        <h1 className="admin-titre">Ton code, s’il te plaît</h1>
+        <h1 className="admin-titre">{t('Ton code, s’il te plaît')}</h1>
         <p className="aide">
           {mode === 'scanner'
-            ? 'Scanne le QR du ticket : la carte du convive s’ouvre toute seule.'
-            : 'Tape les 4 chiffres du ticket : la carte du convive s’ouvre toute seule.'}
+            ? t('Scanne le QR du ticket : la carte du convive s’ouvre toute seule.')
+            : t('Tape les 4 chiffres du ticket : la carte du convive s’ouvre toute seule.')}
         </p>
       </div>
 
-      <div className="segment" role="group" aria-label="Façon de lire le ticket">
+      <div className="segment" role="group" aria-label={t('Façon de lire le ticket')}>
         <button type="button" className={mode === 'scanner' ? 'segment-option actif' : 'segment-option'} aria-pressed={mode === 'scanner'} onClick={() => setMode('scanner')}>
           <Icone nom="qr" />
-          Scanner
+          {t('Scanner')}
         </button>
         <button type="button" className={mode === 'clavier' ? 'segment-option actif' : 'segment-option'} aria-pressed={mode === 'clavier'} onClick={() => setMode('clavier')}>
           <Icone nom="clavier" />
-          Taper le code
+          {t('Taper le code')}
         </button>
       </div>
 
@@ -135,7 +138,7 @@ export default function Comptoir({ afficherToast }) {
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="croix-ronde" />
           <div>
-            <strong>Pas de repas à remettre</strong>
+            <strong>{t('Pas de repas à remettre')}</strong>
             <p>{refus}</p>
           </div>
         </div>
@@ -157,11 +160,11 @@ export default function Comptoir({ afficherToast }) {
       <div className="grille-chiffres">
         <div className="chiffre">
           <span className="chiffre-nombre"><ChiffreAnime valeur={compteurs.servis} /></span>
-          <span className="chiffre-libelle">repas remis</span>
+          <span className="chiffre-libelle">{t('repas remis')}</span>
         </div>
         <div className="chiffre chiffre-safran">
           <span className="chiffre-nombre"><ChiffreAnime valeur={compteurs.total - compteurs.servis} /></span>
-          <span className="chiffre-libelle">encore attendus</span>
+          <span className="chiffre-libelle">{t('encore attendus')}</span>
         </div>
       </div>
     </section>

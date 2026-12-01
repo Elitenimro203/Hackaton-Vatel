@@ -13,7 +13,7 @@ export default function EnTete({ profil, afficherToast }) {
 
   return (
     <header className="entete">
-      <Logo surtitre={NOM_ETABLISSEMENT} />
+      <Logo surtitre={t(NOM_ETABLISSEMENT)} />
       {profil && (
         <button
           type="button"
