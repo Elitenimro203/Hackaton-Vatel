@@ -57,6 +57,12 @@ export const MOTS = RESTAURANT_PERSONNEL
   ? { convive: 'collaborateur', convives: 'collaborateurs', Convive: 'Collaborateur', Convives: 'Collaborateurs' }
   : { convive: 'élève', convives: 'élèves', Convive: 'Élève', Convives: 'Élèves' }
 
+// Thème visuel : 'appetit' (sombre et chaleureux, pour une école) ou 'maison' (noir, ivoire et or, pour un hôtel ou un club).
+// Réglé par établissement (champ "theme") ou par VITE_THEME ; par défaut « Maison » au restaurant du personnel.
+const themeChoisi = ETABLISSEMENT.theme || import.meta.env.VITE_THEME || (RESTAURANT_PERSONNEL ? 'maison' : 'appetit')
+
+export const THEME = themeChoisi === 'maison' ? 'maison' : 'appetit'
+
 const NOM_DEMO_PERSONNEL = 'Restaurant du personnel'
 
 export const NOM_ETABLISSEMENT = vitrineDemo === 'personnel' ? NOM_DEMO_PERSONNEL : ETABLISSEMENT.nom

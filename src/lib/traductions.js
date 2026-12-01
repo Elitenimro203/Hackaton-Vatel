@@ -33,6 +33,7 @@ export const ANGLAIS = {
   "Convive": "Guest",
   "Employé": "Staff",
   "Collaborateur": "Staff member",
+  "Bonjour {prenom}. Que mange-t-on ?": "Hello {prenom}. What’s for lunch?",
   "Le restaurant sera prévenu.": "The restaurant will be notified.",
   "Le restaurant prépare la suite. Regarde un autre jour.": "The restaurant is preparing what’s next. Look at another day.",
   "Le restaurant est prévenu : {montant} remis sur ton solde.": "The restaurant is notified: {montant} back on your balance.",

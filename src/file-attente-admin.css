@@ -17,7 +17,7 @@
   gap: 4px 12px;
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(30px, 9vw, 44px);
   line-height: 1.1;

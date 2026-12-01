@@ -124,6 +124,7 @@ Les **parcours** sont joués dans un vrai navigateur (téléphone 360 px, `tests
 | `VITE_NOM_ETABLISSEMENT` | `.env` et Vercel | Nom affiché sous le logo, par exemple « Cantine du Plateau » |
 | `VITE_CONTACT_DONNEES` | `.env` et Vercel | E-mail affiché dans la politique de confidentialité pour exercer ses droits |
 | `VITE_TYPE_ETABLISSEMENT` | `.env` et Vercel | `personnel` pour le restaurant du personnel d'un hôtel ou d'une entreprise (collaborateurs, un seul prix, pas d'espace parent) ; `ecole` par défaut. Aussi réglable par adresse avec le champ `type` de `VITE_ETABLISSEMENTS`. En démo, le choix se fait à l'accueil. |
+| `VITE_THEME` | `.env` et Vercel | `maison` (noir, ivoire et or, pour un hôtel ou un club) ou `appetit` (thème d'origine). Par défaut « Maison » au restaurant du personnel. Aussi réglable par adresse avec le champ `theme` de `VITE_ETABLISSEMENTS`. |
 | `VITE_MODE_DEMO` | `.env` et Vercel | `true` affiche les comptes de démo en un clic ; `false` en production |
 | `ANTHROPIC_API_KEY` | Vercel seulement | Analyse des avis par l'IA. Sans elle, l'analyse passe en mode secours (mots-clés) |
 | `CINETPAY_APIKEY`, `CINETPAY_SITE_ID` | Vercel seulement | Identifiants du compte marchand CinetPay |
