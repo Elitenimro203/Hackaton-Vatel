@@ -51,7 +51,7 @@ function LigneEvolution({ evolution, aujourdhui }) {
 // Trois vues pour ne pas tout empiler : le tableau de bord d'abord, la gestion à part
 const VUES = [
   { id: 'tableau', libelle: 'Aperçu', titre: 'Du goût. Moins de pertes.', aide: 'Chaque réservation compte. Voici l’impact de la cantine ce mois-ci.' },
-  { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Créditez un compte et choisissez qui peut s’inscrire.' },
+  { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Choisissez qui peut s’inscrire. Les parents rechargent eux-mêmes ; ici, seulement les espèces et les corrections.' },
   { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport de service et la comptabilité, prêts pour Excel.' },
 ]
 
@@ -249,8 +249,9 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
 
       {vue === 'comptes' && (
         <>
-          <AdminSoldes afficherToast={afficherToast} />
+          {/* Le quotidien d'abord (qui peut s'inscrire), le crédit exceptionnel ensuite */}
           <AdminInscriptions afficherToast={afficherToast} />
+          <AdminSoldes afficherToast={afficherToast} />
         </>
       )}
     </section>
