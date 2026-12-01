@@ -9,6 +9,7 @@ import { SEUIL_SOLDE_BAS, soldeEstBas } from '../lib/recharges'
 import { useTempsReel } from '../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import CarteCantine from '../composants/CarteCantine'
+import ChiffreAnime from '../composants/ChiffreAnime'
 import CarteProfilAlimentaire from '../composants/CarteProfilAlimentaire'
 import Icone from '../composants/Icone'
 import BlocReplie from '../composants/BlocReplie'
@@ -161,7 +162,7 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
       <div className="solde-ligne solde-ligne-enfant">
         <p className="solde-ligne-texte">
           <span className="surtitre">Solde</span>
-          <strong>{formaterMontant(enfant.solde)}</strong>
+          <strong><ChiffreAnime valeur={enfant.solde} formater={formaterMontant} /></strong>
           <span className={soldeBas ? 'mention mention-safran' : 'mention'}>
             {soldeBas ? `Moins de ${formaterMontant(SEUIL_SOLDE_BAS)} : rechargez` : `${Math.floor(enfant.solde / prixRepas)} repas`}
           </span>

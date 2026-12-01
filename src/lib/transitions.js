@@ -14,7 +14,7 @@ export function changerEcran(miseAJour, imageSource = null) {
   transition.finished.finally(() => imageSource?.classList.remove('vt-photo'))
 }
 
-// Vibration courte au succès d'une action (réservation)
+// Vibration au retour d'une action : courte au succès, motif (tableau) pour une erreur
 export function vibrer(duree = 20) {
   if (!mouvementReduit()) navigator.vibrate?.(duree)
 }
