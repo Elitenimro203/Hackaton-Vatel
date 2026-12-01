@@ -148,7 +148,7 @@ export default function FormulaireMenu({
         <input
           id="menu-plat"
           type="text"
-          placeholder="Garba maison"
+          placeholder="Garba du marché"
           value={champs.plat}
           onChange={(e) => changerChamp('plat', e.target.value)}
           required

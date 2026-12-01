@@ -1,9 +1,10 @@
 // Onglet Pilotage de l'admin (maquette 15) en trois vues : tableau de bord en temps réel (gaspillage évité, prévision, favoris), comptes (crédit, inscriptions) et rapports (rapport du mois, comptabilité).
 import { useCallback, useEffect, useState } from 'react'
-import { bilanQuatreSemaines, chargerTableauDeBord } from '../lib/pilotage'
+import { bilanQuatreSemaines, chargerTableauDeBord, joursPointes, kilosEvites, POIDS_PORTION_KG } from '../lib/pilotage'
 import { exporterRapportDuMois } from '../lib/rapport'
 import {
   dateDuJour,
+  formaterDateCourte,
   formaterHeure,
   formaterMois,
   formaterMoisPrecedent,
@@ -97,6 +98,8 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
   const chiffres = tableau?.chiffres
   // Début de mois sans aucun jour de service : on montre les 4 dernières semaines plutôt qu'un « 0 FCFA » seul
   const bilanRecent = !chiffres?.reserves_mois ? bilanQuatreSemaines(tableau?.historique ?? [], chiffres?.prix_moyen ?? 1000) : null
+  const joursDuGraphique = joursPointes(tableau?.historique ?? [])
+  const joursNonPointes = chiffres?.jours_non_pointes ?? []
 
   return (
     <section className="pile pilotage">
@@ -173,7 +176,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     <small>FCFA</small>
                   </span>
                   <p className="vedette-repas">
-                    soit <strong>{formaterNombre(bilanRecent.repasEvites)} repas</strong> qui ne finissent pas à la poubelle
+                    soit <strong>{formaterNombre(bilanRecent.repasEvites)} repas</strong> et <strong>{formaterNombre(kilosEvites(bilanRecent.repasEvites))} kg</strong> qui ne finissent pas à la poubelle
                   </p>
                   <p className="mention">Nouveau mois : le compteur de {formaterMois(aujourdhui)} démarre après le premier jour de service.</p>
                 </div>
@@ -185,7 +188,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     <small>FCFA</small>
                   </span>
                   <p className="vedette-repas">
-                    soit <strong>{formaterNombre(chiffres?.repas_evites ?? 0)} repas</strong> qui ne finissent pas à la poubelle
+                    soit <strong>{formaterNombre(chiffres?.repas_evites ?? 0)} repas</strong> et <strong>{formaterNombre(kilosEvites(chiffres?.repas_evites))} kg</strong> qui ne finissent pas à la poubelle
                   </p>
                   <LigneEvolution evolution={chiffres?.evolution_pertes} aujourdhui={aujourdhui} />
                 </div>
@@ -218,10 +221,27 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
               </div>
             </div>
 
+            {joursNonPointes.length > 0 && (
+              // Un service où le comptoir n'a rien enregistré : on le sort des chiffres au lieu de le compter comme perdu
+              <div className="alerte alerte-info service-non-pointe" role="status">
+                <Icone nom="service" />
+                <div>
+                  <strong>
+                    {joursNonPointes.length === 1 ? '1 service non pointé' : `${joursNonPointes.length} services non pointés`} au comptoir
+                  </strong>
+                  <p>
+                    {joursNonPointes.map(formaterDateCourte).join(', ')} : aucun ticket scanné. Ces jours sont sortis des chiffres pour ne
+                    pas compter de faux gaspillage.
+                  </p>
+                  <button type="button" className="btn-lien" onClick={onVoirCommandes}>Ouvrir le service du jour</button>
+                </div>
+              </div>
+            )}
+
             <div className="pilotage-milieu">
               <section className="carte pilotage-carte" aria-labelledby="titre-graphique">
                 <h2 id="titre-graphique" className="titre-pilotage">Réservés, puis savourés.</h2>
-                {tableau.historique.length === 0 ? (
+                {joursDuGraphique.length === 0 ? (
                   <Vide
                     icone="pilotage"
                     titre="Pas encore d’historique"
@@ -230,7 +250,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     onAction={onVoirCommandes}
                   />
                 ) : (
-                  <GraphiqueService jours={tableau.historique} />
+                  <GraphiqueService jours={joursDuGraphique} />
                 )}
               </section>
 
@@ -245,7 +265,14 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
               Gaspillage évité : une cantine sans réservation prépare {chiffres?.surplus_sans_resa ?? 15} % de trop. Prix moyen
               d’un repas : {formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA')}.
             </p>
-            <p className="aide">Taux de gaspillage : repas réservés mais pas servis, ce mois-ci.</p>
+            <p className="aide">
+              Kilos : {formaterNombre(POIDS_PORTION_KG * 1000)} g par portion en moyenne (riz, sauce et accompagnement).
+            </p>
+            <p className="aide">
+              Taux de gaspillage : repas réservés mais pas servis, ce mois-ci, sur les seuls jours pointés au comptoir (au moins un
+              ticket scanné). Un jour sans aucun ticket scanné est signalé à part : ce n’est pas du gaspillage, c’est un service non
+              enregistré.
+            </p>
             <p className="aide">
               Graphique : les 4 dernières semaines, un jour par paire de barres. L’écart, ce sont les repas réservés mais pas venus.
             </p>

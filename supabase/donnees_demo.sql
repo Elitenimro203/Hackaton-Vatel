@@ -36,11 +36,11 @@ insert into public.menus (jour, entree, plat, dessert, allergenes, prix, prix_em
 select date_trunc('week', (now() at time zone 'Africa/Abidjan')::date)::date + decalage,
        entree, plat, dessert, allergenes::text[], 1000, 1500, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif::text[]
 from (values
-  (0, 'Salade de tomates', 'Garba maison',           'Ananas frais', '{poisson}',  '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
+  (0, 'Salade de tomates', 'Garba du marché',           'Ananas frais', '{poisson}',  '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
   (1, 'Concombre',         'Riz sauce arachide',     'Banane',       '{arachide}', '/photos/riz-sauce-arachide.jpg',     'Attiéké poisson braisé', '/photos/attieke-poisson-braise.jpg', '{poisson}'),
   (2, 'Carottes râpées',   'Attiéké poisson braisé', 'Papaye',       '{poisson}',  '/photos/attieke-poisson-braise.jpg', 'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'),
-  (3, 'Avocat',            'Kédjénou de poulet',     'Mangue',       '{}',         '/photos/kedjenou-poulet.jpg',        'Garba maison',           '/photos/garba-maison.jpg',           '{poisson}'),
-  (4, 'Chou',              'Garba au piment doux',   'Orange',       '{poisson}',  '/photos/garba-piment-doux.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}')
+  (3, 'Avocat',            'Kédjénou de poulet',     'Mangue',       '{}',         '/photos/kedjenou-poulet.jpg',        'Garba du marché',           '/photos/garba-maison.jpg',           '{poisson}'),
+  (4, 'Chou',              'Garba du marché',   'Orange',       '{poisson}',  '/photos/garba-maison.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}')
 ) as semaine (decalage, entree, plat, dessert, allergenes, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif)
 on conflict (jour, plat) do update set
   entree = excluded.entree,
@@ -56,13 +56,13 @@ on conflict (jour, plat) do update set
 -- =====================================================================
 -- SERVICE DE DÉMONSTRATION : le jour où ce script est lancé (heure d'Abidjan)
 -- Pour montrer « Commandes du jour » et le code de retrait même un samedi :
---   1. un menu pour aujourd'hui s'il n'y en a pas (Garba maison, remplacement Kédjénou) ;
+--   1. un menu pour aujourd'hui s'il n'y en a pas (Garba du marché, remplacement Kédjénou) ;
 --   2. 24 convives de démonstration (comptes sans mot de passe, impossibles à utiliser pour se connecter) ;
 --   3. leurs réservations du jour (6 déjà servies) + celle de l'élève démo avec le code 0812.
 -- Relançable : rien n'est créé deux fois, les soldes ne sont pas débités.
 -- =====================================================================
 insert into public.menus (jour, entree, plat, dessert, allergenes, prix, prix_employe, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif)
-select (now() at time zone 'Africa/Abidjan')::date, 'Salade de tomates', 'Garba maison', 'Ananas frais', '{poisson}', 1000, 1500,
+select (now() at time zone 'Africa/Abidjan')::date, 'Salade de tomates', 'Garba du marché', 'Ananas frais', '{poisson}', 1000, 1500,
        '/photos/garba-maison.jpg', 'Kédjénou de poulet', '/photos/kedjenou-poulet.jpg', '{}'
 where not exists (select 1 from public.menus where jour = (now() at time zone 'Africa/Abidjan')::date);
 

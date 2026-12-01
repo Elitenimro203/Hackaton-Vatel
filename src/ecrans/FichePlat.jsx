@@ -1,4 +1,4 @@
-// Fiche d'un plat : photo, puis une feuille arrondie (nom, prix, verdict allergies, créneau) et la barre « prix · Je réserve » collée en bas (reserver()).
+// Fiche d'un plat : photo, puis une feuille arrondie (nom, verdict allergies juste sous le nom, créneau) et la barre « prix · Je réserve » collée en bas (reserver()).
 import { useCallback, useEffect, useState } from 'react'
 import { prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
@@ -7,7 +7,7 @@ import { libelleRegime, listerAutresAllergies, raisonRegimeDuMenu, regimeEstPers
 import { chargerAllergiesLibresDuPlat } from '../lib/allergies'
 import { chargerAffluence } from '../lib/affluence'
 import { creneauConseille, preparerCreneaux } from '../lib/fileAttente'
-import { formaterCreneau, formaterDate, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
+import { formaterCreneau, formaterDateCourte, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
 import { vibrer } from '../lib/transitions'
 import BadgesAllergenes from '../composants/BadgesAllergenes'
 import FenetreAllergie from '../composants/FenetreAllergie'
@@ -137,14 +137,14 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
   }
 
   return (
-    <section className="pile fiche">
+    <section className={risques.length > 0 ? 'pile fiche fiche-risque' : 'pile fiche'}>
       <div className="plat-vedette fiche-photo">
         {menu.photo_url && <img className="plat-vedette-photo vt-photo-fiche" src={menu.photo_url} alt={menu.plat} fetchPriority="high" decoding="async" />}
         <div className="plat-vedette-haut">
           <button type="button" className="btn-retour" onClick={onRetour} aria-label="Retour au menu">
             <Icone nom="retour" />
           </button>
-          <span className="surtitre fiche-surtitre">{formaterDate(menu.jour)}</span>
+          <span className="surtitre fiche-surtitre">{formaterDateCourte(menu.jour)}</span>
           <span className="pastille-solde" aria-label="Ton solde">
             <Icone nom="portefeuille" />
             {formaterMontant(profil.solde)}
@@ -156,55 +156,58 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         <span className="poignee" aria-hidden="true" />
         <div className="fiche-titre">
           <h1 className="nom-plat-fiche">{menu.plat}</h1>
-          <span className="prix prix-vedette">{formaterMontant(prix)}</span>
+          {/* Le prix est déjà dans la barre du bas ; ici seulement quand la barre ne l'affiche pas */}
+          {(fermee || soldeInsuffisant) && <span className="prix prix-vedette">{formaterMontant(prix)}</span>}
         </div>
+
+        {/* Le verdict du profil juste sous le nom : c'est la première chose à lire, surtout pour un plat à risque */}
+        {verificationEnCours && (
+          <div className="verdict" role="status">
+            <span className="anneau" aria-hidden="true" />
+            <p className="verdict-texte">Analyse de ton profil…</p>
+          </div>
+        )}
+
+        {!verificationEnCours && risques.length === 0 && !raisonRegime && (
+          <div className="verdict verdict-ok" role="status">
+            <Icone nom="bouclier" />
+            <p className="verdict-texte">{resumeProfil ? 'Bon pour toi : profil vérifié' : 'Aucune allergie déclarée'}</p>
+            <button type="button" className="btn-lien" onClick={onModifierProfil}>Modifier</button>
+          </div>
+        )}
+
+        {!verificationEnCours && risques.length === 0 && raisonRegime && (
+          <div className="verif verif-danger" role="alert">
+            <Icone nom="alerte" className="verif-icone" />
+            <div>
+              <p className="verif-titre">
+                {regimeEstPersonnel(regime) ? `À vérifier : ${libelleRegime(regime).toLowerCase()}` : `Hors de ton régime ${libelleRegime(regime).toLowerCase()}`}
+              </p>
+              <p className="verif-texte">
+                {regimeEstPersonnel(regime) ? 'Le nom du plat le laisse penser, demande à la cantine' : raisonRegime}.{' '}
+                {avecAlternative ? `Le plat de remplacement te va : ${menu.plat_alternatif}.` : 'Pas de remplacement ce jour-là.'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!verificationEnCours && risques.length > 0 && (
+          <div className="verif verif-danger" role="alert">
+            <Icone nom="alerte" className="verif-icone" />
+            <div>
+              <p className="verif-titre">Contient {nommerAllergenes(risques)}</p>
+              <p className="verif-texte">
+                {avecAlternative ? 'Un plat de remplacement t’attend.' : 'C’est noté dans ton profil. Choisis plutôt un autre plat du jour.'}
+              </p>
+            </div>
+          </div>
+        )}
+
         <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
         <div className="rangee-pastilles">
           <span className="pastille-mini"><Icone nom="horloge" />{HORAIRE_SERVICE}</span>
           <span className="pastille-mini"><Icone nom="flamme" />Fait ce matin</span>
         </div>
-
-      {verificationEnCours && (
-        <div className="verdict" role="status">
-          <span className="anneau" aria-hidden="true" />
-          <p className="verdict-texte">Analyse de ton profil…</p>
-        </div>
-      )}
-
-      {!verificationEnCours && risques.length === 0 && !raisonRegime && (
-        <div className="verdict verdict-ok" role="status">
-          <Icone nom="bouclier" />
-          <p className="verdict-texte">{resumeProfil ? 'Bon pour toi : profil vérifié' : 'Aucune allergie déclarée'}</p>
-          <button type="button" className="btn-lien" onClick={onModifierProfil}>Modifier</button>
-        </div>
-      )}
-
-      {!verificationEnCours && risques.length === 0 && raisonRegime && (
-        <div className="verif verif-danger" role="alert">
-          <Icone nom="alerte" className="verif-icone" />
-          <div>
-            <p className="verif-titre">
-              {regimeEstPersonnel(regime) ? `À vérifier : ${libelleRegime(regime).toLowerCase()}` : `Hors de ton régime ${libelleRegime(regime).toLowerCase()}`}
-            </p>
-            <p className="verif-texte">
-              {regimeEstPersonnel(regime) ? 'Le nom du plat le laisse penser, demande à la cantine' : raisonRegime}.{' '}
-              {avecAlternative ? `Le plat de remplacement te va : ${menu.plat_alternatif}.` : 'Pas de remplacement ce jour-là.'}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {!verificationEnCours && risques.length > 0 && (
-        <div className="verif verif-danger" role="alert">
-          <Icone nom="alerte" className="verif-icone" />
-          <div>
-            <p className="verif-titre">Contient {nommerAllergenes(risques)}</p>
-            <p className="verif-texte">
-              {avecAlternative ? 'Un plat de remplacement t’attend.' : 'C’est noté dans ton profil. Choisis plutôt un autre plat du jour.'}
-            </p>
-          </div>
-        </div>
-      )}
 
       <BadgesAllergenes allergenes={menu.allergenes} allergiesProfil={allergies} />
 

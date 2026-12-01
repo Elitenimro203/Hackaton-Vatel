@@ -341,6 +341,6 @@ $$;
 update public.menus set plat_alternatif = 'Kédjénou de poulet',     photo_alternative = '/photos/kedjenou-poulet.jpg',        allergenes_alternatif = '{}'        where jour = '2026-11-23';
 update public.menus set plat_alternatif = 'Attiéké poisson braisé', photo_alternative = '/photos/attieke-poisson-braise.jpg', allergenes_alternatif = '{poisson}' where jour = '2026-11-24';
 update public.menus set plat_alternatif = 'Kédjénou de poulet',     photo_alternative = '/photos/kedjenou-poulet.jpg',        allergenes_alternatif = '{}'        where jour = '2026-11-25';
-update public.menus set plat_alternatif = 'Garba maison',           photo_alternative = '/photos/garba-maison.jpg',           allergenes_alternatif = '{poisson}' where jour = '2026-11-26';
+update public.menus set plat_alternatif = 'Garba du marché',           photo_alternative = '/photos/garba-maison.jpg',           allergenes_alternatif = '{poisson}' where jour = '2026-11-26';
 update public.menus set plat_alternatif = 'Kédjénou de poulet',     photo_alternative = '/photos/kedjenou-poulet.jpg',        allergenes_alternatif = '{}'        where jour = '2026-11-27';
 update public.profiles set allergies = '{arachide}' where email = 'eleve.demo@cantijuste.ci';

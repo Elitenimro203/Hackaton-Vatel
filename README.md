@@ -150,7 +150,7 @@ Importer le dépôt dans Vercel (préréglage Vite détecté), renseigner les va
 
 1. Créer depuis l'appli les comptes `eleve.demo@cantijuste.ci` (Élève), `parent.demo@cantijuste.ci` (Parent), `cantine.demo@cantijuste.ci` et `admin.demo@cantijuste.ci`, mot de passe `Demo2026!`.
 2. Exécuter dans l'ordre : `donnees_demo.sql`, `historique_demo.sql`, `donnees_menus_semaine.sql`, `donnees_file_attente.sql`, `donnees_stocks.sql`, `donnees_avis.sql`. Les menus couvrent la semaine en cours et la suivante, quelle que soit la date.
-3. Le matin d'une démo, relancer `donnees_rafraichir_demo.sql` (jours passés servis, ticket « CJ · 0812 » du jour). Jamais sur une vraie cantine.
+3. Coller une fois `supabase/demo/journee_demo.sql` : la journée de démo se prépare ensuite seule toutes les heures en semaine (menus des 3 semaines à venir, services passés pointés, environ 200 réservations du jour, ticket « CJ · 0812 », avis de la veille). Jamais sur une vraie cantine.
 4. Mettre `VITE_MODE_DEMO=true` pour les boutons « Essayer en un clic ».
 
 ## Limites connues

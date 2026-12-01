@@ -8,11 +8,11 @@
 -- =====================================================================
 with carte (code, plat, allergenes, contenu, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif) as (
   values
-    ('garba',     'Garba maison',                '{poisson}'::text[],  '{}'::text[],       '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
+    ('garba',     'Garba du marché',                '{poisson}'::text[],  '{}'::text[],       '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
     ('arachide',  'Riz sauce arachide',          '{arachide}'::text[], '{viande}'::text[], '/photos/riz-sauce-arachide.jpg',     'Attiéké poisson braisé', '/photos/attieke-poisson-braise.jpg', '{poisson}'::text[]),
     ('attieke',   'Attiéké poisson braisé',      '{poisson}'::text[],  '{}'::text[],       '/photos/attieke-poisson-braise.jpg', 'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
-    ('kedjenou',  'Kédjénou de poulet',          '{}'::text[],         '{viande}'::text[], '/photos/kedjenou-poulet.jpg',        'Garba maison',           '/photos/garba-maison.jpg',           '{poisson}'::text[]),
-    ('piment',    'Garba au piment doux',        '{poisson}'::text[],  '{}'::text[],       '/photos/garba-piment-doux.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
+    ('kedjenou',  'Kédjénou de poulet',          '{}'::text[],         '{viande}'::text[], '/photos/kedjenou-poulet.jpg',        'Garba du marché',           '/photos/garba-maison.jpg',           '{poisson}'::text[]),
+    ('piment',    'Garba du marché',        '{poisson}'::text[],  '{}'::text[],       '/photos/garba-maison.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
     ('alloco',    'Alloco omelette',             '{oeuf}'::text[],     '{}'::text[],       '/photos/alloco-omelette.jpg',        '',                       null,                                 '{}'::text[]),
     ('rizgras',   'Riz gras au bœuf',            '{}'::text[],         '{viande}'::text[], '/photos/riz-gras-boeuf.jpg',         '',                       null,                                 '{}'::text[]),
     ('foutou',    'Foutou sauce graine',         '{poisson}'::text[],  '{viande}'::text[], '/photos/foutou-sauce-graine.jpg',    '',                       null,                                 '{}'::text[]),

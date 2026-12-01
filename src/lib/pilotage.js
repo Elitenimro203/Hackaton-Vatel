@@ -2,11 +2,25 @@
 import { supabase } from './supabaseClient'
 import { traduireErreur } from './authentification'
 
+// Poids moyen d'une portion servie (riz, sauce et accompagnement), pour dire le gaspillage évité en kilos
+export const POIDS_PORTION_KG = 0.35
+
+// « 41 kg » : repas évités convertis en kilos de nourriture, arrondis au kilo
+export function kilosEvites(repas) {
+  return Math.round((repas || 0) * POIDS_PORTION_KG)
+}
+
+// Jours du graphique et des bilans : seulement les services pointés au comptoir (un jour non pointé n'est pas du gaspillage)
+export function joursPointes(historique) {
+  return historique.filter((jour) => jour.pointe !== false)
+}
+
 // Bilan des 4 dernières semaines tiré de l'historique (même règle que chiffres_pilotage : 15 % de surplus évité,
 // moins les repas réservés jamais retirés). Sert en début de mois, quand le compteur du mois est encore vide.
 export function bilanQuatreSemaines(historique, prixMoyen = 1000, surplus = 0.15) {
-  const reserves = historique.reduce((somme, jour) => somme + (jour.reserves || 0), 0)
-  const servis = historique.reduce((somme, jour) => somme + (jour.servis || 0), 0)
+  const jours = joursPointes(historique)
+  const reserves = jours.reduce((somme, jour) => somme + (jour.reserves || 0), 0)
+  const servis = jours.reduce((somme, jour) => somme + (jour.servis || 0), 0)
   if (reserves === 0) return null
   const repasEvites = Math.max(0, Math.round(surplus * servis - (reserves - servis)))
   return {

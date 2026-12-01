@@ -990,7 +990,30 @@ $$;
 --                  moins ce que la cantine a vraiment perdu (réservés non servis)
 --   évolution = variation du taux de gaspillage par rapport au mois précédent, en %
 --   repas à préparer = quantité conseillée pour le prochain jour ouvré
+--   seuls les jours « pointés » comptent (voir service_pointe) : un jour où le comptoir n'a rien enregistré
+--   n'est pas du gaspillage, c'est un service non pointé, signalé à part (jours_non_pointes)
 -- =====================================================================
+
+-- Un jour de service passé est « pointé » si le comptoir a enregistré au moins un repas servi ce jour-là.
+-- Sinon (appli pas utilisée au comptoir, panne...), ses réservations non retirées ne sont pas comptées comme perdues.
+create or replace function public.service_pointe(p_jour date)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.reservations r
+    join public.menus m on m.id = r.menu_id
+    where m.jour = p_jour and r.statut = 'servie'
+  );
+$$;
+
+revoke execute on function public.service_pointe(date) from public, anon, authenticated;
+
+-- Le type de retour change (jours_non_pointes) : on supprime l'ancienne version avant de la recréer
+drop function if exists public.chiffres_pilotage(date);
 create or replace function public.chiffres_pilotage(p_jour date default null)
 returns table (
   reserves_mois         integer,
@@ -1003,7 +1026,8 @@ returns table (
   fcfa_evites           integer,
   surplus_sans_resa     integer,
   jour_a_preparer       date,
-  repas_a_preparer      integer
+  repas_a_preparer      integer,
+  jours_non_pointes     date[]
 )
 language plpgsql
 stable
@@ -1028,14 +1052,16 @@ begin
   into r_mois, s_mois, prix
   from public.reservations r
   join public.menus m on m.id = r.menu_id
-  where m.jour >= debut_mois and m.jour < aujourdhui and r.statut <> 'annulee';
+  where m.jour >= debut_mois and m.jour < aujourdhui and r.statut <> 'annulee'
+    and public.service_pointe(m.jour);
 
   -- Le mois précédent, en entier
   select count(*)::integer, count(*) filter (where r.statut = 'servie')::integer
   into r_avant, s_avant
   from public.reservations r
   join public.menus m on m.id = r.menu_id
-  where m.jour >= debut_avant and m.jour < debut_mois and r.statut <> 'annulee';
+  where m.jour >= debut_avant and m.jour < debut_mois and r.statut <> 'annulee'
+    and public.service_pointe(m.jour);
 
   taux := case when r_mois > 0 then round(100.0 * (r_mois - s_mois) / r_mois, 1) end;
   taux_avant := case when r_avant > 0 then round(100.0 * (r_avant - s_avant) / r_avant, 1) end;
@@ -1059,15 +1085,22 @@ begin
     evites * prix,
     (surplus * 100)::integer,
     prochain_jour,
-    (select p.conseille from public.prevision_du_jour(prochain_jour) p);
+    (select p.conseille from public.prevision_du_jour(prochain_jour) p),
+    -- Jours des 4 dernières semaines réservés mais jamais pointés au comptoir
+    (select coalesce(array_agg(distinct r.jour order by r.jour), '{}')
+     from public.reservations r
+     where r.jour >= aujourdhui - 28 and r.jour < aujourdhui and r.statut <> 'annulee'
+       and not public.service_pointe(r.jour));
 end;
 $$;
 
 -- =====================================================================
--- Admin : repas réservés et servis par jour de service, sur les 4 dernières semaines (avant aujourd'hui)
+-- Admin : repas réservés et servis par jour de service, sur les 4 dernières semaines (avant aujourd'hui).
+-- « pointe » dit si le comptoir a enregistré ce service (sinon le jour est montré à part, pas comme du gaspillage).
 -- =====================================================================
+drop function if exists public.historique_service(date, integer);
 create or replace function public.historique_service(p_jour date default null, p_semaines integer default 4)
-returns table (jour date, reserves integer, servis integer)
+returns table (jour date, reserves integer, servis integer, pointe boolean)
 language plpgsql
 stable
 security definer
@@ -1084,7 +1117,8 @@ begin
   select
     m.jour,
     count(r.id)::integer,
-    count(r.id) filter (where r.statut = 'servie')::integer
+    count(r.id) filter (where r.statut = 'servie')::integer,
+    count(r.id) filter (where r.statut = 'servie') > 0
   from public.menus m
   left join public.reservations r on r.menu_id = m.id and r.statut <> 'annulee'
   where m.jour >= aujourdhui - 7 * least(greatest(p_semaines, 1), 12)
@@ -1730,7 +1764,7 @@ end;
 $$;
 
 -- =====================================================================
--- importer_avis : l'admin importe des avis papier ou CSV. p_lignes = [{ "date": "2026-11-18", "plat": "Garba maison", "etoiles": 4, "commentaire": "..." }]
+-- importer_avis : l'admin importe des avis papier ou CSV. p_lignes = [{ "date": "2026-11-18", "plat": "Garba du marché", "etoiles": 4, "commentaire": "..." }]
 -- Renvoie { importes: N, rejetes: [{ ligne: 3, raison: "..." }] } (ligne = numéro à partir de 1)
 -- =====================================================================
 create or replace function public.importer_avis(p_lignes jsonb)
@@ -1870,7 +1904,7 @@ declare
    "cinq_plainte": ["Le plat est top mais j'ai attendu 40 minutes.", "J'adore le goût, dommage que ce soit tiède.", "Cinq étoiles pour le cuisinier, zéro pour la file d'attente.", "Très bon plat, mais la portion est petite.", "Super repas, sauf que la table était sale.", "Mon plat préféré, mais j'ai eu peur pour l'arachide."]
   }
   $j$::jsonb;
-  plats constant text[] := array['Garba maison', 'Garba au piment doux', 'Kédjénou de poulet', 'Attiéké poisson braisé', 'Riz sauce arachide', 'Foutou sauce claire', 'Alloco poulet', 'Placali sauce gombo'];
+  plats constant text[] := array['Garba du marché', 'Kédjénou de poulet', 'Attiéké poisson braisé', 'Riz sauce arachide', 'Foutou sauce claire', 'Alloco poulet', 'Placali sauce gombo'];
   poids constant integer[] := array[18, 14, 14, 14, 14, 12, 7, 7];
   themes_liste constant text[] := array['gout', 'portion', 'temperature', 'attente', 'prix', 'variete', 'allergies', 'accueil'];
   jours date[];
@@ -2294,6 +2328,7 @@ begin
     from public.reservations r
     join public.menus m on m.id = r.menu_id
     where m.jour < current_date
+      and public.service_pointe(m.jour)
     group by m.plat
   ),
   par_plat as (
