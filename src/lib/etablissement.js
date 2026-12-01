@@ -1,6 +1,7 @@
 // Réglages de l'établissement : quelle cantine (et quelle base Supabase) selon l'adresse, mode démonstration, horaires du service.
 // Une seule appli en ligne peut servir plusieurs cantines : VITE_ETABLISSEMENTS associe chaque adresse à sa base.
 // Exemple : {"plateau.cantijuste.ci":{"nom":"Cantine du Plateau","url":"https://xxx.supabase.co","cle":"clé publique","type":"ecole"}}
+// Hôtel : {"hotel.cantijuste.ci":{"nom":"…","url":"…","cle":"…","type":"personnel","theme":"maison","clarte":"clair","couleur":"#9A7638","logo":"https://…/logo.svg"}}
 
 function lireEtablissements() {
   try {
@@ -63,9 +64,57 @@ const themeChoisi = ETABLISSEMENT.theme || import.meta.env.VITE_THEME || (RESTAU
 
 export const THEME = themeChoisi === 'maison' ? 'maison' : 'appetit'
 
+// Marque blanche : nom, logo, couleur principale et clarté (sombre ou clair) propres à chaque client.
+// Réglés par établissement (champs "logo", "couleur", "clarte") ou par VITE_LOGO_ETABLISSEMENT, VITE_COULEUR_PRINCIPALE, VITE_CLARTE.
+// En démo, un habillage saisi à l'accueil (aux couleurs du prospect) passe devant, sur cet appareil seulement.
+const CLE_HABILLAGE_DEMO = 'cantijuste-habillage-demo'
+
+function lireHabillageDemo() {
+  if (!MODE_DEMO) return {}
+  try {
+    return JSON.parse(localStorage.getItem(CLE_HABILLAGE_DEMO) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+export const HABILLAGE_DEMO = lireHabillageDemo()
+
+// Démo seulement : enregistre l'habillage (ou l'efface avec null) et recharge la page
+export function changerHabillageDemo(habillage) {
+  try {
+    if (habillage) localStorage.setItem(CLE_HABILLAGE_DEMO, JSON.stringify(habillage))
+    else localStorage.removeItem(CLE_HABILLAGE_DEMO)
+  } catch {
+    // Navigation privée : l'habillage ne peut pas être gardé
+  }
+  window.location.reload()
+}
+
+const COULEUR_VALIDE = /^#[0-9a-f]{6}$/i
+const ADRESSE_IMAGE_VALIDE = /^(https:\/\/|\/)\S+$/
+
+function premiereValeur(...valeurs) {
+  return valeurs.find((valeur) => typeof valeur === 'string' && valeur.trim())?.trim() || ''
+}
+
+const couleurChoisie = premiereValeur(HABILLAGE_DEMO.couleur, ETABLISSEMENT.couleur, import.meta.env.VITE_COULEUR_PRINCIPALE)
+const logoChoisi = premiereValeur(HABILLAGE_DEMO.logo, ETABLISSEMENT.logo, import.meta.env.VITE_LOGO_ETABLISSEMENT)
+const clarteChoisie = premiereValeur(HABILLAGE_DEMO.clarte, ETABLISSEMENT.clarte, import.meta.env.VITE_CLARTE)
+
+// Couleur des boutons principaux (#RRGGBB), vide pour garder celle du thème
+export const COULEUR_PRINCIPALE = COULEUR_VALIDE.test(couleurChoisie) ? couleurChoisie : ''
+
+// Adresse du logo du client (https://… ou /fichier dans public), vide pour le logo CantiJuste
+export const LOGO_ETABLISSEMENT = ADRESSE_IMAGE_VALIDE.test(logoChoisi) ? logoChoisi : ''
+
+// 'clair' ou 'sombre' (le thème « Appétit » de l'école reste toujours sombre)
+export const CLARTE = THEME === 'maison' && clarteChoisie === 'clair' ? 'clair' : 'sombre'
+
 const NOM_DEMO_PERSONNEL = 'Restaurant du personnel'
 
-export const NOM_ETABLISSEMENT = vitrineDemo === 'personnel' ? NOM_DEMO_PERSONNEL : ETABLISSEMENT.nom
+export const NOM_ETABLISSEMENT =
+  premiereValeur(HABILLAGE_DEMO.nom) || (vitrineDemo === 'personnel' ? NOM_DEMO_PERSONNEL : ETABLISSEMENT.nom)
 
 // Adresse à écrire pour exercer ses droits sur ses données (politique de confidentialité)
 export const CONTACT_DONNEES = ETABLISSEMENT.contact || import.meta.env.VITE_CONTACT_DONNEES || ''

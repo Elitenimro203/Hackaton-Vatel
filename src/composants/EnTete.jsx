@@ -4,6 +4,7 @@ import { initiales, prenomAffiche } from '../lib/formatage'
 import FenetreCompte from './FenetreCompte'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 import { t } from '../lib/langue'
+import Logo from './Logo'
 
 export default function EnTete({ profil, afficherToast }) {
   const [compteOuvert, setCompteOuvert] = useState(false)
@@ -12,10 +13,7 @@ export default function EnTete({ profil, afficherToast }) {
 
   return (
     <header className="entete">
-      <div className="logo">
-        Canti<em>Juste</em>
-        <span className="surtitre">{NOM_ETABLISSEMENT}</span>
-      </div>
+      <Logo surtitre={NOM_ETABLISSEMENT} />
       {profil && (
         <button
           type="button"

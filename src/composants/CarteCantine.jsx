@@ -8,6 +8,7 @@ import { formaterCodeRetrait, formaterCreneau, formaterMontant, HORAIRE_SERVICE,
 import Icone from './Icone'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 import { t } from '../lib/langue'
+import Logo from './Logo'
 
 // « CJ 4F2A · 9C31 » : numéro de carte stable, tiré de l'identifiant du compte
 function numeroDeCarte(idCompte) {
@@ -43,10 +44,7 @@ export default function CarteCantine({ profil }) {
         <div className="carte-cantine-motif" aria-hidden="true" />
 
         <header className="carte-cantine-haut">
-          <div className="logo carte-cantine-logo">
-            Canti<em>Juste</em>
-            <span className="surtitre">{NOM_ETABLISSEMENT}</span>
-          </div>
+          <Logo className="carte-cantine-logo" surtitre={NOM_ETABLISSEMENT} />
           <span className="carte-cantine-puce" aria-hidden="true" />
         </header>
 
