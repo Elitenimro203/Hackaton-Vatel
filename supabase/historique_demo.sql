@@ -46,11 +46,11 @@ with jours as (
 ),
 plats (numero, entree, plat, dessert, allergenes, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif) as (
   values
-    (0, 'Salade de tomates', 'Garba maison',           'Ananas frais', '{poisson}'::text[],  '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
+    (0, 'Salade de tomates', 'Garba du marché',           'Ananas frais', '{poisson}'::text[],  '/photos/garba-maison.jpg',           'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
     (1, 'Concombre',         'Riz sauce arachide',     'Banane',       '{arachide}'::text[], '/photos/riz-sauce-arachide.jpg',     'Attiéké poisson braisé', '/photos/attieke-poisson-braise.jpg', '{poisson}'::text[]),
     (2, 'Carottes râpées',   'Attiéké poisson braisé', 'Papaye',       '{poisson}'::text[],  '/photos/attieke-poisson-braise.jpg', 'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[]),
-    (3, 'Avocat',            'Kédjénou de poulet',     'Mangue',       '{}'::text[],         '/photos/kedjenou-poulet.jpg',        'Garba maison',           '/photos/garba-maison.jpg',           '{poisson}'::text[]),
-    (4, 'Chou',              'Garba au piment doux',   'Orange',       '{poisson}'::text[],  '/photos/garba-piment-doux.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[])
+    (3, 'Avocat',            'Kédjénou de poulet',     'Mangue',       '{}'::text[],         '/photos/kedjenou-poulet.jpg',        'Garba du marché',           '/photos/garba-maison.jpg',           '{poisson}'::text[]),
+    (4, 'Chou',              'Garba du marché',   'Orange',       '{poisson}'::text[],  '/photos/garba-maison.jpg',      'Kédjénou de poulet',     '/photos/kedjenou-poulet.jpg',        '{}'::text[])
 )
 insert into public.menus (jour, entree, plat, dessert, allergenes, prix, prix_employe, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif)
 select j.jour, p.entree, p.plat, p.dessert, p.allergenes, 1000, 1500, p.photo_url, p.plat_alternatif, p.photo_alternative, p.allergenes_alternatif
@@ -172,9 +172,8 @@ with servis as (
 seuils (plat, seuil_5, seuil_4, seuil_3) as (
   values
     ('Attiéké poisson braisé', 82, 96, 100),
-    ('Garba maison',           75, 95, 100),
+    ('Garba du marché',           75, 95, 100),
     ('Kédjénou de poulet',     68, 94, 100),
-    ('Garba au piment doux',   52, 90, 100),
     ('Riz sauce arachide',     45, 88, 98)
 ),
 notes as (

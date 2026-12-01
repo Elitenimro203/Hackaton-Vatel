@@ -191,7 +191,7 @@ end;
 $$;
 
 -- =====================================================================
--- importer_avis : l'admin importe des avis papier ou CSV. p_lignes = [{ "date": "2026-11-18", "plat": "Garba maison", "etoiles": 4, "commentaire": "..." }]
+-- importer_avis : l'admin importe des avis papier ou CSV. p_lignes = [{ "date": "2026-11-18", "plat": "Garba du marché", "etoiles": 4, "commentaire": "..." }]
 -- Renvoie { importes: N, rejetes: [{ ligne: 3, raison: "..." }] } (ligne = numéro à partir de 1)
 -- =====================================================================
 create or replace function public.importer_avis(p_lignes jsonb)
@@ -331,7 +331,7 @@ declare
    "cinq_plainte": ["Le plat est top mais j'ai attendu 40 minutes.", "J'adore le goût, dommage que ce soit tiède.", "Cinq étoiles pour le cuisinier, zéro pour la file d'attente.", "Très bon plat, mais la portion est petite.", "Super repas, sauf que la table était sale.", "Mon plat préféré, mais j'ai eu peur pour l'arachide."]
   }
   $j$::jsonb;
-  plats constant text[] := array['Garba maison', 'Garba au piment doux', 'Kédjénou de poulet', 'Attiéké poisson braisé', 'Riz sauce arachide', 'Foutou sauce claire', 'Alloco poulet', 'Placali sauce gombo'];
+  plats constant text[] := array['Garba du marché', 'Garba du marché', 'Kédjénou de poulet', 'Attiéké poisson braisé', 'Riz sauce arachide', 'Foutou sauce claire', 'Alloco poulet', 'Placali sauce gombo'];
   poids constant integer[] := array[18, 14, 14, 14, 14, 12, 7, 7];
   themes_liste constant text[] := array['gout', 'portion', 'temperature', 'attente', 'prix', 'variete', 'allergies', 'accueil'];
   jours date[];

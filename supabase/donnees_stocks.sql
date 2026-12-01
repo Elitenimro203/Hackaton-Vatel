@@ -19,11 +19,11 @@ on conflict (nom) do update set unite = excluded.unite, quantite = excluded.quan
 
 with recettes (plat, ingredient, quantite_par_repas) as (
   values
-    ('Garba maison',           'Attiéké',          0.200),
-    ('Garba maison',           'Thon',             0.100),
-    ('Garba maison',           'Tomate',           0.030),
-    ('Garba maison',           'Piment',           0.005),
-    ('Garba maison',           'Huile rouge',      0.020),
+    ('Garba du marché',           'Attiéké',          0.200),
+    ('Garba du marché',           'Thon',             0.100),
+    ('Garba du marché',           'Tomate',           0.030),
+    ('Garba du marché',           'Piment',           0.005),
+    ('Garba du marché',           'Huile rouge',      0.020),
     ('Riz sauce arachide',     'Riz',              0.150),
     ('Riz sauce arachide',     'Pâte d''arachide', 0.040),
     ('Riz sauce arachide',     'Poulet',           0.100),
@@ -39,10 +39,6 @@ with recettes (plat, ingredient, quantite_par_repas) as (
     ('Kédjénou de poulet',     'Piment',           0.005),
     ('Kédjénou de poulet',     'Banane plantain',  0.500),
     ('Kédjénou de poulet',     'Huile rouge',      0.020),
-    ('Garba au piment doux',   'Attiéké',          0.200),
-    ('Garba au piment doux',   'Thon',             0.100),
-    ('Garba au piment doux',   'Tomate',           0.030),
-    ('Garba au piment doux',   'Piment',           0.003),
     ('Alloco omelette',        'Banane plantain',  0.300),
     ('Alloco omelette',        'Huile rouge',      0.030),
     ('Alloco omelette',        'Piment',           0.003),

@@ -7393,3 +7393,22 @@ body:has(.barre-commande) .toast {
   border-color: var(--safran);
   color: var(--safran);
 }
+
+/* =====================================================================
+   60. AUDIT FINAL : PLAT À RISQUE ET SERVICE NON POINTÉ
+   .fiche-risque          fiche d'un plat qui contient un allergène du profil : photo plus courte, verdict visible tout de suite
+   .service-non-pointe    carte du pilotage qui signale un jour sans aucun ticket scanné
+   ===================================================================== */
+.fiche-risque .fiche-photo {
+  min-height: 24vh;
+  min-height: 24svh;
+}
+
+.service-non-pointe p {
+  color: var(--creme-2);
+}
+
+.service-non-pointe .btn-lien {
+  margin-top: 6px;
+  padding: 0;
+}
