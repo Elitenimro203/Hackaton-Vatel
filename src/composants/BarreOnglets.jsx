@@ -1,4 +1,4 @@
-// Barre d'onglets collée en bas de l'écran : un bouton par onglet, l'actif en safran.
+// Barre d'onglets collée en bas de l'écran sur téléphone (en haut, au centre de l'en-tête, sur grand écran) : un bouton par onglet, l'actif en safran.
 import Icone from './Icone'
 export default function BarreOnglets({ onglets, ongletActif, onChoisir }) {
   return (

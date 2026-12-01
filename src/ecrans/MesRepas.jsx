@@ -1,4 +1,4 @@
-// Onglet Mes repas de l'élève : solde sur une ligne, puis deux vues. « À venir » : ticket QR avec suivi en 4 étapes, annulation discrète (veille 18 h, puis « Je ne viendrai pas » jusqu'à 10 h). « Passés » : repas à noter, historique, derniers mouvements.
+// Onglet Mes repas de l'élève : solde sur une ligne, puis deux vues (solde et choix de vue à gauche, tickets à droite sur ordinateur). « À venir » : ticket QR avec suivi en 4 étapes, annulation discrète (veille 18 h, puis « Je ne viendrai pas » jusqu'à 10 h). « Passés » : repas à noter, historique, derniers mouvements.
 import { useCallback, useEffect, useState } from 'react'
 import {
   absencePossible,
@@ -110,135 +110,139 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
   const mouvementsAffiches = tousLesMouvements ? mouvements : mouvements.slice(0, MOUVEMENTS_VISIBLES)
 
   return (
-    <section className="pile">
-      <h1>Mes repas</h1>
+    <section className="pile mes-repas">
+      <div className="pile mes-repas-cote">
+        <h1>Mes repas</h1>
 
-      <div className="solde-ligne">
-        <Icone nom="portefeuille" className="icone-safran" />
-        <p className="solde-ligne-texte">
-          <strong>{formaterMontant(profil.solde)}</strong>
-          <span className="mention">{nombreRepas} repas à {formaterMontant(prixRepas)}</span>
-        </p>
-        <button type="button" className="btn-recharger" onClick={onRecharger}>
-          <Icone nom="telephone" />
-          Recharger
-        </button>
-      </div>
-
-      <div className="segment" role="tablist" aria-label="Mes repas">
-        <button type="button" role="tab" aria-selected={vue === 'tickets'} className={vue === 'tickets' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('tickets')}>
-          <Icone nom="recu" />
-          À venir
-          {tickets.length > 0 && <span className="segment-pastille">{tickets.length}</span>}
-        </button>
-        <button type="button" role="tab" aria-selected={vue === 'passes'} className={vue === 'passes' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('passes')}>
-          <Icone nom="horloge" />
-          Passés
-          {aNoter > 0 && <span className="segment-pastille" aria-label={`${aNoter} à noter`}>{aNoter}</span>}
-        </button>
-      </div>
-
-      {chargement && (
-        <div className="chargement" aria-label="Chargement de tes repas…">
-          <div className="squelette squelette-ticket" />
-          <div className="squelette" />
+        <div className="solde-ligne">
+          <Icone nom="portefeuille" className="icone-safran" />
+          <p className="solde-ligne-texte">
+            <strong>{formaterMontant(profil.solde)}</strong>
+            <span className="mention">{nombreRepas} repas à {formaterMontant(prixRepas)}</span>
+          </p>
+          <button type="button" className="btn-recharger" onClick={onRecharger}>
+            <Icone nom="telephone" />
+            Recharger
+          </button>
         </div>
-      )}
 
-      {!chargement && erreur && (
-        <div className="alerte alerte-erreur" role="alert">
-          <Icone nom="alerte" />
-          <div>
-            <strong>Impossible de charger tes repas</strong>
-            <p>{erreur}</p>
+        <div className="segment" role="tablist" aria-label="Mes repas">
+          <button type="button" role="tab" aria-selected={vue === 'tickets'} className={vue === 'tickets' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('tickets')}>
+            <Icone nom="recu" />
+            À venir
+            {tickets.length > 0 && <span className="segment-pastille">{tickets.length}</span>}
+          </button>
+          <button type="button" role="tab" aria-selected={vue === 'passes'} className={vue === 'passes' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('passes')}>
+            <Icone nom="horloge" />
+            Passés
+            {aNoter > 0 && <span className="segment-pastille" aria-label={`${aNoter} à noter`}>{aNoter}</span>}
+          </button>
+        </div>
+      </div>
+
+      <div className="pile mes-repas-liste">
+        {chargement && (
+          <div className="chargement" aria-label="Chargement de tes repas…">
+            <div className="squelette squelette-ticket" />
+            <div className="squelette" />
           </div>
-        </div>
-      )}
+        )}
 
-      {!chargement && !erreur && vue === 'tickets' && tickets.length === 0 && (
-        <Vide
-          icone="a-table"
-          titre="Aucun repas réservé."
-          texte="Choisis un plat dans la semaine : ton ticket apparaîtra ici."
-          libelleBouton="Voir la semaine"
-          onAction={onVoirMenu}
-        />
-      )}
+        {!chargement && erreur && (
+          <div className="alerte alerte-erreur" role="alert">
+            <Icone nom="alerte" />
+            <div>
+              <strong>Impossible de charger tes repas</strong>
+              <p>{erreur}</p>
+            </div>
+          </div>
+        )}
 
-      {!chargement && vue === 'tickets' && tickets.map((reservation) => (
-        <div key={reservation.id} className="ticket-bloc">
-          <TicketCompact reservation={reservation} onMontrer={setTicketMontre} />
-          {!reservationFermee(reservation.menus.jour) && (
-            <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
-              Annuler · récupérer {formaterMontant(reservation.montant)}
-            </button>
-          )}
-          {absencePossible(reservation.menus.jour) && (
-            <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, true)}>
-              Je ne viendrai pas · récupérer {formaterMontant(Math.floor(reservation.montant / 2))}
-            </button>
-          )}
-          {reservationFermee(reservation.menus.jour) && !absencePossible(reservation.menus.jour) && (
-            <p className="mention centre">La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.</p>
-          )}
-        </div>
-      ))}
+        {!chargement && !erreur && vue === 'tickets' && tickets.length === 0 && (
+          <Vide
+            icone="a-table"
+            titre="Aucun repas réservé."
+            texte="Choisis un plat dans la semaine : ton ticket apparaîtra ici."
+            libelleBouton="Voir la semaine"
+            onAction={onVoirMenu}
+          />
+        )}
 
-      {!chargement && !erreur && vue === 'passes' && servis.length === 0 && historique.length === 0 && (
-        <Vide
-          icone="recu"
-          titre="Pas encore de repas passé"
-          texte="Après ton premier repas, tu pourras le noter ici."
-          libelleBouton="Voir la semaine"
-          onAction={onVoirMenu}
-        />
-      )}
+        {!chargement && vue === 'tickets' && tickets.map((reservation) => (
+          <div key={reservation.id} className="ticket-bloc">
+            <TicketCompact reservation={reservation} onMontrer={setTicketMontre} />
+            {!reservationFermee(reservation.menus.jour) && (
+              <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
+                Annuler · récupérer {formaterMontant(reservation.montant)}
+              </button>
+            )}
+            {absencePossible(reservation.menus.jour) && (
+              <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, true)}>
+                Je ne viendrai pas · récupérer {formaterMontant(Math.floor(reservation.montant / 2))}
+              </button>
+            )}
+            {reservationFermee(reservation.menus.jour) && !absencePossible(reservation.menus.jour) && (
+              <p className="mention centre">La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.</p>
+            )}
+          </div>
+        ))}
 
-      {!chargement && vue === 'passes' && servis.length > 0 && (
-        <ul className="liste-avis">
-          {servis.map((reservation) => (
-            <li key={reservation.id}>
-              <NoterRepas
-                reservation={reservation}
-                avisExistant={avis[reservation.menu_id]}
-                onEnvoye={charger}
-                afficherToast={afficherToast}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+        {!chargement && !erreur && vue === 'passes' && servis.length === 0 && historique.length === 0 && (
+          <Vide
+            icone="recu"
+            titre="Pas encore de repas passé"
+            texte="Après ton premier repas, tu pourras le noter ici."
+            libelleBouton="Voir la semaine"
+            onAction={onVoirMenu}
+          />
+        )}
 
-      {!chargement && vue === 'passes' && historique.length > 0 && (
-        <ul className="carte liste-repas">
-          {historique.map((reservation) => {
-            const statut = statutAffiche(reservation)
-            return (
-              <li key={reservation.id} className="carte-ligne">
-                <div>
-                  <p className="nom-plat nom-plat-ligne">{reservation.menus.plat}</p>
-                  <p className="mention">{formaterDate(reservation.menus.jour)}</p>
-                </div>
-                <span className={statut.classe}>{statut.libelle}</span>
+        {!chargement && vue === 'passes' && servis.length > 0 && (
+          <ul className="liste-avis">
+            {servis.map((reservation) => (
+              <li key={reservation.id}>
+                <NoterRepas
+                  reservation={reservation}
+                  avisExistant={avis[reservation.menu_id]}
+                  onEnvoye={charger}
+                  afficherToast={afficherToast}
+                />
               </li>
-            )
-          })}
-        </ul>
-      )}
+            ))}
+          </ul>
+        )}
 
-      {!chargement && !erreur && vue === 'passes' && mouvements.length > 0 && (
-        <>
-          <div className="titre-section">
-            <h2>Tes mouvements</h2>
-          </div>
-          <ListeMouvements mouvements={mouvementsAffiches} />
-          {mouvements.length > MOUVEMENTS_VISIBLES && (
-            <button type="button" className="btn btn-discret" onClick={() => setTousLesMouvements(!tousLesMouvements)}>
-              {tousLesMouvements ? 'Voir moins' : `Voir les ${mouvements.length} mouvements`}
-            </button>
-          )}
-        </>
-      )}
+        {!chargement && vue === 'passes' && historique.length > 0 && (
+          <ul className="carte liste-repas">
+            {historique.map((reservation) => {
+              const statut = statutAffiche(reservation)
+              return (
+                <li key={reservation.id} className="carte-ligne">
+                  <div>
+                    <p className="nom-plat nom-plat-ligne">{reservation.menus.plat}</p>
+                    <p className="mention">{formaterDate(reservation.menus.jour)}</p>
+                  </div>
+                  <span className={statut.classe}>{statut.libelle}</span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+
+        {!chargement && !erreur && vue === 'passes' && mouvements.length > 0 && (
+          <>
+            <div className="titre-section">
+              <h2>Tes mouvements</h2>
+            </div>
+            <ListeMouvements mouvements={mouvementsAffiches} />
+            {mouvements.length > MOUVEMENTS_VISIBLES && (
+              <button type="button" className="btn btn-discret" onClick={() => setTousLesMouvements(!tousLesMouvements)}>
+                {tousLesMouvements ? 'Voir moins' : `Voir les ${mouvements.length} mouvements`}
+              </button>
+            )}
+          </>
+        )}
+      </div>
 
       {aAnnuler && (
         <div className="voile">

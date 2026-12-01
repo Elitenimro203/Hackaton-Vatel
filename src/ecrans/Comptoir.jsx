@@ -101,7 +101,7 @@ export default function Comptoir({ afficherToast }) {
   }
 
   return (
-    <section className="pile">
+    <section className="pile comptoir-accueil">
       <div className="espace-entre">
         <span className="surtitre">Comptoir</span>
         {serviceEnCours() ? (

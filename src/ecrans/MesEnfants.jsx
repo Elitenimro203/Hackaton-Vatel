@@ -251,7 +251,7 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
   }
 
   return (
-    <section className="pile">
+    <section className="pile mes-enfants">
       <span className="surtitre">
         Espace parent{enfants.length === 1 ? ` · pour ${prenomDe(enfants[0])}` : ''}
       </span>

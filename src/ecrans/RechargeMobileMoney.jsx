@@ -86,7 +86,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   }
 
   return (
-    <section className="pile">
+    <section className="pile recharge-mm">
       {onRetour && (
         <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
           <span className="avec-icone">

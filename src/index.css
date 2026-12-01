@@ -6327,3 +6327,271 @@ body:has(.barre-commande) .toast {
   opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
+
+/* =========================================================
+   52. GRAND ÉCRAN (élève, parent, cantine) dès 1024 px
+   .page-large      page connectée hors admin : 1200 px de large, onglets en haut au lieu d'en bas
+   .profil-eleve    onglet Profil de l'élève : carte cantine à gauche, profil et invitation à droite
+   Sur téléphone, rien ne change.
+   ========================================================= */
+@media (min-width: 1024px) {
+  .page-large {
+    max-width: 1200px;
+    padding: 0 32px 56px;
+  }
+
+  /* En-tête collé en haut, les onglets se posent au centre */
+  .page-large > .entete {
+    position: sticky;
+    top: 0;
+    z-index: 38;
+    align-items: center;
+    min-height: 84px;
+    padding: 12px 0;
+    background: var(--braise);
+  }
+
+  .page-large > .entete .entete-prenom {
+    margin-top: 0;
+  }
+
+  .page-large .onglets {
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    z-index: 41;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    max-width: none;
+    height: 84px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateX(-50%);
+  }
+
+  .page-large .onglet {
+    flex: none;
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+
+  .page-large .onglet:hover {
+    background: var(--carte);
+  }
+
+  .page-large .onglet.actif,
+  .page-large .onglet[aria-current='page'] {
+    background: var(--carte);
+  }
+
+  .page-large .onglet-icone {
+    width: 20px;
+    height: 20px;
+  }
+
+  .page-large .onglet.actif .onglet-icone,
+  .page-large .onglet[aria-current='page'] .onglet-icone {
+    transform: none;
+  }
+
+  /* Les phrases ne s'étirent pas sur toute la largeur */
+  .page-large .aide,
+  .page-large .mention {
+    max-width: 68ch;
+  }
+
+  /* À table : plats en grille à gauche, carte de statut collée à droite */
+  .page-large .a-table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 16px 32px;
+  }
+
+  .page-large .a-table > * {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .page-large .a-table > .carte-statut {
+    position: sticky;
+    top: 100px;
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+
+  .page-large .a-table > .btn-discret {
+    justify-self: start;
+  }
+
+  .page-large .carrousel-plats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .page-large .carte-plat {
+    flex: none;
+    max-width: none;
+  }
+
+  .page-large .carte-plat:hover:not(:disabled) {
+    border-color: var(--safran);
+  }
+
+  /* Fiche du plat : photo collée à gauche, détails et commande à droite */
+  .page-large .fiche {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 48px;
+    padding: 8px 0 0;
+  }
+
+  .page-large .fiche > .fiche-photo {
+    position: sticky;
+    top: 100px;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-height: 0;
+    height: min(calc(100vh - 140px), 640px);
+    margin: 0;
+    border-radius: var(--rayon-grand);
+  }
+
+  .page-large .fiche > .fiche-feuille {
+    grid-column: 2;
+    margin: 0;
+    padding: 8px 0 0;
+    background: none;
+    animation: none;
+  }
+
+  .page-large .fiche .poignee {
+    display: none;
+  }
+
+  .page-large .nom-plat-fiche {
+    font-size: clamp(34px, 3vw, 44px);
+  }
+
+  .page-large .fiche > .barre-commande {
+    position: static;
+    grid-column: 2;
+    max-width: none;
+    margin: 8px 0 0;
+    padding: 16px;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-grand);
+    background: var(--carte);
+  }
+
+  /* Menu de la semaine : jours en bande, plats sur 2 colonnes */
+  .page-large .liste-choix {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Profil élève : carte cantine à gauche, réglages à droite */
+  .page-large .profil-eleve {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+  }
+
+  /* Mes repas : solde et choix de vue collés à gauche, tickets et historique à droite */
+  .page-large .mes-repas {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+  }
+
+  .page-large .mes-repas-cote {
+    position: sticky;
+    top: 100px;
+  }
+
+  /* Recharge Mobile Money : solde à gauche, formulaire de paiement à droite */
+  .page-large .recharge-mm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 48px;
+  }
+
+  .page-large .recharge-mm > * {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .page-large .recharge-mm > form {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+
+  /* Parent : une carte par enfant, deux par ligne, la tuile d'ajout à côté */
+  .page-large .mes-enfants {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px 24px;
+  }
+
+  .page-large .mes-enfants > * {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .page-large .mes-enfants > .carte-enfant,
+  .page-large .mes-enfants > .tuile-ajout {
+    grid-column: auto;
+  }
+
+  .page-large .ce-quil-mange .liste {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Comptoir : clavier à gauche, compteurs du service à droite */
+  .page-large .comptoir-accueil {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 48px;
+  }
+
+  .page-large .comptoir-accueil > * {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .page-large .comptoir-accueil > .grille-chiffres {
+    position: sticky;
+    top: 100px;
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Petit ordinateur (1024 à 1279 px) : 2 plats par ligne pour ne pas laisser un plat seul */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .page-large .carrousel-plats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

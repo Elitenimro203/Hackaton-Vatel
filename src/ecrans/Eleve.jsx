@@ -154,14 +154,18 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
       )}
 
       {ongletActif === 'profil' && (
-        <section className="pile">
-          <span className="surtitre">Ta carte cantine</span>
-          <h1>Ta carte, toujours sur toi.</h1>
-          <p className="aide">Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.</p>
-          <CarteCantine profil={profil} />
+        <section className="pile profil-eleve">
+          <div className="pile">
+            <span className="surtitre">Ta carte cantine</span>
+            <h1>Ta carte, toujours sur toi.</h1>
+            <p className="aide">Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.</p>
+            <CarteCantine profil={profil} />
+          </div>
 
-          <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
-          <InvitationParent profil={profil} afficherToast={afficherToast} />
+          <div className="pile">
+            <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
+            <InvitationParent profil={profil} afficherToast={afficherToast} />
+          </div>
         </section>
       )}
 
