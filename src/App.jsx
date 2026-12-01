@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { chargerProfil, ecouterRecuperation, ecouterSession, ouvertDepuisLienRecuperation, seDeconnecter } from './lib/authentification'
 import { useTempsReel } from './lib/useTempsReel'
 import { useToast } from './composants/useToast'
-import { imposerFrancais, t, useLangue } from './lib/langue'
+import { t, useLangue } from './lib/langue'
 import EnTete from './composants/EnTete'
 import BandeauHorsLigne from './composants/BandeauHorsLigne'
 import SuiviPaiement from './composants/SuiviPaiement'
@@ -93,7 +93,6 @@ export default function App() {
   if (session === undefined) return <EcranChargement />
 
   if (!session) {
-    imposerFrancais(false)
     return (
       <>
         {afficherInscription ? (
@@ -135,8 +134,6 @@ export default function App() {
   }
 
   if (!profil) return <EcranChargement />
-
-  imposerFrancais(profil.role === 'admin' || profil.role === 'cantine')
 
   const EcranRole = ECRANS_PAR_ROLE[profil.role]
 

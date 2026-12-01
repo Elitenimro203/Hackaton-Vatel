@@ -4,6 +4,8 @@ import { libelleRegime } from '../lib/regimes'
 import { formaterCodeRetrait, formaterCreneau, formaterMontant, initiales, libelleDuProfil, prenomAffiche } from '../lib/formatage'
 import PhotoPlat from './PhotoPlat'
 import Icone from './Icone'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) {
   const prenom = prenomAffiche(ticket.nom)
@@ -15,8 +17,8 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
   return (
     <section className="pile remise">
       <div className="espace-entre">
-        <span className="surtitre">Code {formaterCodeRetrait(ticket.code_retrait)}</span>
-        <span className="badge badge-info">{ticket.creneau ? `Réservé · ${formaterCreneau(ticket.creneau)}` : 'Réservé'}</span>
+        <span className="surtitre">{t('Code {code}', { code: formaterCodeRetrait(ticket.code_retrait) })}</span>
+        <span className="badge badge-info">{ticket.creneau ? `${t('Réservé')} · ${formaterCreneau(ticket.creneau)}` : t('Réservé')}</span>
       </div>
 
       <article className="carte pile">
@@ -39,7 +41,7 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
         </PhotoPlat>
         <h1 className="nom-plat remise-plat">{ticket.plat}</h1>
         <div className="espace-entre remise-paye">
-          <span className="mention">Payé à la réservation</span>
+          <span className="mention">{t('Payé à la réservation')}</span>
           <strong className="prix texte-safran">{formaterMontant(ticket.montant)}</strong>
         </div>
       </article>
@@ -48,10 +50,12 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
         <div className="alerte alerte-erreur remise-alerte" role="alert">
           <Icone nom="alerte" />
           <div>
-            <strong>Allergie : le plat contient {nommerAllergenes(risques)}</strong>
+            <strong>{t('Allergie : le plat contient {allergenes}', { allergenes: nommerAllergenes(risques) })}</strong>
             <p>
-              {prenom} a réservé quand même, ses parents sont prévenus.
-              {ticket.plat_remplacement ? ` Propose le plat de remplacement : ${ticket.plat_remplacement}.` : ''}
+              {RESTAURANT_PERSONNEL
+                ? t('{prenom} a réservé quand même, en connaissance de cause.', { prenom })
+                : t('{prenom} a réservé quand même, ses parents sont prévenus.', { prenom })}
+              {ticket.plat_remplacement ? ` ${t('Propose le plat de remplacement : {plat}.', { plat: ticket.plat_remplacement })}` : ''}
             </p>
           </div>
         </div>
@@ -61,12 +65,12 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
         <div className="alerte alerte-attention">
           <Icone nom="bouclier" className="icone-safran" />
           <div>
-            <strong>À savoir avant de servir</strong>
+            <strong>{t('À savoir avant de servir')}</strong>
             <p>
               {[
-                autresAllergies.length > 0 && `Allergies : ${decrireAllergenes(autresAllergies)}`,
-                ticket.autre_allergie && `Autre allergie : ${ticket.autre_allergie}`,
-                aRegime && `Régime : ${libelleRegime(ticket.regime)}`,
+                autresAllergies.length > 0 && `${t('Allergies')} : ${decrireAllergenes(autresAllergies)}`,
+                ticket.autre_allergie && `${t('Autre allergie')} : ${ticket.autre_allergie}`,
+                aRegime && `${t('Régime')} : ${libelleRegime(ticket.regime)}`,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -76,10 +80,10 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
       )}
 
       <button type="button" className="btn" onClick={onRemettre} disabled={enCours}>
-        {enCours ? 'Remise…' : aVerifier ? 'J’ai vérifié, remettre' : 'Remettre le repas'}
+        {enCours ? t('Remise…') : aVerifier ? t('J’ai vérifié, remettre') : t('Remettre le repas')}
       </button>
       <button type="button" className="btn btn-discret" onClick={onAnnuler} disabled={enCours}>
-        Ce n’est pas le bon code
+        {t('Ce n’est pas le bon code')}
       </button>
     </section>
   )
