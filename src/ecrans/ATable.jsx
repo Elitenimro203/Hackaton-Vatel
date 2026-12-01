@@ -1,8 +1,9 @@
-// Onglet « À table » de l'élève, façon app de commande : carte de statut (repas réservé ou temps restant), puces des jours ouverts, carrousel des plats du jour choisi.
+// Onglet « À table » de l'élève, façon app de commande : carte de statut (repas réservé ou temps restant), suggestion « Pour toi », puces des jours ouverts, plats du jour choisi.
 import { useCallback, useEffect, useState } from 'react'
 import { chargerMenusEntre, platsDuJour } from '../lib/menus'
 import { chargerMesReservationsEntre, reservationFermee } from '../lib/reservations'
 import { chargerChoixDuJour } from '../lib/choixDuJour'
+import { chargerNotesDesPlats, choisirSuggestion } from '../lib/suggestions'
 import { problemeDuPlat } from '../lib/allergenes'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import { ajouterJours, dateDuJour, formaterJourCourt, formaterNumeroJour, prenomAffiche } from '../lib/formatage'
@@ -10,6 +11,7 @@ import { useTempsReel } from '../lib/useTempsReel'
 import { MINUTES_RAPPEL_URGENT, jourRate, minutesAvantLimite } from '../lib/rappels'
 import RappelReservation from '../composants/RappelReservation'
 import CarteStatut from '../composants/CarteStatut'
+import SuggestionPourToi from '../composants/SuggestionPourToi'
 import CartePlat from '../composants/CartePlat'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
@@ -28,6 +30,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   const [maintenant, setMaintenant] = useState(() => new Date())
   const [jourChoisi, setJourChoisi] = useState(null)
   const [choix, setChoix] = useState({})
+  const [notes, setNotes] = useState({})
   const prenom = prenomAffiche(profil.nom, 'toi')
 
   const charger = useCallback(async () => {
@@ -48,6 +51,15 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   useEffect(() => {
     charger()
   }, [charger])
+
+  // Les notes des plats changent peu : chargées une fois, pour la suggestion « Pour toi »
+  useEffect(() => {
+    let actif = true
+    chargerNotesDesPlats().then((resultat) => actif && setNotes(resultat))
+    return () => {
+      actif = false
+    }
+  }, [])
 
   // Le compte à rebours avant 18 h se met à jour chaque minute
   useEffect(() => {
@@ -93,6 +105,8 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   const prochainReserve = prochainJour ? Boolean(reservationDuJour(prochainJour)) : false
   const urgent = Boolean(prochainJour) && !prochainReserve && minutesRestantes <= MINUTES_RAPPEL_URGENT
   const jourManque = jourRate(menus, reservations, aujourdhui, maintenant)
+  const joursReserves = new Set(reservations.map((reservation) => menuDe(reservation)?.jour).filter(Boolean))
+  const suggestion = choisirSuggestion(menusOuverts, joursReserves, notes, profil)
 
   function etatDuPlat(menu) {
     if (menu.id === idReserveAffiche) return 'reserve'
@@ -141,13 +155,17 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
     <section className="pile a-table">
       <p className="a-table-bonjour">Eh, {prenom}. On mange quoi ?</p>
 
-      <CarteStatut
-        repas={repasProche && (!prochainJour || prochainReserve || repasProche.menu.jour === aujourdhui) ? repasProche : null}
-        prochainJour={prochainJour}
-        minutesRestantes={minutesRestantes}
-        urgent={urgent}
-        onVoirRepas={onVoirReservations}
-      />
+      {/* Sur grand écran, cette colonne reste collée à droite des plats */}
+      <div className="a-table-cote">
+        <CarteStatut
+          repas={repasProche && (!prochainJour || prochainReserve || repasProche.menu.jour === aujourdhui) ? repasProche : null}
+          prochainJour={prochainJour}
+          minutesRestantes={minutesRestantes}
+          urgent={urgent}
+          onVoirRepas={onVoirReservations}
+        />
+        <SuggestionPourToi suggestion={suggestion} onOuvrir={ouvrir} />
+      </div>
 
       <RappelReservation jourManque={jourManque} onVoirMenu={onVoirMenu} />
 
