@@ -6420,9 +6420,12 @@ body:has(.barre-commande) .toast {
     margin: 0;
   }
 
-  .page-large .a-table > .carte-statut {
+  .page-large .a-table > .a-table-cote {
     position: sticky;
     top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     grid-column: 2;
     grid-row: 1 / span 6;
   }
@@ -7412,3 +7415,64 @@ body:has(.barre-commande) .toast {
   margin-top: 6px;
   padding: 0;
 }
+
+/* =====================================================================
+   61. « POUR TOI CETTE SEMAINE » (À TABLE)
+   .a-table-cote         carte de statut + suggestion : simple pile sur téléphone, colonne collée à droite sur grand écran
+   .suggestion-pour-toi  le plat suggéré : miniature, sur-titre safran, nom en Fraunces, raison en une phrase
+   ===================================================================== */
+.a-table-cote {
+  display: contents;
+}
+
+.suggestion-pour-toi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--trait);
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestion-pour-toi:hover {
+  background: var(--carte-2);
+}
+
+.suggestion-pour-toi > .icone {
+  flex: none;
+  color: var(--creme-3);
+}
+
+.suggestion-photo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--rayon);
+  object-fit: cover;
+}
+
+.suggestion-corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.suggestion-plat {
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.suggestion-raison {
+  color: var(--creme-2);
+  font-size: 0.875rem;
+}
+

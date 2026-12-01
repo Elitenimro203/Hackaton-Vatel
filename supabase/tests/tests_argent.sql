@@ -40,10 +40,10 @@ update public.reglages_etablissement set paiement_simule = true, inscription_con
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-0000-0000-000000000001', 'test.admin@test.ci',   '{"nom": "Admin Test"}'),
-  ('e0000000-0000-0000-0000-000000000001', 'test.eleve@test.ci',   '{"nom": "Élève Test", "role": "eleve", "type_usager": "eleve"}'),
+  ('e0000000-0000-0000-0000-000000000001', 'eleve.test.demo@cantijuste.ci', '{"nom": "Élève Test", "role": "eleve", "type_usager": "eleve"}'),
   ('e0000000-0000-0000-0000-000000000002', 'test.employe@test.ci', '{"nom": "Employé Test", "role": "eleve", "type_usager": "employe"}'),
   ('e0000000-0000-0000-0000-000000000003', 'test.autre@test.ci',   '{"nom": "Autre Test", "role": "eleve"}'),
-  ('b0000000-0000-0000-0000-000000000001', 'test.parent@test.ci',  '{"nom": "Parent Test", "role": "parent"}');
+  ('b0000000-0000-0000-0000-000000000001', 'parent.test.demo@cantijuste.ci', '{"nom": "Parent Test", "role": "parent"}');
 
 update public.profiles set role = 'admin' where id = 'a0000000-0000-0000-0000-000000000001';
 update public.profiles set allergies = '{arachide}' where id = 'e0000000-0000-0000-0000-000000000001';
@@ -232,6 +232,7 @@ do $$
 declare
   eleve uuid := 'e0000000-0000-0000-0000-000000000001';
   autre uuid := 'e0000000-0000-0000-0000-000000000003';
+  employe uuid := 'e0000000-0000-0000-0000-000000000002';
   parent uuid := 'b0000000-0000-0000-0000-000000000001';
   reponse text;
 begin
@@ -243,6 +244,11 @@ begin
   reponse := public.recharger_mobile_money(eleve, 1000, 'Wave');
   perform pg_temp.connecter(null);
   perform pg_temp.verifier(reponse = 'ok' and pg_temp.solde(eleve) = 5000, 'un parent recharge son enfant');
+
+  perform pg_temp.connecter(employe);
+  reponse := public.recharger_mobile_money(employe, 1000, 'Wave');
+  perform pg_temp.connecter(null);
+  perform pg_temp.verifier(reponse <> 'ok', 'recharge simulée refusée à un compte qui n''est pas de démonstration');
 
   update public.reglages_etablissement set paiement_simule = false;
   perform pg_temp.connecter(eleve);
