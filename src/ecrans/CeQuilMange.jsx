@@ -81,7 +81,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
   const chargement = chargementEnfants || (enfant && chargementRepas)
 
   return (
-    <section className="pile">
+    <section className="pile ce-quil-mange">
       <h1>Ce qu’il mange</h1>
       <p className="aide">
         {enfant ? `Les repas de ${prenomDe(enfant)}, du plus récent au plus ancien.` : 'Les repas réservés et servis à vos enfants.'}

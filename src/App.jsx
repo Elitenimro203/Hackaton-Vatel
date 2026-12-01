@@ -135,9 +135,9 @@ export default function App() {
 
   const EcranRole = ECRANS_PAR_ROLE[profil.role]
 
-  // L'admin a une mise en page large sur PC (barre latérale + grille)
+  // L'admin a sa barre latérale sur PC ; élève, parent et cantine passent en mise en page large dès 1024 px (onglets en haut)
   return (
-    <main className={profil.role === 'admin' ? 'page-admin' : 'page'}>
+    <main className={profil.role === 'admin' ? 'page-admin' : 'page page-large'}>
       <BandeauHorsLigne />
       <EnTete profil={profil} afficherToast={afficherToast} />
       {transactionRetour && (profil.role === 'eleve' || profil.role === 'parent') && (
