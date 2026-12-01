@@ -1,4 +1,4 @@
-# Vérifications à chaque push et pull request : lint et build de l'appli, base relancée deux fois et tests des fonctions d'argent.
+# Vérifications à chaque push et pull request : lint et build, base relancée deux fois et tests SQL, puis les parcours réserver / servir / recharger dans un navigateur.
 name: Vérifications
 
 on:
@@ -52,3 +52,57 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -q -f supabase/schema.sql > /dev/null
       - name: Tests des fonctions d'argent et de sécurité
         run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/tests_argent.sql
+
+  parcours:
+    name: Parcours dans le navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Supabase local (base, connexion, API)
+        run: |
+          supabase init --workdir "$RUNNER_TEMP/sb" --force
+          supabase start --workdir "$RUNNER_TEMP/sb" -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+          # « CLE="valeur" » devient « SB_CLE=valeur » (sans guillemets, sinon curl lit une adresse invalide)
+          supabase status --workdir "$RUNNER_TEMP/sb" -o env | sed -e 's/^\([A-Z_]*\)="\(.*\)"$/SB_\1=\2/' >> "$GITHUB_ENV"
+      - name: Base CantiJuste et comptes de démo
+        env:
+          PGPASSWORD: postgres
+        run: |
+          BASE="postgresql://postgres@127.0.0.1:54322/postgres"
+          psql "$BASE" -v ON_ERROR_STOP=1 -q -f supabase/schema.sql > /dev/null
+          for compte in eleve parent cantine admin; do
+            curl -sSf -X POST "$SB_API_URL/auth/v1/admin/users" \
+              -H "apikey: $SB_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SB_SERVICE_ROLE_KEY" -H "Content-Type: application/json" \
+              -d "{\"email\":\"$compte.demo@cantijuste.ci\",\"password\":\"Demo2026!\",\"email_confirm\":true,\"user_metadata\":{\"nom\":\"Demo $compte\",\"role\":\"parent\",\"consentement\":\"true\"}}" > /dev/null
+          done
+          for fichier in donnees_demo historique_demo donnees_menus_semaine; do
+            psql "$BASE" -v ON_ERROR_STOP=1 -q -f "supabase/$fichier.sql" > /dev/null
+          done
+          psql "$BASE" -v ON_ERROR_STOP=1 -q -f supabase/demo/journee_demo.sql > /dev/null
+          psql "$BASE" -v ON_ERROR_STOP=1 -q -f supabase/tests/parcours_donnees.sql
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build branché sur la base locale
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ env.SB_API_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ env.SB_ANON_KEY }}
+          VITE_MODE_DEMO: 'true'
+      - name: Réserver, servir au comptoir, recharger
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rapport-parcours
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
