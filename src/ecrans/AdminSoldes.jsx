@@ -1,4 +1,4 @@
-// Bloc admin « Créditer un compte » : recherche par nom ou e-mail, montant, crédit via la RPC crediter, confirmation et mouvements.
+// Bloc admin « Crédit exceptionnel » (espèces au guichet ou correction) : recherche, montant plafonné, motif, crédit via la RPC crediter. Les recharges normales sont faites par les parents.
 import { useCallback, useEffect, useState } from 'react'
 import { MONTANTS_ADMIN, MONTANT_MAX_ADMIN, chercherPersonnes, crediterCompte } from '../lib/recharges'
 import { chargerMesMouvements } from '../lib/mouvements'
@@ -9,7 +9,7 @@ import Icone from '../composants/Icone'
 import '../recharge.css'
 
 const DELAI_RECHERCHE = 300
-const MOTIF_PAR_DEFAUT = 'Crédit cantine'
+const MOTIF_PAR_DEFAUT = 'Espèces au guichet'
 
 export default function AdminSoldes({ afficherToast }) {
   const [recherche, setRecherche] = useState('')
@@ -75,8 +75,11 @@ export default function AdminSoldes({ afficherToast }) {
   return (
     <div className="grille grille-soldes">
       <div className="carte pile">
-        <h2 className="carte-titre">Créditer un compte</h2>
-        <p className="aide">Retrouvez un élève ou un employé par son nom ou son e-mail.</p>
+        <h2 className="carte-titre">Crédit exceptionnel (espèces ou correction)</h2>
+        <p className="aide">
+          Les parents rechargent eux-mêmes le solde de leur enfant par Mobile Money, depuis l’appli : vous n’avez rien à créditer au quotidien.
+          Ce crédit sert seulement quand quelqu’un paie en espèces au guichet, ou pour corriger une erreur.
+        </p>
         <div className="champ">
           <label htmlFor="recherche-personne">Nom ou e-mail</label>
           <div className="champ-icone">
@@ -127,7 +130,7 @@ export default function AdminSoldes({ afficherToast }) {
 
       <div className="pile soldes-panneau">
         {!personne && (
-          <Vide icone="portefeuille" titre="Aucune personne choisie" texte="Cherchez un nom, choisissez la personne, puis saisissez le montant à créditer." />
+          <Vide icone="portefeuille" titre="Aucune personne choisie" texte="Cherchez la personne qui a payé en espèces ou dont le solde est à corriger, puis saisissez le montant reçu." />
         )}
 
         {personne && (
@@ -185,6 +188,7 @@ export default function AdminSoldes({ afficherToast }) {
                 onChange={(e) => setMotif(e.target.value)}
                 disabled={envoiEnCours}
               />
+              <span className="champ-message">Visible dans les mouvements. Ex. : « Espèces au guichet », « Correction : repas compté deux fois ».</span>
             </div>
 
             <button type="submit" className="btn btn-centre" disabled={envoiEnCours || !montantValide}>

@@ -9,6 +9,7 @@ import ClavierCode from '../composants/ClavierCode'
 import ZoneScan from '../composants/ZoneScan'
 import CarteRemise from '../composants/CarteRemise'
 import RemiseConfirmee from '../composants/RemiseConfirmee'
+import ChiffreAnime from '../composants/ChiffreAnime'
 import Icone from '../composants/Icone'
 import { serviceEnCours } from '../lib/etablissement'
 
@@ -155,11 +156,11 @@ export default function Comptoir({ afficherToast }) {
 
       <div className="grille-chiffres">
         <div className="chiffre">
-          <span className="chiffre-nombre">{compteurs.servis}</span>
+          <span className="chiffre-nombre"><ChiffreAnime valeur={compteurs.servis} /></span>
           <span className="chiffre-libelle">repas remis</span>
         </div>
         <div className="chiffre chiffre-safran">
-          <span className="chiffre-nombre">{compteurs.total - compteurs.servis}</span>
+          <span className="chiffre-nombre"><ChiffreAnime valeur={compteurs.total - compteurs.servis} /></span>
           <span className="chiffre-libelle">encore attendus</span>
         </div>
       </div>

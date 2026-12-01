@@ -10,6 +10,8 @@ import GuichetRetrait from '../composants/GuichetRetrait'
 import RepartitionPlats from '../composants/RepartitionPlats'
 import ListeConvives from '../composants/ListeConvives'
 import CarteAllergiesDuJour from '../composants/CarteAllergiesDuJour'
+import ChiffreAnime from '../composants/ChiffreAnime'
+import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import '../commandes.css'
 
@@ -119,6 +121,8 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
   const servis = commandes.filter((commande) => commande.statut === 'servie').length
   const restant = total - servis
   const plats = repartirParPlat(commandes)
+  // Aucune réservation : une seule carte claire au lieu de trois zéros, d'un guichet vide et de deux blocs vides
+  const aucuneReservation = !chargement && !erreur && total === 0
 
   return (
     <section className="pile">
@@ -137,19 +141,19 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
         </p>
       )}
 
-      {!chargement && !erreur && (
+      {!chargement && !erreur && !aucuneReservation && (
         <section aria-label="Compteurs du service">
           <div className="kpis-service">
             <div className="kpi-service">
-              <strong>{total}</strong>
+              <strong><ChiffreAnime valeur={total} /></strong>
               <span>réservés</span>
             </div>
             <div className="kpi-service kpi-service-ok">
-              <strong>{servis}</strong>
+              <strong><ChiffreAnime valeur={servis} /></strong>
               <span>servi{servis > 1 ? 's' : ''}</span>
             </div>
             <div className="kpi-service kpi-service-attente">
-              <strong>{restant}</strong>
+              <strong><ChiffreAnime valeur={restant} /></strong>
               <span>{phase === 'apres' ? `pas retiré${restant > 1 ? 's' : ''}` : 'à servir'}</span>
             </div>
           </div>
@@ -157,7 +161,7 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
         </section>
       )}
 
-      {phase !== 'apres' && (
+      {phase !== 'apres' && !aucuneReservation && (
         <GuichetRetrait
           resultat={resultat}
           numeroResultat={numeroResultat}
@@ -185,7 +189,23 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
         </div>
       )}
 
-      {!chargement && !erreur && (
+      {aucuneReservation && (
+        <div className="carte">
+          <Vide
+            icone="a-table"
+            titre={`Aucune réservation pour le ${formaterDate(jour)} pour l’instant`}
+            texte={
+              lendemain && lendemain.jour !== jour && lendemain.total > 0
+                ? `Les élèves réservent jusqu’à la veille 18 h. Déjà ${lendemain.total} repas réservé${lendemain.total > 1 ? 's' : ''} pour le ${formaterDate(lendemain.jour)}.`
+                : 'Les élèves réservent jusqu’à la veille 18 h. Vérifiez que le menu est en ligne.'
+            }
+            libelleBouton="Voir les menus"
+            onAction={onVoirMenus}
+          />
+        </div>
+      )}
+
+      {!chargement && !erreur && !aucuneReservation && (
         <>
           {allergies.length > 0 && <CarteAllergiesDuJour lignes={allergies} jour={jour} estAujourdhui={estAujourdhui} />}
 

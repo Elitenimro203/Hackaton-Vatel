@@ -1,8 +1,8 @@
-// Onglet Ce qu'il mange du parent : repas réservés, servis et annulés de l'enfant choisi, du plus récent au plus ancien.
+// Onglet Ce qu'il mange du parent : repas de l'enfant choisi groupés par semaine, du plus récent au plus ancien ; les annulés sont repliés.
 import { useCallback, useEffect, useState } from 'react'
 import { chargerEnfants, prenomDe } from '../lib/enfants'
 import { chargerRepasEnfant, statutAffiche } from '../lib/reservations'
-import { dateDuJour, formaterDate } from '../lib/formatage'
+import { ajouterJours, dateDuJour, formaterDate, formaterPlageSemaine, numeroJourSemaine } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import Vide from '../composants/Vide'
@@ -34,6 +34,24 @@ function LigneRepas({ repas }) {
   )
 }
 
+// Lundi de la semaine d'un jour (un repas du samedi reste dans sa semaine, pas dans la suivante)
+function lundiDe(jourIso) {
+  const numero = numeroJourSemaine(jourIso)
+  return ajouterJours(jourIso, numero === 0 ? -6 : 1 - numero)
+}
+
+// Repas regroupés par semaine (lundi), dans l'ordre déjà trié du plus récent au plus ancien
+function grouperParSemaine(repas) {
+  const groupes = []
+  for (const ligne of repas) {
+    const lundi = lundiDe(ligne.menus.jour)
+    const dernier = groupes[groupes.length - 1]
+    if (dernier && dernier.lundi === lundi) dernier.repas.push(ligne)
+    else groupes.push({ lundi, repas: [ligne] })
+  }
+  return groupes
+}
+
 export default function CeQuilMange({ onVoirEnfants }) {
   // Les enfants déjà chargés par « Mes enfants » s'affichent tout de suite
   const [enfants, setEnfants] = useState(() => lireMemoire('mes-enfants')?.enfants ?? [])
@@ -42,6 +60,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
   const [chargementEnfants, setChargementEnfants] = useState(() => !lireMemoire('mes-enfants'))
   const [chargementRepas, setChargementRepas] = useState(true)
   const [erreur, setErreur] = useState(null)
+  const [voirAnnules, setVoirAnnules] = useState(false)
 
   const enfant = enfants.find((candidat) => candidat.id === idChoisi) || enfants[0]
   const idEnfant = enfant ? enfant.id : null
@@ -79,12 +98,16 @@ export default function CeQuilMange({ onVoirEnfants }) {
   const nombreServis = repas.filter((ligne) => ligne.statut === 'servie').length
   const nombreReserves = repas.filter((ligne) => ligne.statut === 'reservee' && ligne.menus.jour >= dateDuJour()).length
   const chargement = chargementEnfants || (enfant && chargementRepas)
+  const nombreAnnules = repas.filter((ligne) => ligne.statut === 'annulee').length
+  const repasAffiches = voirAnnules ? repas : repas.filter((ligne) => ligne.statut !== 'annulee')
+  const lundiCourant = lundiDe(dateDuJour())
+  const semaines = grouperParSemaine(repasAffiches)
 
   return (
     <section className="pile ce-quil-mange">
       <h1>Ce qu’il mange</h1>
       <p className="aide">
-        {enfant ? `Les repas de ${prenomDe(enfant)}, du plus récent au plus ancien.` : 'Les repas réservés et servis à vos enfants.'}
+        {enfant ? `Les repas de ${prenomDe(enfant)}, semaine par semaine.` : 'Les repas réservés et servis à vos enfants.'}
       </p>
 
       {enfants.length > 1 && (
@@ -148,11 +171,23 @@ export default function CeQuilMange({ onVoirEnfants }) {
             <span className="badge badge-succes"><Icone nom="a-table" />{nombreServis} servi{nombreServis > 1 ? 's' : ''}</span>
             <span className="badge badge-attention"><Icone nom="ticket" />{nombreReserves} à venir</span>
           </div>
-          <ul className="liste">
-            {repas.map((ligne) => (
-              <LigneRepas key={ligne.id} repas={ligne} />
-            ))}
-          </ul>
+          {semaines.map((groupe) => (
+            <section key={groupe.lundi} className="pile-serree groupe-semaine" aria-label={`Semaine du ${formaterPlageSemaine(groupe.lundi)}`}>
+              <h2 className="titre-semaine">
+                {groupe.lundi === lundiCourant ? 'Cette semaine' : groupe.lundi > lundiCourant ? 'Semaine prochaine' : formaterPlageSemaine(groupe.lundi)}
+              </h2>
+              <ul className="liste">
+                {groupe.repas.map((ligne) => (
+                  <LigneRepas key={ligne.id} repas={ligne} />
+                ))}
+              </ul>
+            </section>
+          ))}
+          {nombreAnnules > 0 && (
+            <button type="button" className="btn btn-discret btn-petit lien-annules" onClick={() => setVoirAnnules((valeur) => !valeur)}>
+              {voirAnnules ? 'Masquer les repas annulés' : `Voir ${nombreAnnules} repas annulé${nombreAnnules > 1 ? 's' : ''}`}
+            </button>
+          )}
         </>
       )}
     </section>
