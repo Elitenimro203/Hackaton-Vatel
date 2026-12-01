@@ -1,10 +1,11 @@
 // Onglet Pilotage de l'admin (maquette 15) en trois vues : tableau de bord en temps réel (gaspillage évité, prévision, favoris), comptes (crédit, inscriptions) et rapports (rapport du mois, comptabilité).
 import { useCallback, useEffect, useState } from 'react'
-import { chargerTableauDeBord } from '../lib/pilotage'
+import { bilanQuatreSemaines, chargerTableauDeBord } from '../lib/pilotage'
 import { exporterRapportDuMois } from '../lib/rapport'
 import {
   dateDuJour,
   formaterHeure,
+  formaterMois,
   formaterMoisPrecedent,
   formaterMontant,
   formaterNombre,
@@ -94,6 +95,8 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
   }
 
   const chiffres = tableau?.chiffres
+  // Début de mois sans aucun jour de service : on montre les 4 dernières semaines plutôt qu'un « 0 FCFA » seul
+  const bilanRecent = !chiffres?.reserves_mois ? bilanQuatreSemaines(tableau?.historique ?? [], chiffres?.prix_moyen ?? 1000) : null
 
   return (
     <section className="pile pilotage">
@@ -149,7 +152,32 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
         <>
           <section className="pile" aria-label="Les chiffres du mois">
             <div className="pilotage-chiffres">
-              {(chiffres?.fcfa_evites ?? 0) > 0 || !chiffres?.reserves_mois ? (
+              {bilanRecent && bilanRecent.repasEvites === 0 ? (
+                // 4 dernières semaines au-dessus des 15 % : le même message franc que le mois en cours, sur la période récente
+                <div className="carte-vedette pilotage-vedette pilotage-vedette-alerte">
+                  <span className="surtitre">À corriger · 4 dernières semaines</span>
+                  <span className="chiffre-vedette">
+                    {formaterNombre(bilanRecent.nonRetires)}
+                    <small>repas</small>
+                  </span>
+                  <p className="vedette-repas">
+                    réservés mais <strong>jamais retirés</strong> : {formaterPourcent(bilanRecent.tauxGaspillage)}, plus que les {chiffres?.surplus_sans_resa ?? 15} % qu’une cantine sans réservation jette déjà.
+                  </p>
+                  <p className="mention">Nouveau mois : le compteur de {formaterMois(aujourdhui)} démarre après le premier jour de service.</p>
+                </div>
+              ) : bilanRecent ? (
+                <div className="carte-vedette pilotage-vedette">
+                  <span className="surtitre">Gaspillage évité · 4 dernières semaines</span>
+                  <span className="chiffre-vedette">
+                    {formaterNombre(bilanRecent.fcfaEvites)}
+                    <small>FCFA</small>
+                  </span>
+                  <p className="vedette-repas">
+                    soit <strong>{formaterNombre(bilanRecent.repasEvites)} repas</strong> qui ne finissent pas à la poubelle
+                  </p>
+                  <p className="mention">Nouveau mois : le compteur de {formaterMois(aujourdhui)} démarre après le premier jour de service.</p>
+                </div>
+              ) : (chiffres?.fcfa_evites ?? 0) > 0 || !chiffres?.reserves_mois ? (
                 <div className="carte-vedette pilotage-vedette">
                   <span className="surtitre">Gaspillage évité ce mois</span>
                   <span className="chiffre-vedette">
@@ -185,8 +213,8 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
               </div>
 
               <div className="chiffre pilotage-chiffre">
-                <span className="chiffre-nombre">{formaterPourcent(chiffres?.taux_gaspillage)}</span>
-                <span className="chiffre-libelle">taux de gaspillage</span>
+                <span className="chiffre-nombre">{formaterPourcent(chiffres?.taux_gaspillage ?? bilanRecent?.tauxGaspillage)}</span>
+                <span className="chiffre-libelle">taux de gaspillage{chiffres?.taux_gaspillage == null && bilanRecent ? ' (4 semaines)' : ''}</span>
               </div>
             </div>
 
