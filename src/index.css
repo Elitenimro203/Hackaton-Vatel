@@ -7045,3 +7045,180 @@ body:has(.barre-commande) .toast {
 .lien-annules {
   align-self: center;
 }
+
+/* =========================================================
+   57. RECHARGE FAÇON APPLI DE PAIEMENT
+   .montant-central      grand montant éditable au centre, puces rapides dessous
+   .liste-operateurs     opérateurs en lignes (pastille de couleur, nom, coche)
+   ========================================================= */
+:root {
+  --operateur-wave: #1DC3F0;
+  --operateur-orange: #FF7900;
+  --operateur-mtn: #FFCB05;
+}
+
+.montant-central {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border-radius: var(--rayon);
+  background: var(--carte);
+  text-align: center;
+}
+
+.montant-central-saisie {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.montant-central-saisie input {
+  /* Le champ prend la largeur du montant tapé (navigateurs récents) ; sinon l'attribut size sert de repli */
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 8ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--creme);
+  font-family: var(--police-plat);
+  font-size: 48px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  caret-color: var(--safran);
+}
+
+.montant-central-saisie input:focus {
+  outline: none;
+}
+
+.montant-central-saisie:focus-within {
+  border-radius: 12px;
+  box-shadow: 0 2px 0 var(--safran);
+}
+
+.montant-central-unite {
+  color: var(--creme-3);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.montant-central-erreur .montant-central-saisie input,
+.montant-central-erreur .champ-message {
+  color: var(--alerte);
+}
+
+.puces-montant {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.puce-montant {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte-2);
+  color: var(--creme);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.25s var(--rebond);
+}
+
+.puce-montant:active {
+  transform: scale(0.95);
+}
+
+.puce-montant.actif {
+  border-color: var(--safran);
+  background: var(--safran);
+  color: var(--braise);
+}
+
+.liste-operateurs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ligne-operateur {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--carte);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.ligne-operateur input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ligne-operateur:has(input:checked) {
+  border-color: var(--safran);
+  background: var(--carte-2);
+}
+
+.ligne-operateur:has(input:focus-visible) {
+  outline: 2px solid var(--safran);
+  outline-offset: 2px;
+}
+
+.pastille-operateur {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--braise);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.operateur-wave { background: var(--operateur-wave); }
+.operateur-orange { background: var(--operateur-orange); }
+.operateur-mtn { background: var(--operateur-mtn); }
+
+.ligne-operateur-nom {
+  flex: 1;
+  font-weight: 700;
+}
+
+.ligne-operateur-coche {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--creme-3);
+  border-radius: 50%;
+  color: transparent;
+}
+
+.ligne-operateur-coche svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ligne-operateur:has(input:checked) .ligne-operateur-coche {
+  border-color: var(--safran);
+  background: var(--safran);
+  color: var(--braise);
+}
