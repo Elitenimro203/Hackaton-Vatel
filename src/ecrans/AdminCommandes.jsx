@@ -10,6 +10,7 @@ import GuichetRetrait from '../composants/GuichetRetrait'
 import RepartitionPlats from '../composants/RepartitionPlats'
 import ListeConvives from '../composants/ListeConvives'
 import CarteAllergiesDuJour from '../composants/CarteAllergiesDuJour'
+import ChiffreAnime from '../composants/ChiffreAnime'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import '../commandes.css'
@@ -144,15 +145,15 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
         <section aria-label="Compteurs du service">
           <div className="kpis-service">
             <div className="kpi-service">
-              <strong>{total}</strong>
+              <strong><ChiffreAnime valeur={total} /></strong>
               <span>réservés</span>
             </div>
             <div className="kpi-service kpi-service-ok">
-              <strong>{servis}</strong>
+              <strong><ChiffreAnime valeur={servis} /></strong>
               <span>servi{servis > 1 ? 's' : ''}</span>
             </div>
             <div className="kpi-service kpi-service-attente">
-              <strong>{restant}</strong>
+              <strong><ChiffreAnime valeur={restant} /></strong>
               <span>{phase === 'apres' ? `pas retiré${restant > 1 ? 's' : ''}` : 'à servir'}</span>
             </div>
           </div>

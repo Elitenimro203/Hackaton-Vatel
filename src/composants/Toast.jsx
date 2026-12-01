@@ -1,4 +1,4 @@
-// Message flottant vert ou rouge en haut de l'écran (affiché par le hook useToast).
+// Message flottant vert ou rouge (affiché par le hook useToast) : la coche se dessine au succès, le message tremble à l'erreur.
 import Icone from './Icone'
 
 export default function Toast({ message }) {
@@ -6,7 +6,14 @@ export default function Toast({ message }) {
 
   return (
     <div key={message.cle} className={`toast toast-${message.type}`} role="status" aria-live="polite">
-      <Icone nom={message.type === 'erreur' ? 'alerte' : 'coche-ronde'} className="toast-icone" />
+      {message.type === 'erreur' ? (
+        <Icone nom="alerte" className="toast-icone" />
+      ) : (
+        <svg className="toast-icone toast-coche" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M7 12.5l3.2 3.2L17 9" />
+        </svg>
+      )}
       <span>{message.texte}</span>
     </div>
   )

@@ -7221,4 +7221,62 @@ body:has(.barre-commande) .toast {
   border-color: var(--safran);
   background: var(--safran);
   color: var(--braise);
+
+/* =========================================================
+   58. RETOUR À CHAQUE ACTION
+   .toast-coche     coche du toast vert qui se dessine (cercle puis trait)
+   .toast-erreur    le toast rouge tremble une fois
+   .chiffre-anime   solde et compteurs qui défilent : chiffres de largeur fixe, pas de saut
+   (la vibration part de useToast : courte au succès, double à l'erreur)
+   ========================================================= */
+.toast-coche {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toast-coche circle {
+  stroke-dasharray: 63;
+  stroke-dashoffset: 63;
+  animation: trait-dessine 0.4s ease-out 0.1s forwards;
+}
+
+.toast-coche path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: trait-dessine 0.3s ease-out 0.4s forwards;
+}
+
+.toast-erreur {
+  animation:
+    toast-entree 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
+    toast-tremble 0.4s ease-in-out 0.35s;
+}
+
+.chiffre-anime {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes trait-dessine {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes toast-tremble {
+  0%, 100% { transform: translateX(-50%); }
+  25% { transform: translateX(calc(-50% - 6px)); }
+  75% { transform: translateX(calc(-50% + 6px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-coche circle,
+  .toast-coche path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .toast-erreur {
+    animation: none;
+  }
 }

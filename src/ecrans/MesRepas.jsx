@@ -19,6 +19,7 @@ import CodeComptoir from '../composants/CodeComptoir'
 import NoterRepas from '../composants/NoterRepas'
 import Vide from '../composants/Vide'
 import ListeMouvements from '../composants/ListeMouvements'
+import ChiffreAnime from '../composants/ChiffreAnime'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
@@ -117,7 +118,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         <div className="solde-ligne">
           <Icone nom="portefeuille" className="icone-safran" />
           <p className="solde-ligne-texte">
-            <strong>{formaterMontant(profil.solde)}</strong>
+            <strong><ChiffreAnime valeur={profil.solde} formater={formaterMontant} /></strong>
             <span className="mention">{nombreRepas} repas à {formaterMontant(prixRepas)}</span>
           </p>
           <button type="button" className="btn-recharger" onClick={onRecharger}>
