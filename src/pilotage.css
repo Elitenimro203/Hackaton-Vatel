@@ -34,7 +34,7 @@
 .titre-pilotage {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 26px;
   line-height: 1.15;

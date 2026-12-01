@@ -36,6 +36,8 @@
 
   --police: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --police-plat: 'Fraunces', Georgia, serif;
+  --graisse-plat: 800;
+  --sur-piment: var(--creme);
 
   --rayon: 22px;
   --rayon-grand: 28px;
@@ -43,6 +45,47 @@
   --marge: 16px;
   --hauteur-onglets: 72px;
   --rebond: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Thème « Maison » (hôtel, club, résidence) : noir profond, ivoire et or, serif fine, angles plus calmes.
+   Mêmes noms de variables : tout le reste du fichier s'adapte sans changement. */
+:root[data-theme="maison"] {
+  --braise: #0E0D0B;
+  --braise-voile: rgba(14, 13, 11, 0.6);
+  --braise-transparent: rgba(14, 13, 11, 0);
+  --carte: #181613;
+  --carte-2: #24211C;
+  --creme: #F3EDE2;
+  --creme-2: #C9C0B1;
+  --creme-3: #8E8678;
+  --trait: rgba(243, 237, 226, 0.09);
+  --reflet: rgba(243, 237, 226, 0.28);
+
+  --piment: #B8955A;
+  --piment-clair: #D4B67E;
+  --piment-halo: rgba(184, 149, 90, 0.28);
+  --piment-fond: rgba(184, 149, 90, 0.12);
+  --safran: #E2CC9C;
+  --safran-fond: rgba(226, 204, 156, 0.12);
+  --feuille: #7DBE98;
+  --feuille-fond: rgba(125, 190, 152, 0.12);
+
+  --ticket: #F3EDE2;
+  --ticket-texte: #0E0D0B;
+  --ticket-trait: rgba(14, 13, 11, 0.2);
+
+  --police-plat: 'Cormorant Garamond', Georgia, serif;
+  --graisse-plat: 600;
+  --sur-piment: #14120F;
+
+  --rayon: 14px;
+  --rayon-grand: 18px;
+  --rayon-fenetre: 24px;
+}
+
+/* Chiffres alignés : la serif « Maison » dessine sinon des chiffres de hauteurs inégales */
+:root[data-theme="maison"] body {
+  font-variant-numeric: lining-nums;
 }
 
 /* =========================================================
@@ -90,7 +133,7 @@ p {
 h1 {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(32px, 9.5vw, 40px);
   line-height: 1.05;
@@ -149,7 +192,7 @@ button:disabled {
 .nom-plat {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 22px;
   line-height: 1.12;
@@ -158,7 +201,7 @@ button:disabled {
 .citation {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 17px;
   line-height: 1.35;
@@ -445,7 +488,7 @@ button:disabled {
   border-radius: var(--rayon);
   background: linear-gradient(90deg, var(--piment), var(--piment-clair));
   box-shadow: 0 14px 30px -10px var(--piment-halo);
-  color: var(--creme);
+  color: var(--sur-piment);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.2;
@@ -1053,7 +1096,7 @@ button:disabled {
 .nom-vedette {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(36px, 11vw, 44px);
   line-height: 1.04;
@@ -1351,7 +1394,7 @@ button:disabled {
 .fenetre-bas h2 {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 30px;
   line-height: 1.1;
@@ -1415,7 +1458,7 @@ button:disabled {
 .montant {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(40px, 12vw, 52px);
   line-height: 1;
@@ -1509,7 +1552,7 @@ button:disabled {
 .ticket-plat {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 24px;
   line-height: 1.15;
@@ -1559,7 +1602,7 @@ button:disabled {
 .chiffre-vedette {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(56px, 18vw, 72px);
   line-height: 1;
@@ -1836,7 +1879,7 @@ button:disabled {
   margin-bottom: 8px;
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 26px;
 }
@@ -1906,7 +1949,7 @@ button:disabled {
 .vide-titre {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 26px;
   line-height: 1.15;
@@ -1970,7 +2013,7 @@ button:disabled {
 .resultat-titre {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 40px;
   line-height: 1.05;
@@ -2044,7 +2087,7 @@ button:disabled {
 .hero-accroche {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(32px, 10vw, 42px);
   line-height: 1.06;
@@ -2660,7 +2703,7 @@ tbody tr:hover {
 .titre-accueil {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(30px, 9vw, 36px);
   line-height: 1.08;
@@ -2794,7 +2837,7 @@ tbody tr:hover {
 .a-table-salut {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(28px, 8.4vw, 34px);
   line-height: 1.08;
@@ -3063,7 +3106,7 @@ tbody tr:hover {
 .carte-cantine-montant {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: 40px;
   line-height: 1.05;
@@ -3872,7 +3915,7 @@ tbody tr:hover {
 .passeport-titre {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(26px, 8vw, 32px);
   line-height: 1.08;
@@ -5451,7 +5494,7 @@ button.rappel-ligne {
   margin: 0;
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: 21px;
   line-height: 1.15;
   color: var(--creme);
@@ -5515,7 +5558,7 @@ div.carte-statut {
 .carte-statut-heure {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: 28px;
   line-height: 1.05;
   color: var(--creme);
@@ -5689,7 +5732,7 @@ div.carte-statut {
 .carte-plat-nom {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: 20px;
   line-height: 1.1;
 }
@@ -5715,7 +5758,7 @@ div.carte-statut {
   height: 40px;
   border-radius: 14px;
   background: var(--piment);
-  color: var(--creme);
+  color: var(--sur-piment);
   box-shadow: 0 6px 18px var(--piment-halo);
 }
 
@@ -5822,7 +5865,7 @@ div.carte-statut {
   margin: 0;
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(28px, 8.5vw, 34px);
   line-height: 1.05;
@@ -5932,7 +5975,7 @@ body:has(.barre-commande) .toast {
 .ticket-compact-heure {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: 30px;
   line-height: 1.05;
   color: var(--creme);
@@ -6032,7 +6075,7 @@ body:has(.barre-commande) .toast {
 .code-comptoir-prenom {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: clamp(44px, 14vw, 64px);
   line-height: 1;
 }
@@ -7091,7 +7134,7 @@ body:has(.barre-commande) .toast {
   font-family: var(--police-plat);
   font-size: 48px;
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   line-height: 1.1;
   text-align: center;
   caret-color: var(--safran);
@@ -7466,7 +7509,7 @@ body:has(.barre-commande) .toast {
 .suggestion-plat {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: 1.15rem;
   line-height: 1.2;
 }

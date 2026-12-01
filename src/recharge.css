@@ -54,7 +54,7 @@
 .nom-solde {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(30px, 9vw, 40px);
   line-height: 1.1;
@@ -209,7 +209,7 @@
 .montant-succes {
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-variation-settings: 'SOFT' 100;
   font-size: clamp(44px, 14vw, 60px);
   line-height: 1;

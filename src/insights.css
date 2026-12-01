@@ -127,7 +127,7 @@
   flex: none;
   font-family: var(--police-plat);
   font-style: italic;
-  font-weight: 800;
+  font-weight: var(--graisse-plat);
   font-size: 28px;
   line-height: 1;
   color: var(--safran);

@@ -16,6 +16,10 @@ import CartePlat from '../composants/CartePlat'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import { t } from '../lib/langue'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
+
+// Ton plus posé au restaurant du personnel d'un hôtel
+const SALUT = RESTAURANT_PERSONNEL ? 'Bonjour {prenom}. Que mange-t-on ?' : 'Eh, {prenom}. On mange quoi ?'
 
 const JOURS_AFFICHES = 13
 const JOURS_EN_PUCES = 5
@@ -125,7 +129,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   if (chargement) {
     return (
       <section className="pile a-table">
-        <p className="a-table-bonjour">{t('Eh, {prenom}. On mange quoi ?', { prenom })}</p>
+        <p className="a-table-bonjour">{t(SALUT, { prenom })}</p>
         <div className="chargement" aria-label={t('Chargement des plats…')}>
           <div className="squelette squelette-statut" />
           <div className="carrousel-plats">
@@ -140,7 +144,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   if (erreur) {
     return (
       <section className="pile a-table">
-        <h1>{t('Eh, {prenom}. On mange quoi ?', { prenom })}</h1>
+        <h1>{t(SALUT, { prenom })}</h1>
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
           <div>
@@ -154,7 +158,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
 
   return (
     <section className="pile a-table">
-      <p className="a-table-bonjour">{t('Eh, {prenom}. On mange quoi ?', { prenom })}</p>
+      <p className="a-table-bonjour">{t(SALUT, { prenom })}</p>
 
       {/* Sur grand écran, cette colonne reste collée à droite des plats */}
       <div className="a-table-cote">
