@@ -2,6 +2,7 @@
 import { formaterNombre } from '../lib/formatage'
 import Vide from './Vide'
 import Icone from './Icone'
+import { MOTS } from '../lib/etablissement'
 
 function formaterNote(note) {
   return Number(note).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -16,7 +17,7 @@ export default function FavorisCantine({ favoris, onVoirMenus }) {
         <Vide
           icone="etoile"
           titre="Pas encore d’avis"
-          texte="Les notes des élèves apparaîtront ici après les premiers repas."
+          texte={`Les notes des ${MOTS.convives} apparaîtront ici après les premiers repas.`}
           libelleBouton="Voir les menus"
           onAction={onVoirMenus}
         />

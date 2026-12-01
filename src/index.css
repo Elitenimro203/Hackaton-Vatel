@@ -7502,3 +7502,30 @@ body:has(.barre-commande) .toast {
   display: grid;
   gap: 8px;
 }
+
+
+/* =====================================================================
+   63. DÉMO ÉCOLE / RESTAURANT DU PERSONNEL
+   .segment-vitrine  choix du type de restaurant au-dessus des comptes de démo
+   .demo-grille-3    3 comptes de démo côte à côte (pas d'espace parent)
+   ===================================================================== */
+.segment-vitrine .segment-option {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+/* Sur téléphone : le collaborateur sur toute la largeur, comptoir et admin dessous */
+.demo-rapide .demo-grille-3 .btn-demo:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .demo-rapide .demo-grille-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .demo-rapide .demo-grille-3 .btn-demo:first-child {
+    grid-column: auto;
+  }
+}

@@ -9,18 +9,17 @@ import {
   retirerInscrit,
   telechargerModeleInscrits,
 } from '../lib/inscrits'
-import { formaterNombre } from '../lib/formatage'
+import { formaterNombre, libelleTypeUsager } from '../lib/formatage'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 import Icone from '../composants/Icone'
 import ChampFichier from '../composants/ChampFichier'
 import '../file-attente-admin.css'
 import '../recharge.css'
 
+// Au restaurant du personnel, tout le monde a le tarif employé
+const TARIF_PAR_DEFAUT = RESTAURANT_PERSONNEL ? 'employe' : 'eleve'
 const TAILLE_MAX = 2 * 1024 * 1024
 const DELAI_RECHERCHE = 300
-
-function libelleType(type) {
-  return type === 'employe' ? 'Employé' : 'Élève'
-}
 
 export default function AdminInscriptions({ afficherToast }) {
   const [point, setPoint] = useState(null)
@@ -31,7 +30,7 @@ export default function AdminInscriptions({ afficherToast }) {
   const [erreurImport, setErreurImport] = useState(null)
   const [rejetes, setRejetes] = useState([])
   const [importEnCours, setImportEnCours] = useState(false)
-  const [nouvel, setNouvel] = useState({ email: '', nom: '', type_usager: 'eleve' })
+  const [nouvel, setNouvel] = useState({ email: '', nom: '', type_usager: TARIF_PAR_DEFAUT })
   const [ajoutEnCours, setAjoutEnCours] = useState(false)
   const [recherche, setRecherche] = useState('')
   const [inscrits, setInscrits] = useState(null)
@@ -163,8 +162,9 @@ export default function AdminInscriptions({ afficherToast }) {
         <div className="pile-serree">
           <h2 id="titre-inscriptions" className="titre-pilotage">Qui peut s’inscrire.</h2>
           <p className="aide">
-            Importez la liste de la scolarité et des RH : seuls ces e-mails pourront créer un compte élève ou employé, au bon tarif.
-            Les parents restent libres de s’inscrire.
+            {RESTAURANT_PERSONNEL
+              ? 'Importez la liste des RH : seuls ces e-mails pourront créer un compte collaborateur.'
+              : 'Importez la liste de la scolarité et des RH : seuls ces e-mails pourront créer un compte élève ou employé, au bon tarif. Les parents restent libres de s’inscrire.'}
           </p>
         </div>
 
@@ -220,13 +220,15 @@ export default function AdminInscriptions({ afficherToast }) {
                 disabled={ajoutEnCours}
               />
             </div>
-            <div className="champ">
-              <label htmlFor="inscrit-type">Tarif</label>
-              <select id="inscrit-type" value={nouvel.type_usager} onChange={(e) => setNouvel({ ...nouvel, type_usager: e.target.value })} disabled={ajoutEnCours}>
-                <option value="eleve">Élève</option>
-                <option value="employe">Employé</option>
-              </select>
-            </div>
+            {!RESTAURANT_PERSONNEL && (
+              <div className="champ">
+                <label htmlFor="inscrit-type">Tarif</label>
+                <select id="inscrit-type" value={nouvel.type_usager} onChange={(e) => setNouvel({ ...nouvel, type_usager: e.target.value })} disabled={ajoutEnCours}>
+                  <option value="eleve">Élève</option>
+                  <option value="employe">Employé</option>
+                </select>
+              </div>
+            )}
           </div>
           {erreurAjout && <p className="mention mention-danger" role="alert">{erreurAjout}</p>}
           <button type="submit" className="btn" disabled={ajoutEnCours}>
@@ -241,7 +243,7 @@ export default function AdminInscriptions({ afficherToast }) {
             libelle="Fichier CSV : e-mail ; nom ; type"
             accept=".csv,text/csv"
             nomFichier={nomFichier}
-            aide={erreurImport || (nomFichier ? `${formaterNombre(lignesImport.length)} ligne(s) prête(s)` : 'Type : élève ou employé (élève si vide).')}
+            aide={erreurImport || (nomFichier ? `${formaterNombre(lignesImport.length)} ligne(s) prête(s)` : (RESTAURANT_PERSONNEL ? 'Colonne type facultative.' : 'Type : élève ou employé (élève si vide).'))}
             onChange={choisirFichier}
             disabled={importEnCours}
           />
@@ -302,7 +304,7 @@ export default function AdminInscriptions({ afficherToast }) {
                   <p className="mouvement-motif">{inscrit.nom || 'Sans nom'}</p>
                   <p className="mention texte-coupe">{inscrit.email}</p>
                 </div>
-                <span className="badge badge-info">{libelleType(inscrit.type_usager)}</span>
+                <span className="badge badge-info">{libelleTypeUsager(inscrit.type_usager)}</span>
                 <button
                   type="button"
                   className="btn btn-discret btn-petit"
@@ -330,7 +332,7 @@ export default function AdminInscriptions({ afficherToast }) {
                   <p className="mouvement-motif">{compte.nom || 'Sans nom'}</p>
                   <p className="mention texte-coupe">{compte.email}</p>
                 </div>
-                <span className="badge badge-attention">{libelleType(compte.type_usager)}</span>
+                <span className="badge badge-attention">{libelleTypeUsager(compte.type_usager)}</span>
                 <button
                   type="button"
                   className="btn btn-secondaire btn-petit"

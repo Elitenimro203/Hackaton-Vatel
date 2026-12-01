@@ -1,4 +1,4 @@
-// Création de compte : prénom, nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin), avec un message clair pour ce qui manque.
+// Création de compte : prénom, nom, e-mail, mot de passe et profil (Élève, Employé ou Parent, jamais admin ; Collaborateur sans choix au restaurant du personnel), avec un message clair pour ce qui manque.
 import { useState } from 'react'
 import { creerCompte } from '../lib/authentification'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
@@ -6,6 +6,7 @@ import { formaterMontant } from '../lib/formatage'
 import Icone from '../composants/Icone'
 import ChampMotDePasse from '../composants/ChampMotDePasse'
 import { t } from '../lib/langue'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 const PROFILS = [
   { valeur: 'eleve', titre: 'Élève', prix: 1000 },
@@ -18,7 +19,8 @@ export default function Inscription({ onRetour, afficherToast }) {
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
-  const [profil, setProfil] = useState('eleve')
+  // Au restaurant du personnel, pas de choix : tout le monde s'inscrit comme collaborateur (tarif employé)
+  const [profil, setProfil] = useState(RESTAURANT_PERSONNEL ? 'employe' : 'eleve')
   const [erreur, setErreur] = useState(null)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const [consentement, setConsentement] = useState(false)
@@ -123,24 +125,26 @@ export default function Inscription({ onRetour, afficherToast }) {
           placeholder={t('8 caractères minimum')}
         />
 
-        <div className="champ">
-          <span className="champ-libelle" id="titre-profil">{t('Tu es…')}</span>
-          <div className="choix-grille choix-grille-3" role="radiogroup" aria-labelledby="titre-profil">
-            {PROFILS.map((option) => (
-              <label key={option.valeur} className="choix choix-safran">
-                <input
-                  type="radio"
-                  name="profil"
-                  value={option.valeur}
-                  checked={profil === option.valeur}
-                  onChange={() => setProfil(option.valeur)}
-                />
-                <span className={profil === option.valeur ? 'texte-safran' : undefined}>{t(option.titre)}</span>
-                <span className="choix-detail">{option.prix ? t('{montant} / repas', { montant: formaterMontant(option.prix) }) : t(option.detail)}</span>
-              </label>
-            ))}
+        {!RESTAURANT_PERSONNEL && (
+          <div className="champ">
+            <span className="champ-libelle" id="titre-profil">{t('Tu es…')}</span>
+            <div className="choix-grille choix-grille-3" role="radiogroup" aria-labelledby="titre-profil">
+              {PROFILS.map((option) => (
+                <label key={option.valeur} className="choix choix-safran">
+                  <input
+                    type="radio"
+                    name="profil"
+                    value={option.valeur}
+                    checked={profil === option.valeur}
+                    onChange={() => setProfil(option.valeur)}
+                  />
+                  <span className={profil === option.valeur ? 'texte-safran' : undefined}>{t(option.titre)}</span>
+                  <span className="choix-detail">{option.prix ? t('{montant} / repas', { montant: formaterMontant(option.prix) }) : t(option.detail)}</span>
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {erreur && (
           <div className="alerte alerte-erreur" role="alert">
@@ -155,7 +159,7 @@ export default function Inscription({ onRetour, afficherToast }) {
         <label className="case-consentement">
           <input type="checkbox" checked={consentement} onChange={(e) => setConsentement(e.target.checked)} />
           <span>
-            {t('J’accepte que la cantine garde mes données, y compris mes allergies, pour gérer mes repas.')}{' '}
+            {t(RESTAURANT_PERSONNEL ? 'J’accepte que le restaurant garde mes données, y compris mes allergies, pour gérer mes repas.' : 'J’accepte que la cantine garde mes données, y compris mes allergies, pour gérer mes repas.')}{' '}
             <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
               {t('Lire la politique de confidentialité')}
             </button>

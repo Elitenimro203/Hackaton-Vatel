@@ -14,6 +14,7 @@ import ChiffreAnime from '../composants/ChiffreAnime'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import '../commandes.css'
+import { MOTS } from '../lib/etablissement'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
 const CLE_MEMOIRE = 'admin-service'
@@ -196,8 +197,8 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
             titre={`Aucune réservation pour le ${formaterDate(jour)} pour l’instant`}
             texte={
               lendemain && lendemain.jour !== jour && lendemain.total > 0
-                ? `Les élèves réservent jusqu’à la veille 18 h. Déjà ${lendemain.total} repas réservé${lendemain.total > 1 ? 's' : ''} pour le ${formaterDate(lendemain.jour)}.`
-                : 'Les élèves réservent jusqu’à la veille 18 h. Vérifiez que le menu est en ligne.'
+                ? `Les ${MOTS.convives} réservent jusqu’à la veille 18 h. Déjà ${lendemain.total} repas réservé${lendemain.total > 1 ? 's' : ''} pour le ${formaterDate(lendemain.jour)}.`
+                : `Les ${MOTS.convives} réservent jusqu’à la veille 18 h. Vérifiez que le menu est en ligne.`
             }
             libelleBouton="Voir les menus"
             onAction={onVoirMenus}

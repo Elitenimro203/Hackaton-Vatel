@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { MONTANTS_ADMIN, MONTANT_MAX_ADMIN, chercherPersonnes, crediterCompte } from '../lib/recharges'
 import { chargerMesMouvements } from '../lib/mouvements'
-import { formaterMontant } from '../lib/formatage'
+import { formaterMontant, libelleTypeUsager } from '../lib/formatage'
 import ListeMouvements from '../composants/ListeMouvements'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
@@ -116,7 +116,7 @@ export default function AdminSoldes({ afficherToast }) {
                   <p className="mouvement-motif">{candidat.nom || 'Sans nom'}</p>
                   <p className="mention texte-coupe">{candidat.email}</p>
                   <p className="mention">
-                    {candidat.type_usager === 'employe' ? 'Employé' : 'Élève'} · {formaterMontant(candidat.solde, 'FCFA')}
+                    {libelleTypeUsager(candidat.type_usager)} · {formaterMontant(candidat.solde, 'FCFA')}
                   </p>
                 </div>
                 <button type="button" className="btn btn-secondaire btn-petit" onClick={() => choisir(candidat)}>
@@ -137,7 +137,7 @@ export default function AdminSoldes({ afficherToast }) {
           <form className="carte pile" onSubmit={crediter}>
             <div className="espace-entre">
               <div>
-                <span className="surtitre">{personne.type_usager === 'employe' ? 'Employé' : 'Élève'}</span>
+                <span className="surtitre">{libelleTypeUsager(personne.type_usager)}</span>
                 <h2 className="carte-titre">{personne.nom || personne.email}</h2>
               </div>
               <span className="prix texte-safran">{formaterMontant(personne.solde, 'FCFA')}</span>

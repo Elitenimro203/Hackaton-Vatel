@@ -16,6 +16,7 @@ import BarreCommande from '../composants/BarreCommande'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import { t } from '../lib/langue'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 const DUREE_VERIFICATION = 900
 
@@ -186,7 +187,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
                 {t(regimeEstPersonnel(regime) ? 'À vérifier : {regime}' : 'Hors de ton régime {regime}', { regime: libelleRegime(regime).toLowerCase() })}
               </p>
               <p className="verif-texte">
-                {regimeEstPersonnel(regime) ? t('Le nom du plat le laisse penser, demande à la cantine') : raisonRegime}.{' '}
+                {regimeEstPersonnel(regime) ? t(RESTAURANT_PERSONNEL ? 'Le nom du plat le laisse penser, demande au restaurant' : 'Le nom du plat le laisse penser, demande à la cantine') : raisonRegime}.{' '}
                 {avecAlternative ? t('Le plat de remplacement te va : {plat}.', { plat: menu.plat_alternatif }) : t('Pas de remplacement ce jour-là.')}
               </p>
             </div>

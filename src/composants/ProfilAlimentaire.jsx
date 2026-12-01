@@ -8,6 +8,7 @@ import Icone from './Icone'
 import PasseportAlimentaire from './PasseportAlimentaire'
 import '../allergies.css'
 import { t } from '../lib/langue'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 const LONGUEUR_MAX_ALLERGIE = 30
 const LONGUEUR_MAX_AUTRES = 200
@@ -261,7 +262,7 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
       <div className="barre-enregistrer">
         <p className="mention centre">
           <Icone nom="bouclier" className="icone-feuille" />{' '}
-          {pourParent ? t('{prenom} et la cantine seront prévenus.', { prenom }) : t('Ton parent et la cantine seront prévenus.')}
+          {pourParent ? t('{prenom} et la cantine seront prévenus.', { prenom }) : t(RESTAURANT_PERSONNEL ? 'Le restaurant sera prévenu.' : 'Ton parent et la cantine seront prévenus.')}
         </p>
         <button type="submit" className="btn btn-enregistrer" disabled={!modifie || envoiEnCours}>
           {envoiEnCours ? t('Enregistrement…') : texteBouton}

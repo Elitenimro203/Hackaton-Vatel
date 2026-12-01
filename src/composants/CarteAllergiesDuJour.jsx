@@ -4,6 +4,7 @@ import { trouverRegime } from '../lib/regimes'
 import { formaterCodeRetrait, formaterDate } from '../lib/formatage'
 import Icone from './Icone'
 import '../allergies.css'
+import { MOTS } from '../lib/etablissement'
 
 function estARisque(ligne) {
   return ligne.risques.length > 0 || Boolean(ligne.conflit_regime)
@@ -31,7 +32,7 @@ export default function CarteAllergiesDuJour({ lignes, jour, estAujourdhui }) {
           {lignes.map((ligne) => (
             <li key={ligne.reservation_id} className="carte-ligne ligne-allergie">
               <div>
-                <strong>{ligne.nom || 'Élève sans nom'}</strong>
+                <strong>{ligne.nom || `${MOTS.Convive} sans nom`}</strong>
                 <p className="mention">
                   {ligne.plat}
                   {ligne.alternative ? ' (remplacement)' : ''} · {formaterCodeRetrait(ligne.code_retrait)}
