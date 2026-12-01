@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Rapports des tests de parcours
+playwright-report/
+test-results/

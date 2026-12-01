@@ -1,4 +1,4 @@
-// Règles de lint du projet : React recommandé, fonctions serveur Vercel (api/) en Node.
+// Règles de lint du projet : React recommandé ; fonctions serveur Vercel (api/) et tests de parcours en Node.
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'playwright-report', 'test-results']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -25,7 +25,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js'],
+    files: ['api/**/*.js', 'tests/**/*.js', 'playwright.config.js'],
     languageOptions: { globals: globals.node },
   },
 ])

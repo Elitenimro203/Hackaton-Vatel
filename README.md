@@ -105,6 +105,8 @@ psql "<adresse de la base>" -v ON_ERROR_STOP=1 -f supabase/tests/tests_argent.sq
 
 À chaque push, GitHub Actions (`.github/workflows/verifications.yml`) lance le lint, le build, `schema.sql` deux fois de suite sur un Postgres neuf, puis ces tests.
 
+Les **parcours** sont joués dans un vrai navigateur (téléphone 360 px, `tests/parcours.spec.js`) sur un Supabase local neuf, rempli avec les données de démo : un élève réserve un plat compatible avec ses allergies puis l'annule et récupère son argent, le comptoir tape un code et remet le repas (et refuse le même code une seconde fois), un parent recharge son enfant par Mobile Money simulé. Sur sa machine, contre une base de démo : `PARCOURS_URL=http://localhost:5173 CODE_COMPTOIR=<code du jour> npm run test:parcours`.
+
 ## Installation
 
 ### 1. Supabase
