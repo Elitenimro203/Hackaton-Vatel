@@ -1,6 +1,6 @@
 // Écran de recharge Mobile Money (élève ou parent) : montant rapide ou libre (500 à 50 000 F) d'abord, puis opérateur et numéro.
 // Paiement réel : redirection vers la page CinetPay. Paiement simulé (démo) : attente de 2 secondes puis recharge via la RPC.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   DUREE_SIMULATION,
   MONTANT_MAX_RECHARGE,
@@ -24,13 +24,16 @@ function attendre(millisecondes) {
   return new Promise((resoudre) => setTimeout(resoudre, millisecondes))
 }
 
-export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, aide, selecteur, onRetour, afficherToast, onPayee }) {
+export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, aide, selecteur, complement, onRetour, afficherToast, onPayee }) {
   const [operateur, setOperateur] = useState(OPERATEURS[0])
   const [montantRapide, setMontantRapide] = useState(MONTANTS_RAPIDES[1])
   const [montantLibre, setMontantLibre] = useState('')
   const [numero, setNumero] = useState('')
   const [paiementEnCours, setPaiementEnCours] = useState(false)
   const [paiementSimule, setPaiementSimule] = useState(true)
+  // Le bouton Payer reste actif : les erreurs s'affichent sous les champs après un premier essai
+  const [essaiPaiement, setEssaiPaiement] = useState(false)
+  const champNumero = useRef(null)
   const prenom = (beneficiaire.nom || '').trim().split(' ')[0] || (pourParent ? 'Votre enfant' : 'Toi')
   const soldeBas = soldeEstBas(beneficiaire.solde)
   const numeroOk = numeroValide(numero)
@@ -56,6 +59,11 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
     evenement.preventDefault()
     if (erreurMontant) {
       afficherToast(erreurMontant, 'erreur')
+      return
+    }
+    if (!numeroOk) {
+      setEssaiPaiement(true)
+      champNumero.current?.focus()
       return
     }
     setPaiementEnCours(true)
@@ -87,38 +95,41 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
   return (
     <section className="pile recharge-mm">
-      {onRetour && (
-        <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
-          <span className="avec-icone">
-            <Icone nom="retour" />
-            Mes repas
+      <div className="pile recharge-cote">
+        {onRetour && (
+          <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
+            <span className="avec-icone">
+              <Icone nom="retour" />
+              Mes repas
+            </span>
+          </button>
+        )}
+
+        <div className="espace-entre">
+          <span className="surtitre">Recharge Mobile Money</span>
+          {paiementSimule ? (
+            <span className="badge badge-neutre"><Icone nom="fiole" />Simulation</span>
+          ) : (
+            <span className="badge badge-succes"><Icone nom="cadenas" />Paiement sécurisé</span>
+          )}
+        </div>
+        <h1>{titre}</h1>
+        {aide && <p className="aide">{aide}</p>}
+
+        <div className="carte-beneficiaire">
+          <span className="surtitre">
+            {pourParent ? 'Solde actuel' : 'Ton solde'} · {beneficiaire.type_usager === 'employe' ? 'Employé' : 'Élève'}
           </span>
-        </button>
-      )}
+          <p className="nom-solde">{formaterMontant(beneficiaire.solde)}</p>
+          <p className="mention">{beneficiaire.nom || prenom}</p>
+          {soldeBas && (
+            <p className="solde-bas-texte">{pourParent ? 'Solde bas : rechargez avant demain' : 'Solde bas : recharge avant demain'}</p>
+          )}
+        </div>
 
-      <div className="espace-entre">
-        <span className="surtitre">Recharge Mobile Money</span>
-        {paiementSimule ? (
-          <span className="badge badge-neutre"><Icone nom="fiole" />Simulation</span>
-        ) : (
-          <span className="badge badge-succes"><Icone nom="cadenas" />Paiement sécurisé</span>
-        )}
+        {selecteur}
+        {complement && <div className="recharge-complement">{complement}</div>}
       </div>
-      <h1>{titre}</h1>
-      {aide && <p className="aide">{aide}</p>}
-
-      <div className="carte-beneficiaire">
-        <span className="surtitre">
-          {pourParent ? 'Solde actuel' : 'Ton solde'} · {beneficiaire.type_usager === 'employe' ? 'Employé' : 'Élève'}
-        </span>
-        <p className="nom-solde">{formaterMontant(beneficiaire.solde)}</p>
-        <p className="mention">{beneficiaire.nom || prenom}</p>
-        {soldeBas && (
-          <p className="solde-bas-texte">{pourParent ? 'Solde bas : rechargez avant demain' : 'Solde bas : recharge avant demain'}</p>
-        )}
-      </div>
-
-      {selecteur}
 
       <form className="pile" onSubmit={payer}>
         <fieldset className="groupe-choix">
@@ -177,10 +188,11 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
           </div>
         </fieldset>
 
-        <div className="champ">
+        <div className={essaiPaiement && !numeroOk ? 'champ champ-erreur' : 'champ'}>
           <label htmlFor="numero-mobile-money">Numéro {operateur}</label>
           <input
             id="numero-mobile-money"
+            ref={champNumero}
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
@@ -188,15 +200,17 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
             value={formaterNumero(numero)}
             onChange={(e) => setNumero(e.target.value)}
             disabled={paiementEnCours}
-            required
+            aria-invalid={essaiPaiement && !numeroOk}
           />
-          <span className="champ-message">10 chiffres, sans l’indicatif +225.</span>
+          <span className="champ-message">
+            {essaiPaiement && !numeroOk ? 'Numéro incomplet : il faut 10 chiffres.' : '10 chiffres, sans l’indicatif +225.'}
+          </span>
         </div>
 
-        <button type="submit" className="btn btn-centre" disabled={paiementEnCours || !numeroOk || Boolean(erreurMontant)}>
+        <button type="submit" className="btn btn-centre" disabled={paiementEnCours}>
           {paiementEnCours ? 'Paiement…' : erreurMontant ? 'Payer' : `Payer · ${formaterMontant(montant)}`}
         </button>
-        <p className="mention centre">
+        <p className="mention centre mention-paiement">
           {paiementSimule ? 'Simulation de paiement · Aucun débit réel' : 'Paiement sécurisé par CinetPay · Le solde est crédité après confirmation'}
         </p>
       </form>
