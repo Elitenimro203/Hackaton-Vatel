@@ -19,8 +19,10 @@ import NavigationSemaine from '../composants/NavigationSemaine'
 import Vide from '../composants/Vide'
 
 // Pastille sous le jour : vert si au moins un plat lui va, rouge si aucun
-function classeDuJour(plats, estActif, profil) {
+function classeDuJour(plats, estActif, profil, fermee) {
   const classes = ['jour']
+  // Jour passé ou réservations closes (la veille à 18 h) : la case est grisée
+  if (fermee) classes.push('jour-ferme')
   if (plats.length > 0) classes.push(plats.some((menu) => !problemeDuPlat(menu, profil)) ? 'jour-ok' : 'jour-risque')
   if (estActif) classes.push('actif')
   return classes.join(' ')
@@ -114,7 +116,7 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
           <button
             key={jour}
             type="button"
-            className={classeDuJour(platsDuJour(menus, jour), jour === jourChoisi, profil)}
+            className={classeDuJour(platsDuJour(menus, jour), jour === jourChoisi, profil, reservationFermee(jour))}
             aria-pressed={jour === jourChoisi}
             aria-label={formaterDate(jour)}
             onClick={() => setJourChoisi(jour)}
