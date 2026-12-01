@@ -70,7 +70,8 @@ jobs:
         run: |
           supabase init --workdir "$RUNNER_TEMP/sb" --force
           supabase start --workdir "$RUNNER_TEMP/sb" -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
-          supabase status --workdir "$RUNNER_TEMP/sb" -o env | sed 's/^\([A-Z_]*\)=/SB_\1=/' >> "$GITHUB_ENV"
+          # « CLE="valeur" » devient « SB_CLE=valeur » (sans guillemets, sinon curl lit une adresse invalide)
+          supabase status --workdir "$RUNNER_TEMP/sb" -o env | sed -e 's/^\([A-Z_]*\)="\(.*\)"$/SB_\1=\2/' >> "$GITHUB_ENV"
       - name: Base CantiJuste et comptes de démo
         env:
           PGPASSWORD: postgres
@@ -78,7 +79,7 @@ jobs:
           BASE="postgresql://postgres@127.0.0.1:54322/postgres"
           psql "$BASE" -v ON_ERROR_STOP=1 -q -f supabase/schema.sql > /dev/null
           for compte in eleve parent cantine admin; do
-            curl -sf -X POST "$SB_API_URL/auth/v1/admin/users" \
+            curl -sSf -X POST "$SB_API_URL/auth/v1/admin/users" \
               -H "apikey: $SB_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SB_SERVICE_ROLE_KEY" -H "Content-Type: application/json" \
               -d "{\"email\":\"$compte.demo@cantijuste.ci\",\"password\":\"Demo2026!\",\"email_confirm\":true,\"user_metadata\":{\"nom\":\"Demo $compte\",\"role\":\"parent\",\"consentement\":\"true\"}}" > /dev/null
           done
