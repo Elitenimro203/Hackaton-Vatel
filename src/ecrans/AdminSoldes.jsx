@@ -79,14 +79,17 @@ export default function AdminSoldes({ afficherToast }) {
         <p className="aide">Retrouvez un élève ou un employé par son nom ou son e-mail.</p>
         <div className="champ">
           <label htmlFor="recherche-personne">Nom ou e-mail</label>
-          <input
-            id="recherche-personne"
-            type="search"
-            placeholder="Awa, koffi@cantijuste.ci…"
-            value={recherche}
-            onChange={(e) => setRecherche(e.target.value)}
-            autoComplete="off"
-          />
+          <div className="champ-icone">
+            <Icone nom="loupe" />
+            <input
+              id="recherche-personne"
+              type="search"
+              placeholder="Awa, koffi@cantijuste.ci…"
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
         </div>
 
         {texteRecherche.length < 2 && <p className="mention">Tapez au moins 2 lettres.</p>}
@@ -122,7 +125,7 @@ export default function AdminSoldes({ afficherToast }) {
         )}
       </div>
 
-      <div className="pile">
+      <div className="pile soldes-panneau">
         {!personne && (
           <Vide icone="portefeuille" titre="Aucune personne choisie" texte="Cherchez un nom, choisissez la personne, puis saisissez le montant à créditer." />
         )}

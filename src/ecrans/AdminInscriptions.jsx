@@ -1,4 +1,4 @@
-// Bloc admin « Qui peut s'inscrire » : inscription contrôlée, import de la liste (CSV), ajout à la main, inscrits et comptes hors liste.
+// Bloc admin « Qui peut s'inscrire » : inscription contrôlée, ajout à la main et import CSV côte à côte sur PC, inscrits et comptes hors liste en lignes pleine largeur (action à droite).
 import { useCallback, useEffect, useState } from 'react'
 import {
   chargerInscrits,
@@ -10,7 +10,6 @@ import {
   telechargerModeleInscrits,
 } from '../lib/inscrits'
 import { formaterNombre } from '../lib/formatage'
-import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import ChampFichier from '../composants/ChampFichier'
 import '../file-attente-admin.css'
@@ -37,6 +36,8 @@ export default function AdminInscriptions({ afficherToast }) {
   const [recherche, setRecherche] = useState('')
   const [inscrits, setInscrits] = useState(null)
   const [retraitEnCours, setRetraitEnCours] = useState(null)
+  const [erreurAjout, setErreurAjout] = useState(null)
+  const [ajoutHorsListe, setAjoutHorsListe] = useState(null)
 
   const recharger = useCallback(async () => {
     const resultat = await chargerPointInscriptions()
@@ -118,9 +119,19 @@ export default function AdminInscriptions({ afficherToast }) {
 
   async function ajouter(evenement) {
     evenement.preventDefault()
+    const email = nouvel.email.trim()
+    setErreurAjout(/^\S+@\S+\.\S+$/.test(email) ? null : 'Écrivez une adresse e-mail valide.')
+    if (!/^\S+@\S+\.\S+$/.test(email)) return
     setAjoutEnCours(true)
     await envoyer([nouvel], () => setNouvel({ email: '', nom: '', type_usager: nouvel.type_usager }))
     setAjoutEnCours(false)
+  }
+
+  // Un compte hors liste passe sur la liste avec son tarif actuel (on peut le retirer ensuite)
+  async function ajouterCompteHorsListe(compte) {
+    setAjoutHorsListe(compte.email)
+    await envoyer([{ email: compte.email, nom: compte.nom || '', type_usager: compte.type_usager }], () => {})
+    setAjoutHorsListe(null)
   }
 
   async function retirer(email) {
@@ -147,102 +158,130 @@ export default function AdminInscriptions({ afficherToast }) {
   }
 
   return (
-    <section className="carte pile" aria-labelledby="titre-inscriptions">
-      <h2 id="titre-inscriptions" className="titre-pilotage">Qui peut s’inscrire.</h2>
-      <p className="aide">
-        Importez la liste de la scolarité et des RH : seuls ces e-mails pourront créer un compte élève ou employé, au bon tarif.
-        Les parents restent libres de s’inscrire.
-      </p>
-
-      {!point ? (
-        <div className="chargement" aria-label="Chargement…">
-          <div className="squelette squelette-ligne" />
-        </div>
-      ) : (
-        <>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={point.controlee}
-            className={point.controlee ? 'interrupteur actif' : 'interrupteur'}
-            onClick={basculerControle}
-            disabled={reglageEnCours}
-          >
-            <span className="interrupteur-bouton" aria-hidden="true" />
-            <span>{reglageEnCours ? 'Enregistrement…' : point.controlee ? 'Inscription réservée à la liste' : 'Inscription ouverte à tous'}</span>
-          </button>
-          <p className="mention">
-            {formaterNombre(point.inscrits)} inscrit(s) sur la liste
-            {point.nombre_hors_liste > 0 && ` · ${formaterNombre(point.nombre_hors_liste)} compte(s) élève ou employé hors liste`}
+    <section className="carte pile inscriptions" aria-labelledby="titre-inscriptions">
+      <div className="inscriptions-entete">
+        <div className="pile-serree">
+          <h2 id="titre-inscriptions" className="titre-pilotage">Qui peut s’inscrire.</h2>
+          <p className="aide">
+            Importez la liste de la scolarité et des RH : seuls ces e-mails pourront créer un compte élève ou employé, au bon tarif.
+            Les parents restent libres de s’inscrire.
           </p>
-        </>
-      )}
+        </div>
 
-      <div className="pile-serree">
-        <ChampFichier
-          id="fichier-inscrits"
-          libelle="Importer la liste (CSV : e-mail ; nom ; type)"
-          accept=".csv,text/csv"
-          nomFichier={nomFichier}
-          aide={erreurImport || (nomFichier ? `${formaterNombre(lignesImport.length)} ligne(s) prête(s)` : 'Type : élève ou employé (élève si vide).')}
-          onChange={choisirFichier}
-          disabled={importEnCours}
-        />
-        {lignesImport.length > 0 && !erreurImport && (
-          <button type="button" className="btn" onClick={importer} disabled={importEnCours}>
-            {importEnCours ? 'Import…' : `Importer ${formaterNombre(lignesImport.length)} ligne(s)`}
-          </button>
-        )}
-        <button type="button" className="btn btn-discret btn-petit" onClick={telechargerModeleInscrits}>
-          <span className="avec-icone">
-            <Icone nom="telecharger" />
-            Télécharger le modèle
-          </span>
-        </button>
-        {rejetes.length > 0 && (
-          <ul className="liste">
-            {rejetes.slice(0, 20).map((rejet) => (
-              <li key={rejet.ligne} className="mention mention-danger">Ligne {rejet.ligne} : {rejet.raison}</li>
-            ))}
-          </ul>
+        {!point ? (
+          <div className="chargement" aria-label="Chargement…">
+            <div className="squelette squelette-ligne" />
+          </div>
+        ) : (
+          <div className="inscriptions-reglage">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={point.controlee}
+              className={point.controlee ? 'interrupteur actif' : 'interrupteur'}
+              onClick={basculerControle}
+              disabled={reglageEnCours}
+            >
+              <span className="interrupteur-bouton" aria-hidden="true" />
+              <span>{reglageEnCours ? 'Enregistrement…' : point.controlee ? 'Inscription réservée à la liste' : 'Inscription ouverte à tous'}</span>
+            </button>
+            <p className="mention">
+              {formaterNombre(point.inscrits)} inscrit(s) sur la liste
+              {point.nombre_hors_liste > 0 && ` · ${formaterNombre(point.nombre_hors_liste)} compte(s) hors liste`}
+            </p>
+          </div>
         )}
       </div>
 
-      <form className="pile-serree" onSubmit={ajouter}>
-        <div className="grille-formulaire">
-        <div className="champ">
-          <label htmlFor="inscrit-email">Ajouter une personne</label>
-          <input
-            id="inscrit-email"
-            type="email"
-            placeholder="awa.kone@exemple.ci"
-            value={nouvel.email}
-            onChange={(e) => setNouvel({ ...nouvel, email: e.target.value })}
-            disabled={ajoutEnCours}
-            required
-          />
-        </div>
-        <div className="champ">
-          <label htmlFor="inscrit-nom">Prénom et nom</label>
-          <input id="inscrit-nom" type="text" value={nouvel.nom} onChange={(e) => setNouvel({ ...nouvel, nom: e.target.value })} disabled={ajoutEnCours} />
-        </div>
-        <div className="champ">
-          <label htmlFor="inscrit-type">Tarif</label>
-          <select id="inscrit-type" value={nouvel.type_usager} onChange={(e) => setNouvel({ ...nouvel, type_usager: e.target.value })} disabled={ajoutEnCours}>
-            <option value="eleve">Élève</option>
-            <option value="employe">Employé</option>
-          </select>
-        </div>
-        </div>
-        <button type="submit" className="btn btn-secondaire" disabled={ajoutEnCours || !nouvel.email.includes('@')}>
-          {ajoutEnCours ? 'Ajout…' : 'Ajouter à la liste'}
-        </button>
-      </form>
+      <div className="inscriptions-outils">
+        <form className="bloc-outil" onSubmit={ajouter} noValidate>
+          <h3 className="bloc-outil-titre">Ajouter une personne</h3>
+          <div className="grille-ajout">
+            <div className="champ">
+              <label htmlFor="inscrit-email">E-mail</label>
+              <input
+                id="inscrit-email"
+                type="email"
+                placeholder="awa.kone@exemple.ci"
+                value={nouvel.email}
+                onChange={(e) => setNouvel({ ...nouvel, email: e.target.value })}
+                disabled={ajoutEnCours}
+                required
+              />
+            </div>
+            <div className="champ">
+              <label htmlFor="inscrit-nom">Prénom et nom</label>
+              <input
+                id="inscrit-nom"
+                type="text"
+                placeholder="Awa Koné"
+                value={nouvel.nom}
+                onChange={(e) => setNouvel({ ...nouvel, nom: e.target.value })}
+                disabled={ajoutEnCours}
+              />
+            </div>
+            <div className="champ">
+              <label htmlFor="inscrit-type">Tarif</label>
+              <select id="inscrit-type" value={nouvel.type_usager} onChange={(e) => setNouvel({ ...nouvel, type_usager: e.target.value })} disabled={ajoutEnCours}>
+                <option value="eleve">Élève</option>
+                <option value="employe">Employé</option>
+              </select>
+            </div>
+          </div>
+          {erreurAjout && <p className="mention mention-danger" role="alert">{erreurAjout}</p>}
+          <button type="submit" className="btn" disabled={ajoutEnCours}>
+            {ajoutEnCours ? 'Ajout…' : 'Ajouter à la liste'}
+          </button>
+        </form>
 
-      <div className="pile-serree">
-        <div className="champ">
-          <label htmlFor="recherche-inscrits">Chercher dans la liste</label>
-          <input id="recherche-inscrits" type="search" placeholder="Nom ou e-mail" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+        <div className="bloc-outil">
+          <h3 className="bloc-outil-titre">Importer la liste</h3>
+          <ChampFichier
+            id="fichier-inscrits"
+            libelle="Fichier CSV : e-mail ; nom ; type"
+            accept=".csv,text/csv"
+            nomFichier={nomFichier}
+            aide={erreurImport || (nomFichier ? `${formaterNombre(lignesImport.length)} ligne(s) prête(s)` : 'Type : élève ou employé (élève si vide).')}
+            onChange={choisirFichier}
+            disabled={importEnCours}
+          />
+          {lignesImport.length > 0 && !erreurImport && (
+            <button type="button" className="btn btn-secondaire" onClick={importer} disabled={importEnCours}>
+              {importEnCours ? 'Import…' : `Importer ${formaterNombre(lignesImport.length)} ligne(s)`}
+            </button>
+          )}
+          <button type="button" className="btn btn-discret btn-petit lien-modele" onClick={telechargerModeleInscrits}>
+            <span className="avec-icone">
+              <Icone nom="telecharger" />
+              Télécharger le modèle
+            </span>
+          </button>
+          {rejetes.length > 0 && (
+            <ul className="liste">
+              {rejetes.slice(0, 20).map((rejet) => (
+                <li key={rejet.ligne} className="mention mention-danger">Ligne {rejet.ligne} : {rejet.raison}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <div className="inscriptions-liste">
+        <div className="liste-entete">
+          <h3 className="bloc-outil-titre">Sur la liste</h3>
+          <div className="champ champ-recherche">
+            <div className="champ-icone">
+              <Icone nom="loupe" />
+              <input
+                id="recherche-inscrits"
+                type="search"
+                aria-label="Chercher dans la liste"
+                placeholder="Chercher un nom ou un e-mail"
+                value={recherche}
+                onChange={(e) => setRecherche(e.target.value)}
+              />
+            </div>
+          </div>
         </div>
         {inscrits === null && (
           <div className="chargement" aria-label="Chargement…">
@@ -250,17 +289,20 @@ export default function AdminInscriptions({ afficherToast }) {
           </div>
         )}
         {inscrits?.length === 0 && (
-          <Vide icone="enfants" titre={recherche ? 'Personne ne correspond' : 'La liste est vide'} texte="Importez le fichier de la scolarité ou ajoutez une personne." />
+          <p className="vide-compact">
+            <Icone nom="enfants" />
+            {recherche ? 'Personne ne correspond à cette recherche.' : 'La liste est vide : ajoutez une personne ou importez le fichier de la scolarité.'}
+          </p>
         )}
         {inscrits?.length > 0 && (
-          <ul className="liste-repas liste-personnes">
+          <ul className="lignes-personnes">
             {inscrits.map((inscrit) => (
-              <li key={inscrit.email} className="carte-ligne">
-                <div>
+              <li key={inscrit.email} className="ligne-personne">
+                <div className="ligne-personne-texte">
                   <p className="mouvement-motif">{inscrit.nom || 'Sans nom'}</p>
                   <p className="mention texte-coupe">{inscrit.email}</p>
-                  <span className="badge badge-info">{libelleType(inscrit.type_usager)}</span>
                 </div>
+                <span className="badge badge-info">{libelleType(inscrit.type_usager)}</span>
                 <button
                   type="button"
                   className="btn btn-discret btn-petit"
@@ -276,17 +318,27 @@ export default function AdminInscriptions({ afficherToast }) {
       </div>
 
       {point?.hors_liste.length > 0 && (
-        <div className="pile-serree">
-          <h3 className="surtitre">Comptes hors liste</h3>
-          <p className="aide">Ils se sont inscrits avant le contrôle. Vérifiez-les et ajoutez-les à la liste avec le bon tarif.</p>
-          <ul className="liste-repas liste-personnes">
+        <div className="inscriptions-liste">
+          <div className="pile-serree">
+            <h3 className="bloc-outil-titre">Comptes hors liste</h3>
+            <p className="aide">Ils se sont inscrits avant le contrôle. Vérifiez-les et ajoutez-les à la liste avec le bon tarif.</p>
+          </div>
+          <ul className="lignes-personnes">
             {point.hors_liste.map((compte) => (
-              <li key={compte.email} className="carte-ligne">
-                <div>
+              <li key={compte.email} className="ligne-personne">
+                <div className="ligne-personne-texte">
                   <p className="mouvement-motif">{compte.nom || 'Sans nom'}</p>
                   <p className="mention texte-coupe">{compte.email}</p>
                 </div>
                 <span className="badge badge-attention">{libelleType(compte.type_usager)}</span>
+                <button
+                  type="button"
+                  className="btn btn-secondaire btn-petit"
+                  onClick={() => ajouterCompteHorsListe(compte)}
+                  disabled={ajoutHorsListe === compte.email}
+                >
+                  {ajoutHorsListe === compte.email ? '…' : 'Ajouter à la liste'}
+                </button>
               </li>
             ))}
           </ul>

@@ -6595,3 +6595,228 @@ body:has(.barre-commande) .toast {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* =========================================================
+   53. ADMIN COMPTES : FORMULAIRES ET LISTES (retours du 01/12)
+   .inscriptions          carte « Qui peut s'inscrire »
+   .inscriptions-entete   titre et phrase à gauche, interrupteur et compteur à droite (PC)
+   .inscriptions-outils   « Ajouter une personne » et « Importer la liste » côte à côte (PC)
+   .bloc-outil            sous-carte d'un outil (+ .bloc-outil-titre)
+   .grille-ajout          e-mail, nom, tarif alignés sur une ligne (PC)
+   .inscriptions-liste    une liste avec son en-tête
+   .liste-entete          titre à gauche, recherche à droite
+   .champ-recherche       recherche avec loupe
+   .vide-compact          liste vide sur une ligne, sans grand espace
+   .lignes-personnes / .ligne-personne   ligne pleine largeur : nom et e-mail, badge, action à droite
+   .soldes-panneau        colonne de droite de « Créditer un compte »
+   ========================================================= */
+.inscriptions-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inscriptions-reglage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inscriptions-reglage .mention {
+  margin: 0;
+}
+
+.inscriptions-outils {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.bloc-outil {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--braise);
+}
+
+.bloc-outil-titre {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--creme);
+}
+
+.bloc-outil .champ input:not(.fichier-cache),
+.bloc-outil .champ select {
+  width: 100%;
+}
+
+.grille-ajout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.bloc-outil .mention-danger {
+  margin: 0;
+}
+
+.bloc-outil .lien-modele {
+  align-self: flex-start;
+}
+
+.inscriptions-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--trait);
+}
+
+.liste-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.champ-recherche input {
+  width: 100%;
+}
+
+.vide-compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1.5px dashed var(--trait);
+  border-radius: var(--rayon);
+  color: var(--creme-2);
+  font-size: 15px;
+}
+
+.vide-compact .icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--safran);
+}
+
+.lignes-personnes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  overflow: hidden;
+}
+
+.ligne-personne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  background: var(--braise);
+}
+
+.ligne-personne + .ligne-personne {
+  border-top: 1px solid var(--trait);
+}
+
+.ligne-personne-texte {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.ligne-personne-texte p {
+  margin: 0;
+}
+
+.ligne-personne .badge {
+  justify-self: start;
+}
+
+.ligne-personne .btn {
+  justify-self: end;
+}
+
+@media (min-width: 720px) {
+  .ligne-personne {
+    grid-template-columns: minmax(0, 1fr) 96px auto;
+    gap: 16px;
+  }
+
+  .ligne-personne-texte {
+    grid-column: auto;
+  }
+
+  .ligne-personne .badge {
+    justify-self: center;
+  }
+}
+
+@media (min-width: 900px) {
+  .inscriptions-entete {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .inscriptions-entete > .pile-serree {
+    max-width: 62ch;
+  }
+
+  .inscriptions-reglage {
+    flex: none;
+    align-items: flex-end;
+    padding: 12px 16px;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon);
+    background: var(--braise);
+  }
+
+  .inscriptions-outils {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .grille-ajout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 0.7fr);
+    align-items: end;
+  }
+
+  .bloc-outil > .btn:not(.btn-petit) {
+    align-self: flex-start;
+    min-width: 240px;
+  }
+
+  .liste-entete {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .liste-entete .champ-recherche {
+    flex: 0 1 360px;
+  }
+
+  /* Créditer : la colonne de droite suit la hauteur de la recherche, son attente est discrète */
+  .grille-soldes {
+    align-items: stretch;
+  }
+
+  .soldes-panneau > .vide {
+    flex: 1;
+    justify-content: center;
+    border: 1.5px dashed var(--trait);
+    background: none;
+  }
+}
