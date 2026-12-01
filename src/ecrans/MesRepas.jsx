@@ -23,6 +23,7 @@ import ChiffreAnime from '../composants/ChiffreAnime'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
+import { t } from '../lib/langue'
 
 const MOUVEMENTS_VISIBLES = 3
 
@@ -97,9 +98,9 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
       return
     }
     afficherToast(
-      enAbsence
-        ? `La cantine est prévenue : ${formaterMontant(resultat.rendu)} remis sur ton solde.`
-        : `Repas annulé : ${formaterMontant(resultat.rendu)} remis sur ton solde.`,
+      t(enAbsence ? 'La cantine est prévenue : {montant} remis sur ton solde.' : 'Repas annulé : {montant} remis sur ton solde.', {
+        montant: formaterMontant(resultat.rendu),
+      }),
     )
     charger()
   }
@@ -113,37 +114,37 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
   return (
     <section className="pile mes-repas">
       <div className="pile mes-repas-cote">
-        <h1>Mes repas</h1>
+        <h1>{t('Mes repas')}</h1>
 
         <div className="solde-ligne">
           <Icone nom="portefeuille" className="icone-safran" />
           <p className="solde-ligne-texte">
             <strong><ChiffreAnime valeur={profil.solde} formater={formaterMontant} /></strong>
-            <span className="mention">{nombreRepas} repas à {formaterMontant(prixRepas)}</span>
+            <span className="mention">{t('{nombre} repas à {prix}', { nombre: nombreRepas, prix: formaterMontant(prixRepas) })}</span>
           </p>
           <button type="button" className="btn-recharger" onClick={onRecharger}>
             <Icone nom="telephone" />
-            Recharger
+            {t('Recharger')}
           </button>
         </div>
 
-        <div className="segment" role="tablist" aria-label="Mes repas">
+        <div className="segment" role="tablist" aria-label={t('Mes repas')}>
           <button type="button" role="tab" aria-selected={vue === 'tickets'} className={vue === 'tickets' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('tickets')}>
             <Icone nom="recu" />
-            À venir
+            {t('À venir')}
             {tickets.length > 0 && <span className="segment-pastille">{tickets.length}</span>}
           </button>
           <button type="button" role="tab" aria-selected={vue === 'passes'} className={vue === 'passes' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('passes')}>
             <Icone nom="horloge" />
-            Passés
-            {aNoter > 0 && <span className="segment-pastille" aria-label={`${aNoter} à noter`}>{aNoter}</span>}
+            {t('Passés')}
+            {aNoter > 0 && <span className="segment-pastille" aria-label={t('{nombre} à noter', { nombre: aNoter })}>{aNoter}</span>}
           </button>
         </div>
       </div>
 
       <div className="pile mes-repas-liste">
         {chargement && (
-          <div className="chargement" aria-label="Chargement de tes repas…">
+          <div className="chargement" aria-label={t('Chargement de tes repas…')}>
             <div className="squelette squelette-ticket" />
             <div className="squelette" />
           </div>
@@ -153,7 +154,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
           <div className="alerte alerte-erreur" role="alert">
             <Icone nom="alerte" />
             <div>
-              <strong>Impossible de charger tes repas</strong>
+              <strong>{t('Impossible de charger tes repas')}</strong>
               <p>{erreur}</p>
             </div>
           </div>
@@ -162,9 +163,9 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         {!chargement && !erreur && vue === 'tickets' && tickets.length === 0 && (
           <Vide
             icone="a-table"
-            titre="Aucun repas réservé."
-            texte="Choisis un plat dans la semaine : ton ticket apparaîtra ici."
-            libelleBouton="Voir la semaine"
+            titre={t('Aucun repas réservé.')}
+            texte={t('Choisis un plat dans la semaine : ton ticket apparaîtra ici.')}
+            libelleBouton={t('Voir la semaine')}
             onAction={onVoirMenu}
           />
         )}
@@ -174,16 +175,16 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
             <TicketCompact reservation={reservation} onMontrer={setTicketMontre} />
             {!reservationFermee(reservation.menus.jour) && (
               <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
-                Annuler · récupérer {formaterMontant(reservation.montant)}
+                {t('Annuler · récupérer {montant}', { montant: formaterMontant(reservation.montant) })}
               </button>
             )}
             {absencePossible(reservation.menus.jour) && (
               <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, true)}>
-                Je ne viendrai pas · récupérer {formaterMontant(Math.floor(reservation.montant / 2))}
+                {t('Je ne viendrai pas · récupérer {montant}', { montant: formaterMontant(Math.floor(reservation.montant / 2)) })}
               </button>
             )}
             {reservationFermee(reservation.menus.jour) && !absencePossible(reservation.menus.jour) && (
-              <p className="mention centre">La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.</p>
+              <p className="mention centre">{t('La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.')}</p>
             )}
           </div>
         ))}
@@ -191,9 +192,9 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         {!chargement && !erreur && vue === 'passes' && servis.length === 0 && historique.length === 0 && (
           <Vide
             icone="recu"
-            titre="Pas encore de repas passé"
-            texte="Après ton premier repas, tu pourras le noter ici."
-            libelleBouton="Voir la semaine"
+            titre={t('Pas encore de repas passé')}
+            texte={t('Après ton premier repas, tu pourras le noter ici.')}
+            libelleBouton={t('Voir la semaine')}
             onAction={onVoirMenu}
           />
         )}
@@ -233,12 +234,12 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
         {!chargement && !erreur && vue === 'passes' && mouvements.length > 0 && (
           <>
             <div className="titre-section">
-              <h2>Tes mouvements</h2>
+              <h2>{t('Tes mouvements')}</h2>
             </div>
             <ListeMouvements mouvements={mouvementsAffiches} />
             {mouvements.length > MOUVEMENTS_VISIBLES && (
               <button type="button" className="btn btn-discret" onClick={() => setTousLesMouvements(!tousLesMouvements)}>
-                {tousLesMouvements ? 'Voir moins' : `Voir les ${mouvements.length} mouvements`}
+                {tousLesMouvements ? t('Voir moins') : t('Voir les {nombre} mouvements', { nombre: mouvements.length })}
               </button>
             )}
           </>
@@ -248,18 +249,18 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
       {aAnnuler && (
         <div className="voile">
           <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-annulation">
-            <h2 id="titre-annulation">{enAbsence ? 'Tu ne viendras pas\u00A0?' : 'Annuler ton repas\u00A0?'}</h2>
+            <h2 id="titre-annulation">{enAbsence ? t('Tu ne viendras pas\u00A0?') : t('Annuler ton repas\u00A0?')}</h2>
             <p className="aide">
               {aAnnuler.menus.plat}, {formaterDate(aAnnuler.menus.jour)}.{' '}
               {enAbsence
-                ? `La cuisine a déjà commandé ta portion : tu récupères ${formaterMontant(Math.floor(aAnnuler.montant / 2))}, la moitié du repas.`
-                : `Tu récupères ${formaterMontant(aAnnuler.montant)} tout de suite.`}
+                ? t('La cuisine a déjà commandé ta portion : tu récupères {montant}, la moitié du repas.', { montant: formaterMontant(Math.floor(aAnnuler.montant / 2)) })
+                : t('Tu récupères {montant} tout de suite.', { montant: formaterMontant(aAnnuler.montant) })}
             </p>
             <button type="button" className="btn btn-secondaire" onClick={() => setAAnnuler(null)} disabled={annulationEnCours}>
-              Garder mon repas
+              {t('Garder mon repas')}
             </button>
             <button type="button" className="btn btn-danger" onClick={confirmerAnnulation} disabled={annulationEnCours}>
-              {annulationEnCours ? 'Envoi…' : enAbsence ? 'Oui, prévenir la cantine' : 'Oui, annuler'}
+              {annulationEnCours ? t('Envoi…') : enAbsence ? t('Oui, prévenir la cantine') : t('Oui, annuler')}
             </button>
           </div>
         </div>

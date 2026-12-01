@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Icone from './Icone'
 import { useToucheEchap } from '../lib/useToucheEchap'
+import { t } from '../lib/langue'
 
 function BoutonOnglet({ onglet, estActif, onClick }) {
   return (
@@ -13,7 +14,7 @@ function BoutonOnglet({ onglet, estActif, onClick }) {
       onClick={onClick}
     >
       <Icone nom={onglet.icone} className="onglet-icone" />
-      <span className="onglet-libelle">{onglet.libelle}</span>
+      <span className="onglet-libelle">{t(onglet.libelle)}</span>
     </button>
   )
 }
@@ -34,7 +35,7 @@ export default function BarreOnglets({ onglets, ongletActif, onChoisir, idsPlus 
 
   return (
     <>
-      <nav className="onglets" aria-label="Navigation principale">
+      <nav className="onglets" aria-label={t('Navigation principale')}>
         {visibles.map((onglet) => (
           <BoutonOnglet key={onglet.id} onglet={onglet} estActif={onglet.id === ongletActif} onClick={() => choisir(onglet.id)} />
         ))}
@@ -49,7 +50,7 @@ export default function BarreOnglets({ onglets, ongletActif, onChoisir, idsPlus 
 
       {plusOuvert && (
         <div className="voile" onClick={(e) => e.target === e.currentTarget && setPlusOuvert(false)}>
-          <div className="fenetre-bas pile feuille-plus" role="dialog" aria-modal="true" aria-label="Autres onglets">
+          <div className="fenetre-bas pile feuille-plus" role="dialog" aria-modal="true" aria-label={t('Autres onglets')}>
             {ranges.map((onglet) => (
               <button
                 key={onglet.id}
@@ -59,7 +60,7 @@ export default function BarreOnglets({ onglets, ongletActif, onChoisir, idsPlus 
                 onClick={() => choisir(onglet.id)}
               >
                 <Icone nom={onglet.icone} />
-                <span>{onglet.libelle}</span>
+                <span>{t(onglet.libelle)}</span>
                 <Icone nom="suivant" className="ligne-plus-fleche" />
               </button>
             ))}

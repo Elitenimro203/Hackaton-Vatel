@@ -3,6 +3,7 @@ import { prixPourProfil } from '../lib/menus'
 import { problemeDuPlat } from '../lib/allergenes'
 import { formaterMontant } from '../lib/formatage'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 // etat : 'libre' (on peut réserver), 'reserve' (c'est son repas du jour), 'autre' (il a déjà choisi un autre plat), 'ferme'
 export default function ChoixPlat({ menu, profil, etat = 'libre', onOuvrir }) {
@@ -18,12 +19,12 @@ export default function ChoixPlat({ menu, profil, etat = 'libre', onOuvrir }) {
       </span>
       <span className="choix-plat-texte">
         <span className="nom-plat choix-plat-nom">{menu.plat}</span>
-        {etat === 'reserve' && <span className="mention texte-feuille avec-icone"><Icone nom="coche" />Ton repas du jour</span>}
+        {etat === 'reserve' && <span className="mention texte-feuille avec-icone"><Icone nom="coche" />{t('Ton repas du jour')}</span>}
         {etat !== 'reserve' && probleme && <span className="mention-danger"><Icone nom="alerte" /> {probleme}</span>}
-        {etat !== 'reserve' && !probleme && <span className="mention texte-feuille avec-icone"><Icone nom="bouclier" />Pour toi</span>}
+        {etat !== 'reserve' && !probleme && <span className="mention texte-feuille avec-icone"><Icone nom="bouclier" />{t('Pour toi')}</span>}
       </span>
       {etat === 'ferme' ? (
-        <span className="badge badge-neutre">Fermé</span>
+        <span className="badge badge-neutre">{t('Fermé')}</span>
       ) : (
         <span className="prix texte-safran">{formaterMontant(prixPourProfil(menu, profil))}</span>
       )}

@@ -10,6 +10,7 @@ import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
 import '../parent.css'
+import { t } from '../lib/langue'
 
 function LigneRepas({ repas }) {
   const statut = statutAffiche(repas)
@@ -26,7 +27,7 @@ function LigneRepas({ repas }) {
         <p className="nom-plat nom-plat-ligne">{repas.menus.plat}</p>
         <p className="mention">
           {formaterDate(repas.menus.jour)}
-          {repas.alternative ? ' · plat de remplacement' : ''}
+          {repas.alternative ? t(' · plat de remplacement') : ''}
         </p>
       </div>
       <span className={statut.classe}>{statut.libelle}</span>
@@ -105,14 +106,14 @@ export default function CeQuilMange({ onVoirEnfants }) {
 
   return (
     <section className="pile ce-quil-mange">
-      <h1>Ce qu’il mange</h1>
+      <h1>{t('Ce qu’il mange')}</h1>
       <p className="aide">
-        {enfant ? `Les repas de ${prenomDe(enfant)}, semaine par semaine.` : 'Les repas réservés et servis à vos enfants.'}
+        {enfant ? t('Les repas de {prenom}, semaine par semaine.', { prenom: prenomDe(enfant) }) : t('Les repas réservés et servis à vos enfants.')}
       </p>
 
       {enfants.length > 1 && (
         <fieldset className="groupe-choix">
-          <legend className="libelle-groupe">Quel enfant ?</legend>
+          <legend className="libelle-groupe">{t('Quel enfant ?')}</legend>
           <div className="tuiles-3">
             {enfants.map((candidat) => (
               <label key={candidat.id} className="tuile-paiement">
@@ -131,7 +132,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
       )}
 
       {chargement && (
-        <div className="chargement" aria-label="Chargement des repas…">
+        <div className="chargement" aria-label={t('Chargement des repas…')}>
           <div className="squelette" />
           <div className="squelette squelette-ligne" />
         </div>
@@ -141,7 +142,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
           <div>
-            <strong>Impossible de charger les repas</strong>
+            <strong>{t('Impossible de charger les repas')}</strong>
             <p>{erreur}</p>
           </div>
         </div>
@@ -150,9 +151,9 @@ export default function CeQuilMange({ onVoirEnfants }) {
       {!chargement && !erreur && !enfant && (
         <Vide
           icone="enfants"
-          titre="Aucun enfant lié pour l’instant"
-          texte="Liez le compte élève de votre enfant pour suivre ce qu’il mange."
-          libelleBouton="Lier mon enfant"
+          titre={t('Aucun enfant lié pour l’instant')}
+          texte={t('Liez le compte élève de votre enfant pour suivre ce qu’il mange.')}
+          libelleBouton={t('Lier mon enfant')}
           onAction={onVoirEnfants}
         />
       )}
@@ -160,21 +161,21 @@ export default function CeQuilMange({ onVoirEnfants }) {
       {!chargement && !erreur && enfant && repas.length === 0 && (
         <Vide
           icone="a-table"
-          titre="Aucun repas pour l’instant"
-          texte={`Dès que ${prenomDe(enfant)} réservera un plat, il apparaîtra ici avec sa date.`}
+          titre={t('Aucun repas pour l’instant')}
+          texte={t('Dès que {prenom} réservera un plat, il apparaîtra ici avec sa date.', { prenom: prenomDe(enfant) })}
         />
       )}
 
       {!chargement && !erreur && enfant && repas.length > 0 && (
         <>
           <div className="espace-entre">
-            <span className="badge badge-succes"><Icone nom="a-table" />{nombreServis} servi{nombreServis > 1 ? 's' : ''}</span>
-            <span className="badge badge-attention"><Icone nom="ticket" />{nombreReserves} à venir</span>
+            <span className="badge badge-succes"><Icone nom="a-table" />{t(nombreServis > 1 ? '{nombre} servis' : '{nombre} servi', { nombre: nombreServis })}</span>
+            <span className="badge badge-attention"><Icone nom="ticket" />{t('{nombre} à venir', { nombre: nombreReserves })}</span>
           </div>
           {semaines.map((groupe) => (
-            <section key={groupe.lundi} className="pile-serree groupe-semaine" aria-label={`Semaine du ${formaterPlageSemaine(groupe.lundi)}`}>
+            <section key={groupe.lundi} className="pile-serree groupe-semaine" aria-label={t('Semaine du {semaine}', { semaine: formaterPlageSemaine(groupe.lundi) })}>
               <h2 className="titre-semaine">
-                {groupe.lundi === lundiCourant ? 'Cette semaine' : groupe.lundi > lundiCourant ? 'Semaine prochaine' : formaterPlageSemaine(groupe.lundi)}
+                {groupe.lundi === lundiCourant ? t('Cette semaine') : groupe.lundi > lundiCourant ? t('Semaine prochaine') : formaterPlageSemaine(groupe.lundi)}
               </h2>
               <ul className="liste">
                 {groupe.repas.map((ligne) => (
@@ -185,7 +186,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
           ))}
           {nombreAnnules > 0 && (
             <button type="button" className="btn btn-discret btn-petit lien-annules" onClick={() => setVoirAnnules((valeur) => !valeur)}>
-              {voirAnnules ? 'Masquer les repas annulés' : `Voir ${nombreAnnules} repas annulé${nombreAnnules > 1 ? 's' : ''}`}
+              {voirAnnules ? t('Masquer les repas annulés') : t(nombreAnnules > 1 ? 'Voir {nombre} repas annulés' : 'Voir {nombre} repas annulé', { nombre: nombreAnnules })}
             </button>
           )}
         </>

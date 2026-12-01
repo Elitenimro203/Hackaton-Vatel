@@ -1,5 +1,6 @@
 // Liste des 5 allergènes suivis par la cantine, avec le nom de leur icône (composants/Icone.jsx), et comparaison avec les allergies d'un profil.
 import { libelleRegime, listerAutresAllergies, raisonRegime, raisonRegimeDuMenu, soupconAutreAllergie } from './regimes'
+import { t } from './langue'
 
 export const ALLERGENES = [
   { valeur: 'arachide', icone: 'arachide', libelle: 'Arachide', article: 'de l’arachide' },
@@ -33,7 +34,9 @@ export function reconnaitreAllergene(texte) {
 }
 
 export function trouverAllergene(valeur) {
-  return ALLERGENES.find((allergene) => allergene.valeur === valeur) || { valeur, icone: 'alerte', libelle: valeur, article: valeur.toLowerCase() }
+  const connu = ALLERGENES.find((allergene) => allergene.valeur === valeur)
+  if (!connu) return { valeur, icone: 'alerte', libelle: valeur, article: valeur.toLowerCase() }
+  return { ...connu, libelle: t(connu.libelle), article: t(connu.article) }
 }
 
 // Allergènes du plat qui sont aussi dans les allergies du profil
@@ -48,12 +51,12 @@ export function decrireAllergenes(valeurs) {
 
 // « de l’arachide et du lait » (pour « Ce plat contient … »)
 export function nommerAllergenes(valeurs) {
-  return valeurs.map((valeur) => trouverAllergene(valeur).article).join(' et ')
+  return valeurs.map((valeur) => trouverAllergene(valeur).article).join(` ${t('et')} `)
 }
 
 // « arachide ni lait » (pour « Sans … »)
 export function listerSansAllergenes(valeurs) {
-  return valeurs.map((valeur) => trouverAllergene(valeur).libelle.toLowerCase()).join(' ni ')
+  return valeurs.map((valeur) => trouverAllergene(valeur).libelle.toLowerCase()).join(` ${t('ni')} `)
 }
 
 // Le plat de remplacement du menu, s'il existe, sans allergie du profil et compatible avec son régime
@@ -70,7 +73,7 @@ export function problemeDuPlat(menu, profil) {
   const raison = raisonRegimeDuMenu(menu, profil)
   if (raison) return raison
   const soupcon = soupconAutreAllergie(profil.autre_allergie, menu)
-  return soupcon ? `Peut contenir : ${soupcon}` : null
+  return soupcon ? t('Peut contenir : {aliment}', { aliment: soupcon }) : null
 }
 
 // « Arachide · Kiwi · Végétarien », ou null si rien n'est déclaré

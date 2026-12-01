@@ -2,6 +2,7 @@
 import { formaterMontant } from '../lib/formatage'
 import '../reservation.css'
 import '../recharge.css'
+import { t } from '../lib/langue'
 
 export default function RechargeConfirmee({ recharge, pourParent, libelleRetour, onRetour }) {
   return (
@@ -13,24 +14,24 @@ export default function RechargeConfirmee({ recharge, pourParent, libelleRetour,
       </div>
 
       <div className="centre bloc-succes">
-        <span className="surtitre texte-feuille">Recharge réussie</span>
+        <span className="surtitre texte-feuille">{t('Recharge réussie')}</span>
         <p className="montant-succes">+{formaterMontant(recharge.montant)}</p>
-        <h1>{pourParent ? `${recharge.prenom} peut manger tranquille.` : 'Ton assiette t’attend.'}</h1>
+        <h1>{pourParent ? t('{prenom} peut manger tranquille.', { prenom: recharge.prenom }) : t('Ton assiette t’attend.')}</h1>
       </div>
 
       <ul className="carte liste-repas">
         <li className="carte-ligne">
-          <span className="mention">Nouveau solde</span>
+          <span className="mention">{t('Nouveau solde')}</span>
           <span className="prix texte-feuille">
-            {recharge.nouveauSolde === null ? 'Mis à jour' : formaterMontant(recharge.nouveauSolde)}
+            {recharge.nouveauSolde === null ? t('Mis à jour') : formaterMontant(recharge.nouveauSolde)}
           </span>
         </li>
         <li className="carte-ligne">
-          <span className="mention">Payé avec</span>
+          <span className="mention">{t('Payé avec')}</span>
           <span className="prix">{recharge.operateur}</span>
         </li>
         <li className="carte-ligne">
-          <span className="mention">Numéro</span>
+          <span className="mention">{t('Numéro')}</span>
           <span className="prix">{recharge.numero}</span>
         </li>
       </ul>
@@ -38,7 +39,7 @@ export default function RechargeConfirmee({ recharge, pourParent, libelleRetour,
       <button type="button" className="btn btn-centre" onClick={onRetour}>
         {libelleRetour}
       </button>
-      <p className="mention centre">Simulation de paiement · Aucun débit réel</p>
+      <p className="mention centre">{t('Simulation de paiement · Aucun débit réel')}</p>
     </section>
   )
 }

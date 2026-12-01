@@ -19,6 +19,7 @@ import { formaterMontant, formaterNombre } from '../lib/formatage'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
+import { t } from '../lib/langue'
 
 // Couleur de chaque opérateur (pastille) : repère visuel, comme dans les applis de paiement
 const CLASSES_OPERATEUR = {
@@ -41,11 +42,11 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   // Le bouton Payer reste actif : les erreurs s'affichent sous les champs après un premier essai
   const [essaiPaiement, setEssaiPaiement] = useState(false)
   const champNumero = useRef(null)
-  const prenom = (beneficiaire.nom || '').trim().split(' ')[0] || (pourParent ? 'Votre enfant' : 'Toi')
+  const prenom = (beneficiaire.nom || '').trim().split(' ')[0] || (pourParent ? t('Votre enfant') : t('Toi'))
   const soldeBas = soldeEstBas(beneficiaire.solde)
   const numeroOk = numeroValide(numero)
   const montant = Number(montantSaisi)
-  const erreurMontant = montantSaisi ? verifierMontantRecharge(montant) : 'Tape un montant en chiffres, sans virgule.'
+  const erreurMontant = montantSaisi ? verifierMontantRecharge(montant) : t('Tape un montant en chiffres, sans virgule.')
   const montantAffiche = montantSaisi ? formaterNombre(montant) : ''
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
       afficherToast(resultat.erreur, 'erreur')
       return
     }
-    afficherToast(`${formaterMontant(montant)} ajoutés au solde de ${prenom}.`)
+    afficherToast(t('{montant} ajoutés au solde de {prenom}.', { montant: formaterMontant(montant), prenom }))
     onPayee({ montant, operateur, numero: formaterNumero(numero), nouveauSolde: resultat.nouveauSolde, prenom })
   }
 
@@ -105,17 +106,17 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
           <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
             <span className="avec-icone">
               <Icone nom="retour" />
-              Mes repas
+              {t('Mes repas')}
             </span>
           </button>
         )}
 
         <div className="espace-entre">
-          <span className="surtitre">Recharge Mobile Money</span>
+          <span className="surtitre">{t('Recharge Mobile Money')}</span>
           {paiementSimule ? (
-            <span className="badge badge-neutre"><Icone nom="fiole" />Simulation</span>
+            <span className="badge badge-neutre"><Icone nom="fiole" />{t('Simulation')}</span>
           ) : (
-            <span className="badge badge-succes"><Icone nom="cadenas" />Paiement sécurisé</span>
+            <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
           )}
         </div>
         <h1>{titre}</h1>
@@ -123,12 +124,12 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
         <div className="carte-beneficiaire">
           <span className="surtitre">
-            {pourParent ? 'Solde actuel' : 'Ton solde'} · {beneficiaire.type_usager === 'employe' ? 'Employé' : 'Élève'}
+            {pourParent ? t('Solde actuel') : t('Ton solde')} · {beneficiaire.type_usager === 'employe' ? t('Employé') : t('Élève')}
           </span>
           <p className="nom-solde">{formaterMontant(beneficiaire.solde)}</p>
           <p className="mention">{beneficiaire.nom || prenom}</p>
           {soldeBas && (
-            <p className="solde-bas-texte">{pourParent ? 'Solde bas : rechargez avant demain' : 'Solde bas : recharge avant demain'}</p>
+            <p className="solde-bas-texte">{pourParent ? t('Solde bas : rechargez avant demain') : t('Solde bas : recharge avant demain')}</p>
           )}
         </div>
 
@@ -138,7 +139,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
       <form className="pile" onSubmit={payer}>
         <div className={montantSaisi && erreurMontant ? 'montant-central montant-central-erreur' : 'montant-central'}>
-          <label htmlFor="montant-recharge" className="libelle-groupe">Montant de la recharge</label>
+          <label htmlFor="montant-recharge" className="libelle-groupe">{t('Montant de la recharge')}</label>
           <div className="montant-central-saisie">
             <input
               id="montant-recharge"
@@ -157,9 +158,9 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
           <span className="champ-message" id="aide-montant">
             {montantSaisi && erreurMontant
               ? erreurMontant
-              : `De ${formaterMontant(MONTANT_MIN_RECHARGE)} à ${formaterMontant(MONTANT_MAX_RECHARGE)} par recharge.`}
+              : t('De {min} à {max} par recharge.', { min: formaterMontant(MONTANT_MIN_RECHARGE), max: formaterMontant(MONTANT_MAX_RECHARGE) })}
           </span>
-          <div className="puces-montant" role="group" aria-label="Montants rapides">
+          <div className="puces-montant" role="group" aria-label={t('Montants rapides')}>
             {MONTANTS_RAPIDES.map((valeur) => (
               <button
                 key={valeur}
@@ -176,7 +177,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
         </div>
 
         <fieldset className="groupe-choix">
-          <legend className="libelle-groupe">{pourParent ? 'Choisissez un moyen de paiement' : 'Choisis un moyen de paiement'}</legend>
+          <legend className="libelle-groupe">{pourParent ? t('Choisissez un moyen de paiement') : t('Choisis un moyen de paiement')}</legend>
           <div className="liste-operateurs">
             {OPERATEURS.map((nomOperateur) => (
               <label key={nomOperateur} className="ligne-operateur">
@@ -201,7 +202,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
         </fieldset>
 
         <div className={essaiPaiement && !numeroOk ? 'champ champ-erreur' : 'champ'}>
-          <label htmlFor="numero-mobile-money">Numéro {operateur}</label>
+          <label htmlFor="numero-mobile-money">{t('Numéro {operateur}', { operateur })}</label>
           <input
             id="numero-mobile-money"
             ref={champNumero}
@@ -215,15 +216,15 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
             aria-invalid={essaiPaiement && !numeroOk}
           />
           <span className="champ-message">
-            {essaiPaiement && !numeroOk ? 'Numéro incomplet : il faut 10 chiffres.' : '10 chiffres, sans l’indicatif +225.'}
+            {essaiPaiement && !numeroOk ? t('Numéro incomplet : il faut 10 chiffres.') : t('10 chiffres, sans l’indicatif +225.')}
           </span>
         </div>
 
         <button type="submit" className="btn btn-centre" disabled={paiementEnCours}>
-          {paiementEnCours ? 'Paiement…' : erreurMontant ? 'Payer' : `Payer · ${formaterMontant(montant)}`}
+          {paiementEnCours ? t('Paiement…') : erreurMontant ? t('Payer') : t('Payer · {montant}', { montant: formaterMontant(montant) })}
         </button>
         <p className="mention centre mention-paiement">
-          {paiementSimule ? 'Simulation de paiement · Aucun débit réel' : 'Paiement sécurisé par CinetPay · Le solde est crédité après confirmation'}
+          {paiementSimule ? t('Simulation de paiement · Aucun débit réel') : t('Paiement sécurisé par CinetPay · Le solde est crédité après confirmation')}
         </p>
       </form>
 
@@ -231,13 +232,13 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
         <div className="voile">
           <div className="fenetre-bas fenetre-centre attente-paiement" role="alertdialog" aria-modal="true" aria-labelledby="titre-attente">
             <div className="anneau anneau-grand" aria-hidden="true" />
-            <h2 id="titre-attente">{paiementSimule ? 'Paiement en cours…' : 'Ouverture du paiement…'}</h2>
+            <h2 id="titre-attente">{paiementSimule ? t('Paiement en cours…') : t('Ouverture du paiement…')}</h2>
             <p className="aide">
               {paiementSimule
-                ? `${pourParent ? 'Validez' : 'Valide'} ${formaterMontant(montant)} sur le ${formaterNumero(numero)} avec ${operateur}.`
-                : `${formaterMontant(montant)} avec ${operateur} : la page sécurisée de l’opérateur va s’ouvrir.`}
+                ? t(pourParent ? 'Validez {montant} sur le {numero} avec {operateur}.' : 'Valide {montant} sur le {numero} avec {operateur}.', { montant: formaterMontant(montant), numero: formaterNumero(numero), operateur })
+                : t('{montant} avec {operateur} : la page sécurisée de l’opérateur va s’ouvrir.', { montant: formaterMontant(montant), operateur })}
             </p>
-            {paiementSimule && <span className="badge badge-neutre"><Icone nom="fiole" />Simulation · aucun débit réel</span>}
+            {paiementSimule && <span className="badge badge-neutre"><Icone nom="fiole" />{t('Simulation · aucun débit réel')}</span>}
           </div>
         </div>
       )}

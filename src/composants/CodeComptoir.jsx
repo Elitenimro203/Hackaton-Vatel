@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { formaterCodeRetrait, formaterCreneau } from '../lib/formatage'
 import QrTicket from './QrTicket'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 export default function CodeComptoir({ reservation, prenom, onFermer }) {
   // Écran allumé tant que le code est affiché (Wake Lock), touche Échap pour fermer
@@ -18,16 +19,16 @@ export default function CodeComptoir({ reservation, prenom, onFermer }) {
   }, [onFermer])
 
   return (
-    <div className="code-comptoir" role="dialog" aria-modal="true" aria-label="Code à montrer au comptoir">
-      <button type="button" className="code-comptoir-fermer" onClick={onFermer} aria-label="Fermer">
+    <div className="code-comptoir" role="dialog" aria-modal="true" aria-label={t('Code à montrer au comptoir')}>
+      <button type="button" className="code-comptoir-fermer" onClick={onFermer} aria-label={t('Fermer')}>
         <Icone nom="fermer" />
       </button>
-      <span className="ticket-libelle">Montre cet écran au comptoir</span>
+      <span className="ticket-libelle">{t('Montre cet écran au comptoir')}</span>
       <strong className="code-comptoir-prenom">{prenom}</strong>
       <span className="code-comptoir-plat">{reservation.menus.plat}{reservation.creneau ? ` · ${formaterCreneau(reservation.creneau)}` : ''}</span>
       {reservation.jeton_retrait && <QrTicket jeton={reservation.jeton_retrait} />}
       <strong className="code-comptoir-numero">{formaterCodeRetrait(reservation.code_retrait)}</strong>
-      <span className="ticket-secours">Pas de réseau ? Donne simplement ce code.</span>
+      <span className="ticket-secours">{t('Pas de réseau ? Donne simplement ce code.')}</span>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { initiales, prenomAffiche } from '../lib/formatage'
 import FenetreCompte from './FenetreCompte'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 export default function EnTete({ profil, afficherToast }) {
   const [compteOuvert, setCompteOuvert] = useState(false)
@@ -22,10 +23,10 @@ export default function EnTete({ profil, afficherToast }) {
           onClick={() => setCompteOuvert(true)}
           aria-haspopup="dialog"
           aria-expanded={compteOuvert}
-          aria-label={`Mon compte${prenom ? ` : ${prenom}` : ''}`}
+          aria-label={prenom ? t('Mon compte : {prenom}', { prenom }) : t('Mon compte')}
         >
           <span className="entete-avatar" aria-hidden="true">{initiales(profil.nom)}</span>
-          <span className="entete-prenom-texte">{prenom || 'Compte'}</span>
+          <span className="entete-prenom-texte">{prenom || t('Compte')}</span>
         </button>
       )}
       {compteOuvert && <FenetreCompte profil={profil} afficherToast={afficherToast} onFermer={fermer} />}

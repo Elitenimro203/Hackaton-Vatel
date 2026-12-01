@@ -2,6 +2,7 @@
 import { formaterAttente, formaterCreneau } from '../lib/formatage'
 import Icone from './Icone'
 import '../file-attente.css'
+import { t } from '../lib/langue'
 
 const BADGES = {
   calme: { icone: 'feuille', texte: 'Calme', classe: 'creneau-badge creneau-badge-calme' },
@@ -14,8 +15,8 @@ export default function ChoixCreneau({ creneaux, creneauChoisi, onChoisir }) {
   return (
     <section className="choix-creneau" aria-labelledby="titre-creneau">
       <div className="espace-entre">
-        <h2 id="titre-creneau" className="carte-titre">Ton heure de passage</h2>
-        <span className="mention avec-icone">Glisse<Icone nom="fleche-droite" /></span>
+        <h2 id="titre-creneau" className="carte-titre">{t('Ton heure de passage')}</h2>
+        <span className="mention avec-icone">{t('Glisse')}<Icone nom="fleche-droite" /></span>
       </div>
 
       <div className="creneaux" role="radiogroup" aria-labelledby="titre-creneau">
@@ -32,20 +33,20 @@ export default function ChoixCreneau({ creneaux, creneauChoisi, onChoisir }) {
               disabled={creneau.complet}
               onClick={() => onChoisir(creneau.creneau)}
             >
-              <span className={badgeCreneau ? badgeCreneau.classe : 'creneau-badge'}>{badgeCreneau && <Icone nom={badgeCreneau.icone} />}{badgeCreneau?.texte}</span>
+              <span className={badgeCreneau ? badgeCreneau.classe : 'creneau-badge'}>{badgeCreneau && <Icone nom={badgeCreneau.icone} />}{badgeCreneau && t(badgeCreneau.texte)}</span>
               <span className="creneau-case">
                 <strong className="creneau-heure">{formaterCreneau(creneau.creneau)}</strong>
-                <span className="creneau-attente">{creneau.complet ? 'Complet' : formaterAttente(creneau.attente)}</span>
+                <span className="creneau-attente">{creneau.complet ? t('Complet') : formaterAttente(creneau.attente)}</span>
               </span>
             </button>
           )
         })}
       </div>
 
-      {choisi?.badge === 'calme' && <p className="phrase-creneau">Créneau calme : ton plat t’attend, chaud, sans file.</p>}
+      {choisi?.badge === 'calme' && <p className="phrase-creneau">{t('Créneau calme : ton plat t’attend, chaud, sans file.')}</p>}
       {choisi && choisi.badge !== 'calme' && (
         <p className="mention">
-          Attente prévue {formaterAttente(choisi.attente)} à {formaterCreneau(choisi.creneau)}. Un créneau calme t’évite la file.
+          {t('Attente prévue {attente} à {heure}. Un créneau calme t’évite la file.', { attente: formaterAttente(choisi.attente), heure: formaterCreneau(choisi.creneau) })}
         </p>
       )}
     </section>

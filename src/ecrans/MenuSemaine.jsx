@@ -17,6 +17,7 @@ import Icone from '../composants/Icone'
 import '../menus.css'
 import NavigationSemaine from '../composants/NavigationSemaine'
 import Vide from '../composants/Vide'
+import { t } from '../lib/langue'
 
 // Pastille sous le jour : vert si au moins un plat lui va, rouge si aucun
 function classeDuJour(plats, estActif, profil, fermee) {
@@ -101,17 +102,17 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
   }
 
   function phraseDuJour() {
-    if (idReserve) return 'Ton repas est réservé. Annule-le dans Mes repas pour changer de plat.'
-    if (fermee) return 'Réservations fermées pour ce jour (la veille à 18 h).'
-    return `${plats.length} plats au choix. Réserve la veille à 18 h au plus tard.`
+    if (idReserve) return t('Ton repas est réservé. Annule-le dans Mes repas pour changer de plat.')
+    if (fermee) return t('Réservations fermées pour ce jour (la veille à 18 h).')
+    return t('{nombre} plats au choix. Réserve la veille à 18 h au plus tard.', { nombre: plats.length })
   }
 
   return (
     <section className="pile">
-      <h1>À chaque jour, son bonheur.</h1>
+      <h1>{t('À chaque jour, son bonheur.')}</h1>
       <NavigationSemaine lundi={lundi} onChanger={changerSemaine} classeTitre="texte-safran" />
 
-      <div className="jours" role="group" aria-label="Jours de la semaine">
+      <div className="jours" role="group" aria-label={t('Jours de la semaine')}>
         {joursSemaine.map((jour) => (
           <button
             key={jour}
@@ -128,7 +129,7 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
       </div>
 
       {chargement && (
-        <div className="chargement" aria-label="Chargement du menu…">
+        <div className="chargement" aria-label={t('Chargement du menu…')}>
           <div className="squelette squelette-ligne" />
           <div className="squelette" />
           <div className="squelette" />
@@ -139,7 +140,7 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
           <div>
-            <strong>Impossible de charger le menu</strong>
+            <strong>{t('Impossible de charger le menu')}</strong>
             <p>{erreur}</p>
           </div>
         </div>
@@ -148,9 +149,9 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
       {!chargement && !erreur && plats.length === 0 && (
         <Vide
           icone="calendrier"
-          titre="Pas encore de menu ce jour-là"
-          texte="La cantine prépare la suite. Regarde un autre jour."
-          libelleBouton={jourChoisi === lundi ? undefined : 'Voir lundi'}
+          titre={t('Pas encore de menu ce jour-là')}
+          texte={t('La cantine prépare la suite. Regarde un autre jour.')}
+          libelleBouton={jourChoisi === lundi ? undefined : t('Voir lundi')}
           onAction={() => setJourChoisi(lundi)}
         />
       )}
@@ -171,7 +172,7 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
 
           {idReserve && (
             <button type="button" className="btn" onClick={onVoirReservations}>
-              Voir mon ticket
+              {t('Voir mon ticket')}
             </button>
           )}
         </>

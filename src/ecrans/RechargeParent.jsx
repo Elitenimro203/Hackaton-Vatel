@@ -10,6 +10,7 @@ import RechargeConfirmee from './RechargeConfirmee'
 import Icone from '../composants/Icone'
 import BlocReplie from '../composants/BlocReplie'
 import '../recharge.css'
+import { t } from '../lib/langue'
 
 export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEnfants }) {
   const [enfants, setEnfants] = useState([])
@@ -54,14 +55,14 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
   }
 
   if (recharge) {
-    return <RechargeConfirmee recharge={recharge} pourParent libelleRetour="Retour à l’espace parent" onRetour={terminer} />
+    return <RechargeConfirmee recharge={recharge} pourParent libelleRetour={t('Retour à l’espace parent')} onRetour={terminer} />
   }
 
   if (chargement) {
     return (
       <section className="pile">
-        <h1>Recharger</h1>
-        <div className="chargement" aria-label="Chargement de vos enfants…">
+        <h1>{t('Recharger')}</h1>
+        <div className="chargement" aria-label={t('Chargement de vos enfants…')}>
           <div className="squelette" />
           <div className="squelette squelette-ligne" />
         </div>
@@ -72,11 +73,11 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
   if (erreur) {
     return (
       <section className="pile">
-        <h1>Recharger</h1>
+        <h1>{t('Recharger')}</h1>
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
           <div>
-            <strong>Impossible de charger vos enfants</strong>
+            <strong>{t('Impossible de charger vos enfants')}</strong>
             <p>{erreur}</p>
           </div>
         </div>
@@ -87,12 +88,12 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
   if (!enfant) {
     return (
       <section className="pile">
-        <h1>Recharger</h1>
+        <h1>{t('Recharger')}</h1>
         <Vide
           icone="carte-bancaire"
-          titre="Aucun enfant à recharger"
-          texte="Liez d’abord le compte CantiJuste de votre enfant pour recharger son solde."
-          libelleBouton="Lier mon enfant"
+          titre={t('Aucun enfant à recharger')}
+          texte={t('Liez d’abord le compte CantiJuste de votre enfant pour recharger son solde.')}
+          libelleBouton={t('Lier mon enfant')}
           onAction={onVoirEnfants}
         />
       </section>
@@ -101,7 +102,7 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
 
   const selecteur = enfants.length > 1 && (
     <fieldset className="groupe-choix">
-      <legend className="libelle-groupe">Pour quel enfant ?</legend>
+      <legend className="libelle-groupe">{t('Pour quel enfant ?')}</legend>
       <div className="tuiles-3">
         {enfants.map((candidat) => (
           <label key={candidat.id} className="tuile-paiement">
@@ -112,7 +113,7 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
               checked={candidat.id === enfant.id}
               onChange={() => setIdEnfant(candidat.id)}
             />
-            {(candidat.nom || 'Enfant').trim().split(' ')[0]}
+            {(candidat.nom || t('Enfant')).trim().split(' ')[0]}
           </label>
         ))}
       </div>
@@ -123,11 +124,11 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
   const derniersMouvements = (
     <BlocReplie
       carte
-      titre="Ses derniers mouvements"
-      resume={mouvements.length === 0 ? 'Aucun pour l’instant' : `${mouvements.length} mouvement${mouvements.length > 1 ? 's' : ''}`}
+      titre={t('Ses derniers mouvements')}
+      resume={mouvements.length === 0 ? t('Aucun pour l’instant') : `${mouvements.length} mouvement${mouvements.length > 1 ? 's' : ''}`}
     >
       {mouvements.length === 0 ? (
-        <p className="aide">Les recharges et les repas apparaîtront ici.</p>
+        <p className="aide">{t('Les recharges et les repas apparaîtront ici.')}</p>
       ) : (
         <ListeMouvements mouvements={mouvements} />
       )}

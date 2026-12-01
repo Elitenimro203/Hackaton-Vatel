@@ -15,6 +15,7 @@ import ChoixCreneau from '../composants/ChoixCreneau'
 import BarreCommande from '../composants/BarreCommande'
 import Icone from '../composants/Icone'
 import '../reservation.css'
+import { t } from '../lib/langue'
 
 const DUREE_VERIFICATION = 900
 
@@ -23,9 +24,10 @@ const problemeLibre = (allergie, menu) => Boolean(soupconAutreAllergie(allergie,
 // La formule autour du plat : « Avec ton plat : carottes râpées, papaye et bissap. »
 function decrireAccompagnements(menu) {
   const morceaux = [menu.entree, menu.dessert, menu.boisson].filter(Boolean).map((texte) => texte.toLowerCase())
-  if (morceaux.length === 0) return 'Préparé ce matin par la cantine.'
+  if (morceaux.length === 0) return t('Préparé ce matin par la cantine.')
   const fin = morceaux.pop()
-  return `Avec ton plat : ${morceaux.length > 0 ? `${morceaux.join(', ')} et ${fin}` : fin}.`
+  const liste = morceaux.length > 0 ? t('{debut} et {fin}', { debut: morceaux.join(', '), fin }) : fin
+  return t('Avec ton plat : {liste}.', { liste })
 }
 
 // Le menu tel qu'il a été réservé : avec le nom et la photo du plat de remplacement si besoin
@@ -107,10 +109,10 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
 
     setRisquesFenetre(null)
     vibrer()
-    if (alerteAllergie) afficherToast('C’est réservé. Ton parent a été prévenu.')
-    else if (alternative) afficherToast(`C’est réservé : ${menu.plat_alternatif}.`)
-    else if (creneauChoisi) afficherToast(`C’est réservé ! Passe à ${formaterCreneau(creneauChoisi)}.`)
-    else afficherToast(`C’est réservé ! ${formaterMontant(prix)} débités de ton solde.`)
+    if (alerteAllergie) afficherToast(t('C’est réservé. Ton parent a été prévenu.'))
+    else if (alternative) afficherToast(t('C’est réservé : {plat}.', { plat: menu.plat_alternatif }))
+    else if (creneauChoisi) afficherToast(t('C’est réservé ! Passe à {heure}.', { heure: formaterCreneau(creneauChoisi) }))
+    else afficherToast(t('C’est réservé ! {montant} débités de ton solde.', { montant: formaterMontant(prix) }))
     onReserve(menuReserve(menu, alternative))
   }
 
@@ -120,20 +122,20 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
   }
 
   function texteBouton() {
-    if (envoiEnCours) return 'Réservation…'
-    if (fermee) return 'Réservations fermées'
-    if (soldeInsuffisant) return 'Solde insuffisant'
-    if (risques.length > 0 && avecAlternative) return 'Trouver mon alternative'
-    if (proposerRemplacement) return 'Prendre le remplacement'
-    return 'Je réserve'
+    if (envoiEnCours) return t('Réservation…')
+    if (fermee) return t('Réservations fermées')
+    if (soldeInsuffisant) return t('Solde insuffisant')
+    if (risques.length > 0 && avecAlternative) return t('Trouver mon alternative')
+    if (proposerRemplacement) return t('Prendre le remplacement')
+    return t('Je réserve')
   }
 
   // Ce que dit la barre du bas, au-dessus du bouton
   function detailBarre() {
-    if (fermee) return 'On réserve au plus tard la veille à 18 h.'
-    if (soldeInsuffisant) return `Ton solde : ${formaterMontant(profil.solde)}`
-    if (creneauChoisi) return `Passage à ${formaterCreneau(creneauChoisi)}`
-    return `Reste ${formaterMontant(profil.solde - prix)} sur ton solde`
+    if (fermee) return t('On réserve au plus tard la veille à 18 h.')
+    if (soldeInsuffisant) return t('Ton solde : {montant}', { montant: formaterMontant(profil.solde) })
+    if (creneauChoisi) return t('Passage à {heure}', { heure: formaterCreneau(creneauChoisi) })
+    return t('Reste {montant} sur ton solde', { montant: formaterMontant(profil.solde - prix) })
   }
 
   return (
@@ -141,11 +143,11 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
       <div className="plat-vedette fiche-photo">
         {menu.photo_url && <img className="plat-vedette-photo vt-photo-fiche" src={menu.photo_url} alt={menu.plat} fetchPriority="high" decoding="async" />}
         <div className="plat-vedette-haut">
-          <button type="button" className="btn-retour" onClick={onRetour} aria-label="Retour au menu">
+          <button type="button" className="btn-retour" onClick={onRetour} aria-label={t('Retour au menu')}>
             <Icone nom="retour" />
           </button>
           <span className="surtitre fiche-surtitre">{formaterDateCourte(menu.jour)}</span>
-          <span className="pastille-solde" aria-label="Ton solde">
+          <span className="pastille-solde" aria-label={t('Ton solde')}>
             <Icone nom="portefeuille" />
             {formaterMontant(profil.solde)}
           </span>
@@ -164,15 +166,15 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         {verificationEnCours && (
           <div className="verdict" role="status">
             <span className="anneau" aria-hidden="true" />
-            <p className="verdict-texte">Analyse de ton profil…</p>
+            <p className="verdict-texte">{t('Analyse de ton profil…')}</p>
           </div>
         )}
 
         {!verificationEnCours && risques.length === 0 && !raisonRegime && (
           <div className="verdict verdict-ok" role="status">
             <Icone nom="bouclier" />
-            <p className="verdict-texte">{resumeProfil ? 'Bon pour toi : profil vérifié' : 'Aucune allergie déclarée'}</p>
-            <button type="button" className="btn-lien" onClick={onModifierProfil}>Modifier</button>
+            <p className="verdict-texte">{resumeProfil ? t('Bon pour toi : profil vérifié') : t('Aucune allergie déclarée')}</p>
+            <button type="button" className="btn-lien" onClick={onModifierProfil}>{t('Modifier')}</button>
           </div>
         )}
 
@@ -181,11 +183,11 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
             <Icone nom="alerte" className="verif-icone" />
             <div>
               <p className="verif-titre">
-                {regimeEstPersonnel(regime) ? `À vérifier : ${libelleRegime(regime).toLowerCase()}` : `Hors de ton régime ${libelleRegime(regime).toLowerCase()}`}
+                {t(regimeEstPersonnel(regime) ? 'À vérifier : {regime}' : 'Hors de ton régime {regime}', { regime: libelleRegime(regime).toLowerCase() })}
               </p>
               <p className="verif-texte">
-                {regimeEstPersonnel(regime) ? 'Le nom du plat le laisse penser, demande à la cantine' : raisonRegime}.{' '}
-                {avecAlternative ? `Le plat de remplacement te va : ${menu.plat_alternatif}.` : 'Pas de remplacement ce jour-là.'}
+                {regimeEstPersonnel(regime) ? t('Le nom du plat le laisse penser, demande à la cantine') : raisonRegime}.{' '}
+                {avecAlternative ? t('Le plat de remplacement te va : {plat}.', { plat: menu.plat_alternatif }) : t('Pas de remplacement ce jour-là.')}
               </p>
             </div>
           </div>
@@ -195,9 +197,9 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
           <div className="verif verif-danger" role="alert">
             <Icone nom="alerte" className="verif-icone" />
             <div>
-              <p className="verif-titre">Contient {nommerAllergenes(risques)}</p>
+              <p className="verif-titre">{t('Contient {allergenes}', { allergenes: nommerAllergenes(risques) })}</p>
               <p className="verif-texte">
-                {avecAlternative ? 'Un plat de remplacement t’attend.' : 'C’est noté dans ton profil. Choisis plutôt un autre plat du jour.'}
+                {avecAlternative ? t('Un plat de remplacement t’attend.') : t('C’est noté dans ton profil. Choisis plutôt un autre plat du jour.')}
               </p>
             </div>
           </div>
@@ -206,7 +208,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
         <div className="rangee-pastilles">
           <span className="pastille-mini"><Icone nom="horloge" />{HORAIRE_SERVICE}</span>
-          <span className="pastille-mini"><Icone nom="flamme" />Fait ce matin</span>
+          <span className="pastille-mini"><Icone nom="flamme" />{t('Fait ce matin')}</span>
         </div>
 
       <BadgesAllergenes allergenes={menu.allergenes} allergiesProfil={allergies} />
@@ -215,8 +217,8 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         <div className="alerte alerte-attention" role="alert">
           <Icone nom="carte-bancaire" />
           <div>
-            <strong>Il te manque {formaterMontant(prix - profil.solde)}</strong>
-            <p>Recharge ton solde ou demande à ton parent, puis reviens réserver.</p>
+            <strong>{t('Il te manque {montant}', { montant: formaterMontant(prix - profil.solde) })}</strong>
+            <p>{t('Recharge ton solde ou demande à ton parent, puis reviens réserver.')}</p>
           </div>
         </div>
       )}
@@ -227,7 +229,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
 
       {proposerRemplacement && !fermee && !soldeInsuffisant && (
         <button type="button" className="btn btn-discret" onClick={() => reserver()} disabled={envoiEnCours || verificationEnCours}>
-          Réserver ce plat quand même
+          {t('Réserver ce plat quand même')}
         </button>
       )}
 

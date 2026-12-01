@@ -9,6 +9,7 @@ import BandeauSoldeBas from '../composants/BandeauSoldeBas'
 import MesEnfants from './MesEnfants'
 import RechargeParent from './RechargeParent'
 import CeQuilMange from './CeQuilMange'
+import { t } from '../lib/langue'
 
 const ONGLETS = [
   { id: 'enfants', icone: 'enfants', libelle: 'Mes enfants' },
@@ -51,7 +52,7 @@ export default function Parent({ afficherToast }) {
       {afficherBandeaux && enfantsSoldeBas.map((enfant) => (
         <BandeauSoldeBas
           key={enfant.id}
-          titre="Solde bas : rechargez avant demain"
+          titre={t('Solde bas : rechargez avant demain')}
           detail={`${prenomDe(enfant)} · ${formaterMontant(enfant.solde)}`}
           onRecharger={() => rechargerEnfant(enfant.id)}
         />

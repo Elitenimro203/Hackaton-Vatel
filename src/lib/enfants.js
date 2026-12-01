@@ -2,6 +2,7 @@
 import { supabase } from './supabaseClient'
 import { traduireErreur } from './authentification'
 import { avecNomPropre, prenomAffiche } from './formatage'
+import { t } from './langue'
 
 // Profils élèves visibles par le parent connecté : uniquement ses enfants liés
 export async function chargerEnfants() {
@@ -61,7 +62,7 @@ export async function chargerMesParents() {
 export async function delierEnfant(idEnfant) {
   const { data, error } = await supabase.from('liens_parent').delete().eq('eleve_id', idEnfant).select('eleve_id')
   if (error) return traduireErreur(error)
-  return data && data.length > 0 ? null : 'Cet enfant n’est pas lié à votre compte.'
+  return data && data.length > 0 ? null : t('Cet enfant n’est pas lié à votre compte.')
 }
 
 // Prénom affiché dans les cartes et les bandeaux (« awa koné » → « Awa »)

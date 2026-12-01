@@ -1,4 +1,5 @@
 // Régimes alimentaires du profil (proposés ou écrits à la main) et ce que contient un plat : dit si un plat convient (même règle que conflit_regime en SQL).
+import { t } from './langue'
 
 export const REGIMES = [
   { valeur: 'aucun', icone: 'a-table', libelle: 'Pas de régime', detail: 'Je mange de tout' },
@@ -30,7 +31,8 @@ export function trouverRegime(valeur) {
     const libelle = valeur.trim()
     return { valeur, icone: 'feuille', libelle: libelle.charAt(0).toUpperCase() + libelle.slice(1), detail: '' }
   }
-  return REGIMES.find((regime) => regime.valeur === valeur) || REGIMES[0]
+  const regime = REGIMES.find((propose) => propose.valeur === valeur) || REGIMES[0]
+  return { ...regime, libelle: t(regime.libelle), detail: t(regime.detail) }
 }
 
 export function libelleRegime(valeur) {
@@ -39,11 +41,11 @@ export function libelleRegime(valeur) {
 
 // Pourquoi le plat ne convient pas au régime (« Contient du porc »), ou null s'il convient
 export function raisonRegime(regime, contenu = [], allergenes = []) {
-  if (regime === 'vegetarien' && contenu.includes('porc')) return 'Contient du porc'
-  if (regime === 'vegetarien' && contenu.includes('viande')) return 'Contient de la viande'
-  if (regime === 'vegetarien' && allergenes.includes('poisson')) return 'Contient du poisson'
-  if ((regime === 'sans_porc' || regime === 'halal') && contenu.includes('porc')) return 'Contient du porc'
-  if (regime === 'halal' && contenu.includes('non_halal')) return 'Viande non halal'
+  if (regime === 'vegetarien' && contenu.includes('porc')) return t('Contient du porc')
+  if (regime === 'vegetarien' && contenu.includes('viande')) return t('Contient de la viande')
+  if (regime === 'vegetarien' && allergenes.includes('poisson')) return t('Contient du poisson')
+  if ((regime === 'sans_porc' || regime === 'halal') && contenu.includes('porc')) return t('Contient du porc')
+  if (regime === 'halal' && contenu.includes('non_halal')) return t('Viande non halal')
   return null
 }
 

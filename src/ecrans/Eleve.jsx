@@ -15,6 +15,7 @@ import RechargeConfirmee from './RechargeConfirmee'
 import { soldeEstBas } from '../lib/recharges'
 import { formaterMontant } from '../lib/formatage'
 import { changerEcran } from '../lib/transitions'
+import { t } from '../lib/langue'
 
 const ONGLETS = [
   { id: 'table', icone: 'a-table', libelle: 'À table' },
@@ -75,7 +76,7 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
   if (rechargeReussie) {
     return (
       <>
-        <RechargeConfirmee recharge={rechargeReussie} libelleRetour="Voir mes repas" onRetour={() => choisirOnglet('repas')} />
+        <RechargeConfirmee recharge={rechargeReussie} libelleRetour={t('Voir mes repas')} onRetour={() => choisirOnglet('repas')} />
         <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} />
       </>
     )
@@ -86,7 +87,7 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
       <>
         <RechargeMobileMoney
           beneficiaire={profil}
-          titre="Recharger mon solde"
+          titre={t('Recharger mon solde')}
           afficherToast={afficherToast}
           onRetour={() => setRechargeOuverte(false)}
           onPayee={terminerRecharge}
@@ -125,7 +126,7 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
     <>
       {soldeEstBas(profil.solde) && (
         <BandeauSoldeBas
-          titre="Solde bas : recharge avant demain"
+          titre={t('Solde bas : recharge avant demain')}
           detail={`Il te reste ${formaterMontant(profil.solde)}`}
           onRecharger={ouvrirRecharge}
         />
@@ -156,9 +157,9 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
       {ongletActif === 'profil' && (
         <section className="pile profil-eleve">
           <div className="pile">
-            <span className="surtitre">Ta carte cantine</span>
-            <h1>Ta carte, toujours sur toi.</h1>
-            <p className="aide">Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.</p>
+            <span className="surtitre">{t('Ta carte cantine')}</span>
+            <h1>{t('Ta carte, toujours sur toi.')}</h1>
+            <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
             <CarteCantine profil={profil} />
           </div>
 

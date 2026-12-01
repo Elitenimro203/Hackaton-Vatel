@@ -18,6 +18,7 @@ import BlocReplie from '../composants/BlocReplie'
 import '../allergies.css'
 import '../recharge.css'
 import '../parent.css'
+import { t } from '../lib/langue'
 
 // Ajout d'un enfant : le code à 6 caractères créé par l'enfant dans son Profil (valable 24 h, un seul usage)
 function FormulaireCodeEnfant({ afficherToast, onLie }) {
@@ -37,7 +38,7 @@ function FormulaireCodeEnfant({ afficherToast, onLie }) {
       setErreurCode(erreur)
       return
     }
-    afficherToast('C’est fait : vous suivez maintenant votre enfant.')
+    afficherToast(t('C’est fait : vous suivez maintenant votre enfant.'))
     setCode('')
     onLie()
   }
@@ -47,20 +48,20 @@ function FormulaireCodeEnfant({ afficherToast, onLie }) {
       <ol className="etapes-code">
         <li>
           <span className="etape-numero">1</span>
-          <span>Sur le téléphone de votre enfant, ouvrez <strong>Profil</strong>.</span>
+          <span>{t('Sur le téléphone de votre enfant, ouvrez')} <strong>{t('Profil')}</strong>.</span>
         </li>
         <li>
           <span className="etape-numero">2</span>
-          <span>Touchez <strong>Créer mon code</strong> dans « Ta famille sur CantiJuste ».</span>
+          <span>{t('Touchez')} <strong>{t('Créer mon code')}</strong> {t('dans « Ta famille sur CantiJuste ».')}</span>
         </li>
         <li>
           <span className="etape-numero">3</span>
-          <span>Saisissez ici les 6 caractères affichés.</span>
+          <span>{t('Saisissez ici les 6 caractères affichés.')}</span>
         </li>
       </ol>
 
       <div className={erreurCode ? 'champ champ-erreur' : 'champ'}>
-        <label htmlFor="code-enfant">Code de votre enfant</label>
+        <label htmlFor="code-enfant">{t('Code de votre enfant')}</label>
         <input
           id="code-enfant"
           className="champ-code"
@@ -69,7 +70,7 @@ function FormulaireCodeEnfant({ afficherToast, onLie }) {
           autoCapitalize="characters"
           autoComplete="one-time-code"
           spellCheck="false"
-          placeholder="ABC · 234"
+          placeholder={t('ABC · 234')}
           value={formaterCodeParent(code)}
           onChange={(e) => {
             setCode(nettoyerCodeParent(e.target.value))
@@ -79,12 +80,12 @@ function FormulaireCodeEnfant({ afficherToast, onLie }) {
           aria-describedby="aide-code-enfant"
         />
         <span className="champ-message" id="aide-code-enfant">
-          {erreurCode || 'Valable 24 h. Sans ce code, personne ne peut suivre votre enfant.'}
+          {erreurCode || t('Valable 24 h. Sans ce code, personne ne peut suivre votre enfant.')}
         </span>
       </div>
 
       <button type="submit" className="btn" disabled={!complet || envoiEnCours}>
-        {envoiEnCours ? 'Vérification…' : 'Ajouter mon enfant'}
+        {envoiEnCours ? t('Vérification…') : t('Ajouter mon enfant')}
       </button>
     </form>
   )
@@ -103,12 +104,12 @@ function FenetreAjoutEnfant({ afficherToast, onLie, onFermer }) {
     <div className="voile" onClick={(e) => e.target === e.currentTarget && onFermer()}>
       <div className="fenetre-bas pile" role="dialog" aria-modal="true" aria-labelledby="titre-ajout-enfant">
         <div className="espace-entre">
-          <span className="surtitre">Espace parent</span>
-          <button type="button" className="btn-icone btn-fermer" onClick={onFermer} aria-label="Fermer">
+          <span className="surtitre">{t('Espace parent')}</span>
+          <button type="button" className="btn-icone btn-fermer" onClick={onFermer} aria-label={t('Fermer')}>
             <Icone nom="fermer" />
           </button>
         </div>
-        <h2 id="titre-ajout-enfant">Ajouter un enfant</h2>
+        <h2 id="titre-ajout-enfant">{t('Ajouter un enfant')}</h2>
         <FormulaireCodeEnfant afficherToast={afficherToast} onLie={onLie} />
       </div>
     </div>
@@ -126,7 +127,7 @@ function CarteAlerte({ alerte, afficherToast, onLue }) {
       afficherToast(erreur, 'erreur')
       return
     }
-    afficherToast('Alerte marquée comme lue.')
+    afficherToast(t('Alerte marquée comme lue.'))
     onLue()
   }
 
@@ -135,12 +136,12 @@ function CarteAlerte({ alerte, afficherToast, onLue }) {
       <Icone nom="alerte" />
       <div className="pile-serree">
         <strong>
-          {decrireAllergenes(alerte.allergenes)} · {alerte.menus ? formaterDate(alerte.menus.jour) : 'repas réservé'}
+          {decrireAllergenes(alerte.allergenes)} · {alerte.menus ? formaterDate(alerte.menus.jour) : t('repas réservé')}
         </strong>
         <p>{alerte.message}</p>
-        <p className="mention">Reçue le {formaterDateHeure(alerte.cree_le)}</p>
+        <p className="mention">{t('Reçue le {date}', { date: formaterDateHeure(alerte.cree_le) })}</p>
         <button type="button" className="btn btn-discret btn-petit" onClick={marquerLue} disabled={envoiEnCours}>
-          {envoiEnCours ? 'Envoi…' : 'Marquer comme lue'}
+          {envoiEnCours ? t('Envoi…') : t('Marquer comme lue')}
         </button>
       </div>
     </div>
@@ -178,22 +179,24 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
     <article className={soldeBas ? 'carte pile carte-enfant carte-enfant-alerte' : 'carte pile carte-enfant'}>
       <div className="espace-entre">
         <h2 className="carte-titre carte-titre-enfant">{enfant.nom || prenom}</h2>
-        <span className="badge badge-neutre">{enfant.type_usager === 'employe' ? 'Employé' : 'Élève'}</span>
+        <span className="badge badge-neutre">{enfant.type_usager === 'employe' ? t('Employé') : t('Élève')}</span>
       </div>
 
       <AujourdhuiEnfant repas={repas} prenom={prenom} chargement={chargementRepas} />
 
       <div className="solde-ligne solde-ligne-enfant">
         <p className="solde-ligne-texte">
-          <span className="surtitre">Solde</span>
+          <span className="surtitre">{t('Solde')}</span>
           <strong><ChiffreAnime valeur={enfant.solde} formater={formaterMontant} /></strong>
           <span className={soldeBas ? 'mention mention-safran' : 'mention'}>
-            {soldeBas ? `Moins de ${formaterMontant(SEUIL_SOLDE_BAS)} : rechargez` : `${Math.floor(enfant.solde / prixRepas)} repas`}
+            {soldeBas
+              ? t('Moins de {montant} : rechargez', { montant: formaterMontant(SEUIL_SOLDE_BAS) })
+              : t('{nombre} repas', { nombre: Math.floor(enfant.solde / prixRepas) })}
           </span>
         </p>
         <button type="button" className="btn-recharger" onClick={() => onRecharger(enfant.id)}>
           <Icone nom="carte-bancaire" />
-          Recharger
+          {t('Recharger')}
         </button>
       </div>
 
@@ -204,16 +207,16 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
       <p className="ligne-profil-enfant">
         <Icone nom="bouclier" />
         <span>
-          {resumeProfil ? `Allergies et régime : ${resumeProfil}` : 'Aucune allergie déclarée'}
-          {alertesNonLues.length === 0 && <span className="mention"> · aucune alerte</span>}
+          {resumeProfil ? t('Allergies et régime : {profil}', { profil: resumeProfil }) : t('Aucune allergie déclarée')}
+          {alertesNonLues.length === 0 && <span className="mention"> {t('· aucune alerte')}</span>}
         </span>
       </p>
 
-      <BlocReplie titre="Carte cantine et profil alimentaire" resume="Allergies, carte, délier">
+      <BlocReplie titre={t('Carte cantine et profil alimentaire')} resume={t('Allergies, carte, délier')}>
         <CarteCantine profil={enfant} />
         <CarteProfilAlimentaire eleve={enfant} afficherToast={afficherToast} onEnregistre={onModifie} pourParent />
         <button type="button" className="btn btn-danger btn-petit btn-delier" onClick={() => onDelier(enfant)}>
-          Délier ce compte
+          {t('Délier ce compte')}
         </button>
       </BlocReplie>
     </article>
@@ -270,7 +273,7 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
       afficherToast(erreurDelier, 'erreur')
       return
     }
-    afficherToast(`${prenom} n’est plus lié à votre compte.`)
+    afficherToast(t('{prenom} n’est plus lié à votre compte.', { prenom }))
     charger()
     onLiensModifies()
   }
@@ -278,12 +281,12 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
   return (
     <section className="pile mes-enfants">
       <span className="surtitre">
-        Espace parent{enfants.length === 1 ? ` · pour ${prenomDe(enfants[0])}` : ''}
+        {enfants.length === 1 ? t('Espace parent · pour {prenom}', { prenom: prenomDe(enfants[0]) }) : t('Espace parent')}
       </span>
-      <h1>Bien manger, l’esprit léger.</h1>
+      <h1>{t('Bien manger, l’esprit léger.')}</h1>
 
       {chargement && (
-        <div className="chargement" aria-label="Chargement de vos enfants…">
+        <div className="chargement" aria-label={t('Chargement de vos enfants…')}>
           <div className="squelette" />
           <div className="squelette squelette-ligne" />
         </div>
@@ -293,7 +296,7 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
           <div>
-            <strong>Impossible de charger vos enfants</strong>
+            <strong>{t('Impossible de charger vos enfants')}</strong>
             <p>{erreur}</p>
           </div>
         </div>
@@ -304,8 +307,8 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
           <span className="invitation-parent-icone" aria-hidden="true">
             <Icone nom="enfants" />
           </span>
-          <h2 className="carte-titre">Suivez les repas de votre enfant</h2>
-          <p className="aide">Son solde, ce qu’il mange et une alerte en cas d’allergie. Il vous suffit du code qu’il crée sur son téléphone.</p>
+          <h2 className="carte-titre">{t('Suivez les repas de votre enfant')}</h2>
+          <p className="aide">{t('Son solde, ce qu’il mange et une alerte en cas d’allergie. Il vous suffit du code qu’il crée sur son téléphone.')}</p>
           <FormulaireCodeEnfant afficherToast={afficherToast} onLie={apresLien} />
         </div>
       )}
@@ -328,8 +331,8 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
             <Icone nom="plus" />
           </span>
           <span className="tuile-ajout-texte">
-            <strong>Ajouter un enfant</strong>
-            <span className="mention">Avec le code créé sur son téléphone</span>
+            <strong>{t('Ajouter un enfant')}</strong>
+            <span className="mention">{t('Avec le code créé sur son téléphone')}</span>
           </span>
           <Icone nom="suivant" className="tuile-ajout-fleche" />
         </button>
@@ -340,16 +343,15 @@ export default function MesEnfants({ afficherToast, onRecharger, onLiensModifies
       {aDelier && (
         <div className="voile">
           <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-delier">
-            <h2 id="titre-delier">Délier {prenomDe(aDelier)}&nbsp;?</h2>
+            <h2 id="titre-delier">{t('Délier {prenom}\u00A0?', { prenom: prenomDe(aDelier) })}</h2>
             <p className="aide">
-              Vous ne verrez plus son solde, ses repas ni ses alertes. Son compte et son solde restent intacts : vous pourrez le
-              lier à nouveau avec un nouveau code créé sur son téléphone.
+              {t('Vous ne verrez plus son solde, ses repas ni ses alertes. Son compte et son solde restent intacts : vous pourrez le lier à nouveau avec un nouveau code créé sur son téléphone.')}
             </p>
             <button type="button" className="btn btn-secondaire" onClick={() => setADelier(null)} disabled={delierEnCours}>
-              Garder le lien
+              {t('Garder le lien')}
             </button>
             <button type="button" className="btn btn-danger" onClick={confirmerDelier} disabled={delierEnCours}>
-              {delierEnCours ? 'Envoi…' : 'Oui, délier'}
+              {delierEnCours ? t('Envoi…') : t('Oui, délier')}
             </button>
           </div>
         </div>

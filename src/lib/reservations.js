@@ -1,5 +1,6 @@
 // Appels Supabase des réservations de l'élève : lecture (RLS), réservation par reserver() (plat du jour ou de remplacement, créneau de passage) et annulation.
 import { supabase } from './supabaseClient'
+import { t } from './langue'
 import { traduireErreur } from './authentification'
 import { ajouterJours, dateDuJour } from './formatage'
 import { SERVICE } from './etablissement'
@@ -15,7 +16,8 @@ export const STATUTS_RESERVATION = {
 // Badge d'une réservation : un repas réservé dont le jour est passé n'a pas été retiré au comptoir
 export function statutAffiche(reservation) {
   const jourPasse = reservation.menus?.jour < dateDuJour()
-  return STATUTS_RESERVATION[reservation.statut === 'reservee' && jourPasse ? 'non_retire' : reservation.statut]
+  const statut = STATUTS_RESERVATION[reservation.statut === 'reservee' && jourPasse ? 'non_retire' : reservation.statut]
+  return statut && { ...statut, libelle: t(statut.libelle) }
 }
 
 // Réservations actives de l'élève entre deux jours : se lance en même temps que les menus (pas besoin de leurs id)

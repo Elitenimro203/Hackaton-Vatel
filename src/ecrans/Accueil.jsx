@@ -4,9 +4,11 @@ import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } 
 import FormulaireConnexion from '../composants/FormulaireConnexion'
 import FormulaireMotDePasseOublie from '../composants/FormulaireMotDePasseOublie'
 import Icone from '../composants/Icone'
+import ChoixLangue from '../composants/ChoixLangue'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
 import { MODE_DEMO, NOM_ETABLISSEMENT } from '../lib/etablissement'
 import { VERSION_APPLI } from '../lib/version'
+import { t } from '../lib/langue'
 
 const ATOUTS = [
   { icone: 'pousse', texte: 'Moins de gaspillage' },
@@ -27,7 +29,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
   useEffect(() => {
     if (lienRecuperationExpire()) {
       setVue('oubli')
-      afficherToast('Ce lien a expiré. Demande un nouveau lien.', 'erreur')
+      afficherToast(t('Ce lien a expiré. Demande un nouveau lien.'), 'erreur')
     }
   }, [afficherToast])
 
@@ -35,7 +37,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
     setRoleDemoEnCours(compte.role)
     const message = await seConnecter(compte.email, MOT_DE_PASSE_DEMO)
     setRoleDemoEnCours(null)
-    if (message) afficherToast(`Compte ${compte.libelle} indisponible : ${message}`, 'erreur')
+    if (message) afficherToast(t('Compte {compte} indisponible : {message}', { compte: t(compte.libelle), message }), 'erreur')
   }
 
   const occupe = connexionEnCours || roleDemoEnCours !== null
@@ -43,12 +45,13 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
   return (
     <main className="page page-connexion">
       <section className="hero hero-connexion">
-        <img className="hero-photo" src="/photos/accueil.jpg" alt="Poisson braisé, attiéké et sauce pimentée" />
+        <ChoixLangue compact />
+        <img className="hero-photo" src="/photos/accueil.jpg" alt={t('Poisson braisé, attiéké et sauce pimentée')} />
         <div className="logo">
           Canti<em>Juste</em>
           <span className="surtitre">{NOM_ETABLISSEMENT}</span>
         </div>
-        <h1 className="hero-accroche">Le bon repas, pour la bonne personne, en bonne quantité.</h1>
+        <h1 className="hero-accroche">{t('Le bon repas, pour la bonne personne, en bonne quantité.')}</h1>
       </section>
 
       <div className="connexion-colonne">
@@ -71,8 +74,8 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         {MODE_DEMO && (
           <section className="demo-rapide pile-serree">
             <div className="espace-entre">
-              <span className="surtitre">Essayer en un clic</span>
-              <span className="mention">Comptes de démo, sans mot de passe à taper</span>
+              <span className="surtitre">{t('Essayer en un clic')}</span>
+              <span className="mention">{t('Comptes de démo, sans mot de passe à taper')}</span>
             </div>
             <div className="demo-grille">
               {COMPTES_DEMO.map((compte) => (
@@ -85,7 +88,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
                   title={compte.email}
                 >
                   <Icone nom={ICONES_DEMO[compte.role]} />
-                  {roleDemoEnCours === compte.role ? '…' : compte.libelle}
+                  {roleDemoEnCours === compte.role ? t('…') : t(compte.libelle)}
                 </button>
               ))}
             </div>
@@ -96,7 +99,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
           {ATOUTS.map((atout) => (
             <li key={atout.texte} className="atout-mini">
               <Icone nom={atout.icone} />
-              {atout.texte}
+              {t(atout.texte)}
             </li>
           ))}
         </ul>
@@ -104,7 +107,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
         <footer className="pied-page">
           CantiJuste · {NOM_ETABLISSEMENT} ·{' '}
           <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
-            Confidentialité
+            {t('Confidentialité')}
           </button>
           <span className="version-appli">{VERSION_APPLI}</span>
         </footer>

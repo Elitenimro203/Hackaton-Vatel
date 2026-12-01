@@ -7476,3 +7476,29 @@ body:has(.barre-commande) .toast {
   font-size: 0.875rem;
 }
 
+
+/* =====================================================================
+   62. CHOIX DE LA LANGUE (FRANÇAIS / ENGLISH)
+   .choix-langue          deux boutons du segment, dans le panneau Mon compte
+   .choix-langue-compact  « FR | EN » en haut à droite de la photo d'accueil
+   ===================================================================== */
+.choix-langue-compact {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  grid-template-columns: repeat(2, 48px);
+  background: var(--braise-voile);
+  backdrop-filter: blur(8px);
+}
+
+.choix-langue-compact .segment-option {
+  min-height: 44px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.compte-langue {
+  display: grid;
+  gap: 8px;
+}
