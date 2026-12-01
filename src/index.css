@@ -6820,3 +6820,42 @@ body:has(.barre-commande) .toast {
     background: none;
   }
 }
+
+/* =========================================================
+   54. TRÈS GRAND ÉCRAN (1440 px et plus)
+   Le contenu admin occupait 1320 px collés à gauche, avec un grand vide à droite :
+   il prend maintenant la largeur disponible (jusqu'à 1600 px), centré.
+   Les pages élève, parent et cantine passent à 1360 px.
+   ========================================================= */
+@media (min-width: 1440px) {
+  .admin-contenu {
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .page-large {
+    max-width: 1360px;
+  }
+}
+
+/* Stocks : la liste « En stock » prend toute la largeur (la pile serrée la collait à gauche), en colonnes sur PC */
+.pilotage .pile-serree > .liste-ingredients {
+  align-self: stretch;
+}
+
+@media (min-width: 900px) {
+  .pilotage .liste-ingredients {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    column-gap: 40px;
+  }
+
+  .pilotage .ligne-ingredient {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 160px) auto;
+  }
+
+  .pilotage .ligne-ingredient {
+    border-top: 0;
+    border-bottom: 1px solid var(--trait);
+  }
+}
