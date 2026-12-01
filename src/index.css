@@ -6603,7 +6603,7 @@ body:has(.barre-commande) .toast {
    .champ-recherche       recherche avec loupe
    .vide-compact          liste vide sur une ligne, sans grand espace
    .lignes-personnes / .ligne-personne   ligne pleine largeur : nom et e-mail, badge, action à droite
-   .soldes-panneau        colonne de droite de « Créditer un compte »
+   .soldes-panneau        colonne de droite du « Crédit exceptionnel »
    ========================================================= */
 .inscriptions-entete {
   display: flex;

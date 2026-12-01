@@ -167,6 +167,11 @@ export function formaterMoisPrecedent(jourIso) {
   return lireJour(dernierJourDuMoisPrecedent).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })
 }
 
+// '2026-12-01' → « décembre » : mois en cours, dans les phrases du tableau de bord
+export function formaterMois(jourIso) {
+  return lireJour(jourIso).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })
+}
+
 // '12:30:00' → « 12 h 30 » : heure d'un créneau de passage
 export function formaterCreneau(heure) {
   const [heures, minutes] = heure.split(':')
