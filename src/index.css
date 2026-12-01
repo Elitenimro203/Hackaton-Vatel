@@ -6603,7 +6603,7 @@ body:has(.barre-commande) .toast {
    .champ-recherche       recherche avec loupe
    .vide-compact          liste vide sur une ligne, sans grand espace
    .lignes-personnes / .ligne-personne   ligne pleine largeur : nom et e-mail, badge, action à droite
-   .soldes-panneau        colonne de droite de « Créditer un compte »
+   .soldes-panneau        colonne de droite du « Crédit exceptionnel »
    ========================================================= */
 .inscriptions-entete {
   display: flex;
@@ -6915,6 +6915,312 @@ body:has(.barre-commande) .toast {
     max-width: none;
   }
 }
+
+/* =========================================================
+   56. PARENT : AUJOURD'HUI ET SEMAINE EN PASTILLES
+   .aujourdhui-enfant     repas du jour (plat, passage, servi) en tête de la carte enfant
+   .semaine-pastilles     lundi à vendredi : servi (vert), réservé (safran), pas retiré (barré), rien (vide)
+   .groupe-semaine        Ce qu'il mange : repas groupés par semaine, annulés repliés
+   ========================================================= */
+.aujourdhui-enfant {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--carte-2);
+}
+
+.aujourdhui-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.aujourdhui-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--trait);
+  color: var(--creme-3);
+}
+
+.aujourdhui-servi .aujourdhui-icone {
+  background: var(--feuille-fond);
+  color: var(--feuille);
+}
+
+.aujourdhui-reserve .aujourdhui-icone {
+  background: var(--safran-fond);
+  color: var(--safran);
+}
+
+.aujourdhui-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.aujourdhui-texte strong {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.semaine-pastilles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pastille-jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--creme-3);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.pastille-jour-rond {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px dashed var(--creme-3);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pastille-jour-rond svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pastille-servi .pastille-jour-rond {
+  border: 0;
+  background: var(--feuille);
+  color: var(--braise);
+}
+
+.pastille-reserve .pastille-jour-rond {
+  border: 1.5px solid var(--safran);
+  background: var(--safran-fond);
+  color: var(--safran);
+}
+
+.pastille-manque .pastille-jour-rond {
+  border-style: solid;
+  text-decoration: line-through;
+}
+
+.pastille-aujourdhui .pastille-jour-nom {
+  color: var(--creme);
+  font-weight: 700;
+}
+
+/* .pile-serree (allergies.css, chargé après) aligne à gauche : on étire la liste sur toute la largeur */
+.ce-quil-mange .groupe-semaine {
+  align-items: stretch;
+}
+
+.titre-semaine {
+  margin: 8px 0 0;
+  color: var(--creme-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lien-annules {
+  align-self: center;
+}
+
+/* =========================================================
+   57. RECHARGE FAÇON APPLI DE PAIEMENT
+   .montant-central      grand montant éditable au centre, puces rapides dessous
+   .liste-operateurs     opérateurs en lignes (pastille de couleur, nom, coche)
+   ========================================================= */
+:root {
+  --operateur-wave: #1DC3F0;
+  --operateur-orange: #FF7900;
+  --operateur-mtn: #FFCB05;
+}
+
+.montant-central {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border-radius: var(--rayon);
+  background: var(--carte);
+  text-align: center;
+}
+
+.montant-central-saisie {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.montant-central-saisie input {
+  /* Le champ prend la largeur du montant tapé (navigateurs récents) ; sinon l'attribut size sert de repli */
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 8ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--creme);
+  font-family: var(--police-plat);
+  font-size: 48px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  caret-color: var(--safran);
+}
+
+.montant-central-saisie input:focus {
+  outline: none;
+}
+
+.montant-central-saisie:focus-within {
+  border-radius: 12px;
+  box-shadow: 0 2px 0 var(--safran);
+}
+
+.montant-central-unite {
+  color: var(--creme-3);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.montant-central-erreur .montant-central-saisie input,
+.montant-central-erreur .champ-message {
+  color: var(--alerte);
+}
+
+.puces-montant {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.puce-montant {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte-2);
+  color: var(--creme);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.25s var(--rebond);
+}
+
+.puce-montant:active {
+  transform: scale(0.95);
+}
+
+.puce-montant.actif {
+  border-color: var(--safran);
+  background: var(--safran);
+  color: var(--braise);
+}
+
+.liste-operateurs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ligne-operateur {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--carte);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.ligne-operateur input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ligne-operateur:has(input:checked) {
+  border-color: var(--safran);
+  background: var(--carte-2);
+}
+
+.ligne-operateur:has(input:focus-visible) {
+  outline: 2px solid var(--safran);
+  outline-offset: 2px;
+}
+
+.pastille-operateur {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--braise);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.operateur-wave { background: var(--operateur-wave); }
+.operateur-orange { background: var(--operateur-orange); }
+.operateur-mtn { background: var(--operateur-mtn); }
+
+.ligne-operateur-nom {
+  flex: 1;
+  font-weight: 700;
+}
+
+.ligne-operateur-coche {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--creme-3);
+  border-radius: 50%;
+  color: transparent;
+}
+
+.ligne-operateur-coche svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ligne-operateur:has(input:checked) .ligne-operateur-coche {
+  border-color: var(--safran);
+  background: var(--safran);
+  color: var(--braise);
 
 /* =========================================================
    58. RETOUR À CHAQUE ACTION

@@ -37,6 +37,9 @@ function garderResume(cle, valeur) {
 
 export default function Insights({ afficherToast }) {
   const [idPeriode, setIdPeriode] = useState('7')
+  // Sans avis sur 7 jours, on ouvre une seule fois sur 4 semaines (jamais un écran à 0) ; un choix de l'admin fait foi
+  const choixManuel = useRef(false)
+  const [basculeAuto, setBasculeAuto] = useState(false)
   const periode = PERIODES.find((option) => option.id === idPeriode)
   const { debut, fin } = bornesPeriode(periode.jours)
 
@@ -58,11 +61,16 @@ export default function Insights({ afficherToast }) {
     const [resultatStats, resultatRevue, resultatThemes] = await Promise.all([chargerStats(debut, fin), chargerFileRevue(30), chargerThemes()])
     setListeThemes(resultatThemes.themes)
     setStats(resultatStats.stats)
+    if (!choixManuel.current && idPeriode === '7' && resultatStats.stats && resultatStats.stats.avis_total === 0) {
+      choixManuel.current = true
+      setBasculeAuto(true)
+      setIdPeriode('28')
+    }
     setRevue({ codages: resultatRevue.codages, total: resultatRevue.total })
     setErreur(resultatStats.erreur || resultatRevue.erreur)
     setMiseAJour(new Date())
     setChargement(false)
-  }, [debut, fin])
+  }, [debut, fin, idPeriode])
 
   useEffect(() => {
     setChargement(true)
@@ -165,13 +173,18 @@ export default function Insights({ afficherToast }) {
             type="button"
             className={option.id === idPeriode ? 'pilule-periode actif' : 'pilule-periode'}
             aria-pressed={option.id === idPeriode}
-            onClick={() => setIdPeriode(option.id)}
+            onClick={() => {
+              choixManuel.current = true
+              setBasculeAuto(false)
+              setIdPeriode(option.id)
+            }}
             disabled={progres !== null}
           >
             {option.libelle}
           </button>
         ))}
       </div>
+      {basculeAuto && <p className="mention">Aucun avis ces 7 derniers jours : voici les 4 dernières semaines.</p>}
 
       {chargement && (
         <div className="chargement" aria-label="Chargement des avis…">
