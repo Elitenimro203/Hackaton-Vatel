@@ -6915,3 +6915,133 @@ body:has(.barre-commande) .toast {
     max-width: none;
   }
 }
+
+/* =========================================================
+   56. PARENT : AUJOURD'HUI ET SEMAINE EN PASTILLES
+   .aujourdhui-enfant     repas du jour (plat, passage, servi) en tête de la carte enfant
+   .semaine-pastilles     lundi à vendredi : servi (vert), réservé (safran), pas retiré (barré), rien (vide)
+   .groupe-semaine        Ce qu'il mange : repas groupés par semaine, annulés repliés
+   ========================================================= */
+.aujourdhui-enfant {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--carte-2);
+}
+
+.aujourdhui-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.aujourdhui-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--trait);
+  color: var(--creme-3);
+}
+
+.aujourdhui-servi .aujourdhui-icone {
+  background: var(--feuille-fond);
+  color: var(--feuille);
+}
+
+.aujourdhui-reserve .aujourdhui-icone {
+  background: var(--safran-fond);
+  color: var(--safran);
+}
+
+.aujourdhui-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.aujourdhui-texte strong {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.semaine-pastilles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pastille-jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--creme-3);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.pastille-jour-rond {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px dashed var(--creme-3);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pastille-jour-rond svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pastille-servi .pastille-jour-rond {
+  border: 0;
+  background: var(--feuille);
+  color: var(--braise);
+}
+
+.pastille-reserve .pastille-jour-rond {
+  border: 1.5px solid var(--safran);
+  background: var(--safran-fond);
+  color: var(--safran);
+}
+
+.pastille-manque .pastille-jour-rond {
+  border-style: solid;
+  text-decoration: line-through;
+}
+
+.pastille-aujourdhui .pastille-jour-nom {
+  color: var(--creme);
+  font-weight: 700;
+}
+
+/* .pile-serree (allergies.css, chargé après) aligne à gauche : on étire la liste sur toute la largeur */
+.ce-quil-mange .groupe-semaine {
+  align-items: stretch;
+}
+
+.titre-semaine {
+  margin: 8px 0 0;
+  color: var(--creme-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lien-annules {
+  align-self: center;
+}
