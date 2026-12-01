@@ -8,6 +8,7 @@ import CarteAllergiesDuJour from '../composants/CarteAllergiesDuJour'
 import ListeConvives from '../composants/ListeConvives'
 import Vide from '../composants/Vide'
 import '../commandes.css'
+import { MOTS } from '../lib/etablissement'
 
 export default function Convives() {
   const aujourdhui = dateDuJour()
@@ -41,7 +42,7 @@ export default function Convives() {
           <Vide
             icone="a-table"
             titre="Aucune réservation aujourd’hui"
-            texte="Les élèves réservent jusqu’à la veille 18 h. La liste et les allergies à surveiller s’afficheront ici."
+            texte={`Les ${MOTS.convives} réservent jusqu’à la veille 18 h. La liste et les allergies à surveiller s’afficheront ici.`}
           />
         </div>
       ) : (

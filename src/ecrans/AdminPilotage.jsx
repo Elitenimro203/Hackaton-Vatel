@@ -25,6 +25,7 @@ import AdminInscriptions from './AdminInscriptions'
 import AdminComptabilite from './AdminComptabilite'
 import Icone from '../composants/Icone'
 import '../pilotage.css'
+import { MOTS, RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
 const CLE_MEMOIRE = 'admin-pilotage'
@@ -52,7 +53,7 @@ function LigneEvolution({ evolution, aujourdhui }) {
 
 // Trois vues pour ne pas tout empiler : le tableau de bord d'abord, la gestion à part
 const VUES = [
-  { id: 'tableau', libelle: 'Aperçu', titre: 'Du goût. Moins de pertes.', aide: 'Chaque réservation compte. Voici l’impact de la cantine ce mois-ci.' },
+  { id: 'tableau', libelle: 'Aperçu', titre: 'Du goût. Moins de pertes.', aide: `Chaque réservation compte. Voici l’impact ${RESTAURANT_PERSONNEL ? 'du restaurant' : 'de la cantine'} ce mois-ci.` },
   { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Choisissez qui peut s’inscrire. Les parents rechargent eux-mêmes ; ici, seulement les espèces et les corrections.' },
   { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport de service et la comptabilité, prêts pour Excel.' },
 ]
@@ -204,7 +205,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                     réservés mais <strong>jamais retirés</strong> ce mois : {formaterPourcent(chiffres.taux_gaspillage)}, plus que les {chiffres.surplus_sans_resa ?? 15} % qu’une cantine sans réservation jette déjà.
                   </p>
                   <LigneEvolution evolution={chiffres.evolution_pertes} aujourdhui={aujourdhui} />
-                  <p className="mention">Piste : rappelez aux élèves le bouton « Je ne viendrai pas ».</p>
+                  <p className="mention">Piste : rappelez aux {MOTS.convives} le bouton « Je ne viendrai pas ».</p>
                 </div>
               )}
 
@@ -289,7 +290,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
           <section className="carte pile" aria-labelledby="titre-rapport">
             <h2 id="titre-rapport" className="titre-pilotage">Le rapport du mois.</h2>
             <p className="aide">
-              Jour par jour : plat, réservés, servis, non venus, recettes en FCFA et note des élèves. Un fichier prêt pour Excel.
+              Jour par jour : plat, réservés, servis, non venus, recettes en FCFA et note des {MOTS.convives}. Un fichier prêt pour Excel.
             </p>
             <button type="button" className="btn btn-secondaire" onClick={exporterRapport} disabled={exportEnCours}>
               <span className="avec-icone">

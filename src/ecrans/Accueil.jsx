@@ -1,4 +1,4 @@
-// Page d'accueil avant connexion : photo et accroche, carte de connexion (ou mot de passe oublié), comptes de démo (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
+// Page d'accueil avant connexion : photo et accroche, carte de connexion (ou mot de passe oublié), comptes de démo et choix école / restaurant du personnel (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
 import { useEffect, useState } from 'react'
 import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } from '../lib/authentification'
 import FormulaireConnexion from '../composants/FormulaireConnexion'
@@ -6,7 +6,7 @@ import FormulaireMotDePasseOublie from '../composants/FormulaireMotDePasseOublie
 import Icone from '../composants/Icone'
 import ChoixLangue from '../composants/ChoixLangue'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
-import { MODE_DEMO, NOM_ETABLISSEMENT } from '../lib/etablissement'
+import { MODE_DEMO, NOM_ETABLISSEMENT, RESTAURANT_PERSONNEL, changerVitrineDemo } from '../lib/etablissement'
 import { VERSION_APPLI } from '../lib/version'
 import { t } from '../lib/langue'
 
@@ -17,6 +17,18 @@ const ATOUTS = [
 ]
 
 const ICONES_DEMO = { eleve: 'profil', parent: 'enfants', cantine: 'service', admin: 'pilotage' }
+
+// Au restaurant du personnel, pas d'espace parent, et l'élève de démo devient un collaborateur
+const COMPTES_A_AFFICHER = RESTAURANT_PERSONNEL
+  ? COMPTES_DEMO.filter((compte) => compte.role !== 'parent').map((compte) =>
+      compte.role === 'eleve' ? { ...compte, libelle: 'Collaborateur' } : compte,
+    )
+  : COMPTES_DEMO
+
+const VITRINES_DEMO = [
+  { id: 'ecole', libelle: 'École' },
+  { id: 'personnel', libelle: 'Restaurant du personnel' },
+]
 
 export default function Accueil({ onCreerCompte, afficherToast }) {
   const [vue, setVue] = useState('connexion')
@@ -77,8 +89,26 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
               <span className="surtitre">{t('Essayer en un clic')}</span>
               <span className="mention">{t('Comptes de démo, sans mot de passe à taper')}</span>
             </div>
-            <div className="demo-grille">
-              {COMPTES_DEMO.map((compte) => (
+            <div className="segment segment-vitrine" role="radiogroup" aria-label={t('Type de restaurant de la démo')}>
+              {VITRINES_DEMO.map((vitrine) => {
+                const choisie = (vitrine.id === 'personnel') === RESTAURANT_PERSONNEL
+                return (
+                  <button
+                    key={vitrine.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={choisie}
+                    className={choisie ? 'segment-option actif' : 'segment-option'}
+                    onClick={() => !choisie && changerVitrineDemo(vitrine.id)}
+                    disabled={occupe}
+                  >
+                    {t(vitrine.libelle)}
+                  </button>
+                )
+              })}
+            </div>
+            <div className={RESTAURANT_PERSONNEL ? 'demo-grille demo-grille-3' : 'demo-grille'}>
+              {COMPTES_A_AFFICHER.map((compte) => (
                 <button
                   key={compte.role}
                   type="button"

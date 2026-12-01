@@ -1,5 +1,6 @@
 // Mise en forme des montants (« 1 000 F », « 684 000 FCFA ») et des dates (« lundi 23 novembre », en anglais si choisi).
 import { localeCourante, t } from './langue'
+import { RESTAURANT_PERSONNEL } from './etablissement'
 
 const ESPACE_INSECABLE = '\u00A0'
 const FUSEAU_CANTINE = 'Africa/Abidjan'
@@ -19,11 +20,18 @@ export function initiales(nom) {
   return mots.slice(0, 2).map((mot) => mot.charAt(0).toUpperCase()).join('') || '?'
 }
 
-const LIBELLES_PROFIL = { eleve: 'Élève', employe: 'Employé', parent: 'Parent', admin: 'Admin', cantine: 'Cantine' }
+const LIBELLES_PROFIL = { parent: 'Parent', admin: 'Admin', cantine: 'Cantine' }
 
-// Libellé du profil affiché sous le nom : Élève, Employé, Parent, Cantine ou Admin
+// Tarif d'un convive : Élève ou Employé à l'école, Collaborateur partout au restaurant du personnel
+export function libelleTypeUsager(typeUsager) {
+  if (RESTAURANT_PERSONNEL) return t('Collaborateur')
+  return t(typeUsager === 'employe' ? 'Employé' : 'Élève')
+}
+
+// Libellé du profil affiché sous le nom : Élève, Employé (ou Collaborateur), Parent, Cantine ou Admin
 export function libelleDuProfil(profil) {
-  return t(LIBELLES_PROFIL[profil.role === 'eleve' ? profil.type_usager : profil.role] || '')
+  if (profil.role === 'eleve') return libelleTypeUsager(profil.type_usager)
+  return t(LIBELLES_PROFIL[profil.role] || '')
 }
 
 // Nom propre avec majuscules (« bakayoko sania » → « Bakayoko Sania », « kouadio-assi » → « Kouadio-Assi »)

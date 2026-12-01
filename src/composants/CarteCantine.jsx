@@ -4,7 +4,7 @@ import { soldeEstBas } from '../lib/recharges'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { chargerTicketDuJour } from '../lib/reservations'
 import { useTempsReel } from '../lib/useTempsReel'
-import { formaterCodeRetrait, formaterCreneau, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
+import { formaterCodeRetrait, formaterCreneau, formaterMontant, HORAIRE_SERVICE, libelleTypeUsager } from '../lib/formatage'
 import Icone from './Icone'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 import { t } from '../lib/langue'
@@ -64,7 +64,7 @@ export default function CarteCantine({ profil }) {
             <strong className="carte-cantine-nom">{profil.nom || t('Convive')}</strong>
           </div>
           <div className="carte-cantine-statut">
-            <span className="carte-cantine-pastille">{estEmploye ? t('Employé') : t('Élève')}</span>
+            <span className="carte-cantine-pastille">{libelleTypeUsager(profil.type_usager)}</span>
             <span className="carte-cantine-numero">{numeroDeCarte(profil.id)}</span>
           </div>
         </footer>

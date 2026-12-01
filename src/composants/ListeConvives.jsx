@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { formaterCodeRetrait } from '../lib/formatage'
 import Vide from './Vide'
 import Icone from './Icone'
+import { MOTS } from '../lib/etablissement'
 
 // Statut technique → mot français et couleur de la pastille
 const STATUTS = {
@@ -37,14 +38,14 @@ export default function ListeConvives({ commandes, peutServir, codeEnCours, onSe
         <Vide
           icone="a-table"
           titre="Aucune réservation pour ce service"
-          texte="Les élèves réservent jusqu’à la veille 18 h. Vérifie que le menu est en ligne."
+          texte={`Les ${MOTS.convives} réservent jusqu’à la veille 18 h. Vérifie que le menu est en ligne.`}
           libelleBouton={onVoirMenus ? 'Voir les menus' : undefined}
           onAction={onVoirMenus}
         />
       ) : (
         <div>
           <div className="convive-entetes" aria-hidden="true">
-            <span>Élève</span>
+            <span>{MOTS.Convive}</span>
             <span>Plat</span>
             <span>Retrait</span>
             <span>Statut</span>
@@ -57,7 +58,7 @@ export default function ListeConvives({ commandes, peutServir, codeEnCours, onSe
               const envoiEnCours = codeEnCours === commande.code_retrait
               return (
                 <li key={commande.reservation_id} className="convive">
-                  <strong className="convive-nom">{commande.nom || 'Élève sans nom'}</strong>
+                  <strong className="convive-nom">{commande.nom || `${MOTS.Convive} sans nom`}</strong>
                   <span className="convive-plat">{commande.plat}</span>
                   <span className="code-retrait convive-code">{formaterCodeRetrait(commande.code_retrait)}</span>
                   <span className={statut.classe}>{statut.libelle}</span>

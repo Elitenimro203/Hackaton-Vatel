@@ -24,6 +24,7 @@ import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
 import { t } from '../lib/langue'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 const MOUVEMENTS_VISIBLES = 3
 
@@ -98,7 +99,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
       return
     }
     afficherToast(
-      t(enAbsence ? 'La cantine est prévenue : {montant} remis sur ton solde.' : 'Repas annulé : {montant} remis sur ton solde.', {
+      t(enAbsence ? (RESTAURANT_PERSONNEL ? 'Le restaurant est prévenu : {montant} remis sur ton solde.' : 'La cantine est prévenue : {montant} remis sur ton solde.') : 'Repas annulé : {montant} remis sur ton solde.', {
         montant: formaterMontant(resultat.rendu),
       }),
     )
@@ -260,7 +261,7 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
               {t('Garder mon repas')}
             </button>
             <button type="button" className="btn btn-danger" onClick={confirmerAnnulation} disabled={annulationEnCours}>
-              {annulationEnCours ? t('Envoi…') : enAbsence ? t('Oui, prévenir la cantine') : t('Oui, annuler')}
+              {annulationEnCours ? t('Envoi…') : enAbsence ? t(RESTAURANT_PERSONNEL ? 'Oui, prévenir le restaurant' : 'Oui, prévenir la cantine') : t('Oui, annuler')}
             </button>
           </div>
         </div>

@@ -9,6 +9,7 @@ import SectionRecette from './SectionRecette'
 import Icone from './Icone'
 import BlocReplie from './BlocReplie'
 import '../allergies.css'
+import { MOTS, RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 // formule : un autre plat du même jour, pour reprendre l'entrée, le dessert et la boisson d'un nouveau plat
 function champsDepuisMenu(menu, jour, formule) {
@@ -100,7 +101,8 @@ export default function FormulaireMenu({
 
   async function envoyer(evenement) {
     evenement.preventDefault()
-    const { erreur: erreurSaisie, ligne } = preparerMenu(champs)
+    // Au restaurant du personnel, un seul prix : celui des collaborateurs vaut pour tous les comptes
+    const { erreur: erreurSaisie, ligne } = preparerMenu(RESTAURANT_PERSONNEL ? { ...champs, prix: champs.prixEmploye } : champs)
     if (erreurSaisie) {
       setErreur(erreurSaisie)
       return
@@ -125,7 +127,7 @@ export default function FormulaireMenu({
       afficherToast(message, 'erreur')
       return
     }
-    afficherToast(estModification ? 'Plat enregistré.' : 'Plat publié pour les élèves.')
+    afficherToast(estModification ? 'Plat enregistré.' : `Plat publié pour les ${MOTS.convives}.`)
     onEnregistre(ligne.jour)
   }
 
@@ -140,7 +142,7 @@ export default function FormulaireMenu({
           </span>
           {estRetire && <span className="badge badge-neutre"><Icone nom="retirer" />Retiré du menu</span>}
         </div>
-        {estRetire && <p className="aide">Les élèves ne voient plus ce plat. Remettez-le au menu pour le proposer à nouveau.</p>}
+        {estRetire && <p className="aide">Les {MOTS.convives} ne voient plus ce plat. Remettez-le au menu pour le proposer à nouveau.</p>}
       </div>
 
       <div className="champ">
@@ -160,22 +162,24 @@ export default function FormulaireMenu({
         <input id="menu-jour" type="date" value={champs.jour} onChange={(e) => changerChamp('jour', e.target.value)} required />
       </div>
 
-      <div className="champs-2">
+      <div className={RESTAURANT_PERSONNEL ? undefined : 'champs-2'}>
+        {!RESTAURANT_PERSONNEL && (
+          <div className="champ">
+            <label htmlFor="menu-prix">Prix élève (FCFA)</label>
+            <input
+              id="menu-prix"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              step="1"
+              value={champs.prix}
+              onChange={(e) => changerChamp('prix', e.target.value)}
+              required
+            />
+          </div>
+        )}
         <div className="champ">
-          <label htmlFor="menu-prix">Prix élève (FCFA)</label>
-          <input
-            id="menu-prix"
-            type="number"
-            inputMode="numeric"
-            min="1"
-            step="1"
-            value={champs.prix}
-            onChange={(e) => changerChamp('prix', e.target.value)}
-            required
-          />
-        </div>
-        <div className="champ">
-          <label htmlFor="menu-prix-employe">Prix employé (FCFA)</label>
+          <label htmlFor="menu-prix-employe">{RESTAURANT_PERSONNEL ? 'Prix collaborateur (FCFA)' : 'Prix employé (FCFA)'}</label>
           <input
             id="menu-prix-employe"
             type="number"
@@ -248,7 +252,7 @@ export default function FormulaireMenu({
       </BlocReplie>
 
       <BlocReplie titre="Plat de remplacement" resume={champs.platAlternatif.trim() || 'Aucun'}>
-        <p className="aide">Proposé aux élèves allergiques ou dont le régime ne va pas à ce plat, au même prix.</p>
+        <p className="aide">Proposé aux {MOTS.convives} allergiques ou dont le régime ne va pas à ce plat, au même prix.</p>
 
         <div className="champ">
           <label htmlFor="menu-plat-alternatif">Plat</label>

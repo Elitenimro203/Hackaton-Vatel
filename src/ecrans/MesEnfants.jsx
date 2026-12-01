@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { LONGUEUR_CODE_PARENT, chargerEnfants, delierEnfant, formaterCodeParent, lierEnfantAvecCode, nettoyerCodeParent, prenomDe } from '../lib/enfants'
 import { chargerAlertes, marquerAlerteLue } from '../lib/alertes'
 import { chargerRepasEnfant } from '../lib/reservations'
-import { formaterDate, formaterDateHeure, formaterMontant } from '../lib/formatage'
+import { formaterDate, formaterDateHeure, formaterMontant, libelleTypeUsager } from '../lib/formatage'
 import { decrireAllergenes, resumerProfil } from '../lib/allergenes'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { SEUIL_SOLDE_BAS, soldeEstBas } from '../lib/recharges'
@@ -179,7 +179,7 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
     <article className={soldeBas ? 'carte pile carte-enfant carte-enfant-alerte' : 'carte pile carte-enfant'}>
       <div className="espace-entre">
         <h2 className="carte-titre carte-titre-enfant">{enfant.nom || prenom}</h2>
-        <span className="badge badge-neutre">{enfant.type_usager === 'employe' ? t('Employé') : t('Élève')}</span>
+        <span className="badge badge-neutre">{libelleTypeUsager(enfant.type_usager)}</span>
       </div>
 
       <AujourdhuiEnfant repas={repas} prenom={prenom} chargement={chargementRepas} />

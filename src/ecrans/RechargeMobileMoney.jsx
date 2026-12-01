@@ -15,7 +15,7 @@ import {
   verifierMontantRecharge,
 } from '../lib/recharges'
 import { demarrerPaiementReel, lirePaiementSimule } from '../lib/paiements'
-import { formaterMontant, formaterNombre } from '../lib/formatage'
+import { formaterMontant, formaterNombre, libelleTypeUsager } from '../lib/formatage'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
@@ -124,7 +124,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
 
         <div className="carte-beneficiaire">
           <span className="surtitre">
-            {pourParent ? t('Solde actuel') : t('Ton solde')} · {beneficiaire.type_usager === 'employe' ? t('Employé') : t('Élève')}
+            {pourParent ? t('Solde actuel') : t('Ton solde')} · {libelleTypeUsager(beneficiaire.type_usager)}
           </span>
           <p className="nom-solde">{formaterMontant(beneficiaire.solde)}</p>
           <p className="mention">{beneficiaire.nom || prenom}</p>

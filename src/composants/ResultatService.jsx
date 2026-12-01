@@ -2,6 +2,7 @@
 import { trouverAllergene } from '../lib/allergenes'
 import { formaterCodeRetrait, formaterDate } from '../lib/formatage'
 import Icone from './Icone'
+import { MOTS } from '../lib/etablissement'
 
 // Valeur renvoyée par marquer_servie() → icône, titre et couleur
 const AFFICHAGES = {
@@ -15,7 +16,7 @@ const AFFICHAGES = {
 function texteExplication(resultat) {
   if (resultat.resultat === 'pas_aujourdhui') return `Ce ticket est pour le ${formaterDate(resultat.jour)}.`
   if (resultat.resultat === 'inconnu' && resultat.code_retrait) {
-    return `${formaterCodeRetrait(resultat.code_retrait)} : vérifie le code avec l’élève.`
+    return `${formaterCodeRetrait(resultat.code_retrait)} : vérifie le code avec le ${MOTS.convive}.`
   }
   if (resultat.resultat === 'deja_servi') return 'Ce ticket a déjà été utilisé aujourd’hui.'
   if (resultat.resultat === 'servi') return null

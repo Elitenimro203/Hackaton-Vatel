@@ -21,6 +21,7 @@ import Icone from '../../composants/Icone'
 import '../../pilotage.css'
 import '../../file-attente.css'
 import '../../file-attente-admin.css'
+import { MOTS } from '../../lib/etablissement'
 
 const ADHESION_DEPART = 30
 const CHOIX_GUICHETS = [1, 2, 3, 4]
@@ -101,17 +102,17 @@ export default function FileAttente() {
             {rapport !== null && rapport >= 1.05 && <span className="pastille">÷ {Math.round(rapport)}</span>}
           </p>
           <p className="vedette-repas">attente moyenne, avant / avec CantiJuste</p>
-          <p className="mention">300 élèves, {guichets} guichet{guichets > 1 ? 's' : ''}, simulés seconde par seconde.</p>
+          <p className="mention">300 {MOTS.convives}, {guichets} guichet{guichets > 1 ? 's' : ''}, simulés seconde par seconde.</p>
         </div>
 
         <div className="chiffre pilotage-chiffre chiffre-safran">
           <span className="chiffre-nombre">{Math.round(avant.fileMax)} → {Math.round(apres.fileMax)}</span>
-          <span className="chiffre-libelle">file maximale, en élèves</span>
+          <span className="chiffre-libelle">file maximale, en {MOTS.convives}</span>
         </div>
 
         <div className="chiffre pilotage-chiffre">
           <span className="chiffre-nombre">{formaterCreneau(CRENEAUX_SIMULATION[plusChargeIndex])}</span>
-          <span className="chiffre-libelle">créneau le plus chargé · {Math.round(profil[plusChargeIndex])} élèves</span>
+          <span className="chiffre-libelle">créneau le plus chargé · {Math.round(profil[plusChargeIndex])} {MOTS.convives}</span>
         </div>
       </div>
 
@@ -173,7 +174,7 @@ export default function FileAttente() {
       <BlocReplie carte titre="Simulez votre midi" resume="Adhésion, guichets et ticket prépayé">
         <div className="champ">
           <label htmlFor="adhesion">
-            Élèves qui suivent le créneau conseillé : <strong className="texte-safran">{adhesion} %</strong>
+            {MOTS.Convives} qui suivent le créneau conseillé : <strong className="texte-safran">{adhesion} %</strong>
           </label>
           <input
             id="adhesion"
@@ -197,7 +198,7 @@ export default function FileAttente() {
           >
             <span className="interrupteur-bouton" aria-hidden="true" />
             <span>
-              Ticket prépayé · {ticketPrepaye ? reglages.sec_avec_ticket : reglages.sec_sans_ticket} s par élève
+              Ticket prépayé · {ticketPrepaye ? reglages.sec_avec_ticket : reglages.sec_sans_ticket} s par {MOTS.convive}
             </span>
           </button>
 

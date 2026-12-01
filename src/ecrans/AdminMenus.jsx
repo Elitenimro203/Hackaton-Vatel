@@ -25,6 +25,7 @@ import Icone from '../composants/Icone'
 import '../menus.css'
 import NavigationSemaine from '../composants/NavigationSemaine'
 import PhotoPlat from '../composants/PhotoPlat'
+import { MOTS } from '../lib/etablissement'
 
 function textePlats(nombre) {
   if (nombre === 0) return 'Aucun plat'
@@ -127,7 +128,7 @@ export default function AdminMenus({ afficherToast }) {
       afficherToast(erreurRetrait, 'erreur')
       return
     }
-    if (rembourses === 0) afficherToast('Plat retiré. Les élèves ne le voient plus.')
+    if (rembourses === 0) afficherToast(`Plat retiré. Les ${MOTS.convives} ne le voient plus.`)
     else afficherToast(`Plat retiré. ${rembourses} réservation${rembourses > 1 ? 's' : ''} remboursée${rembourses > 1 ? 's' : ''}.`)
     charger()
   }
@@ -141,7 +142,7 @@ export default function AdminMenus({ afficherToast }) {
       afficherToast(erreurRemise, 'erreur')
       return
     }
-    afficherToast('Plat remis en ligne pour les élèves.')
+    afficherToast(`Plat remis en ligne pour les ${MOTS.convives}.`)
     charger()
   }
 
@@ -292,7 +293,7 @@ export default function AdminMenus({ afficherToast }) {
                   ))}
                 </ul>
               ) : (
-                <p className="aide">Aucun plat ce jour-là. Ajoutez le premier : les élèves pourront le réserver jusqu’à la veille 18 h.</p>
+                <p className="aide">Aucun plat ce jour-là. Ajoutez le premier : les {MOTS.convives} pourront le réserver jusqu’à la veille 18 h.</p>
               )}
               {platsChoisis.length > 0 && platEdite !== 'nouveau' && (
                 <button type="button" className="btn btn-secondaire" onClick={() => editerPlat('nouveau')}>
@@ -325,7 +326,7 @@ export default function AdminMenus({ afficherToast }) {
           <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-retrait-menu">
             <h2 id="titre-retrait-menu">Retirer ce plat ?</h2>
             <p className="aide">
-              {menuARetirer.plat}, {formaterDate(menuARetirer.jour)}. Les élèves ne le verront plus. Les réservations pas encore
+              {menuARetirer.plat}, {formaterDate(menuARetirer.jour)}. Les {MOTS.convives} ne le verront plus. Les réservations pas encore
               servies sont annulées et remboursées ; l’historique est gardé.
             </p>
             <button type="button" className="btn btn-secondaire" onClick={() => setMenuARetirer(null)} disabled={actionEnCours}>
@@ -398,7 +399,7 @@ export default function AdminMenus({ afficherToast }) {
           <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-suppression-menu">
             <h2 id="titre-suppression-menu">Supprimer ce plat ?</h2>
             <p className="aide">
-              {menuASupprimer.plat}, {formaterDate(menuASupprimer.jour)}. Les élèves ne le verront plus.
+              {menuASupprimer.plat}, {formaterDate(menuASupprimer.jour)}. Les {MOTS.convives} ne le verront plus.
             </p>
             <button type="button" className="btn btn-secondaire" onClick={() => setMenuASupprimer(null)} disabled={suppressionEnCours}>
               Garder le plat

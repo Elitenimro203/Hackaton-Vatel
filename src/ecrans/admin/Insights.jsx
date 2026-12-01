@@ -17,6 +17,7 @@ import Vide from '../../composants/Vide'
 import Icone from '../../composants/Icone'
 import '../../pilotage.css'
 import '../../insights.css'
+import { MOTS } from '../../lib/etablissement'
 
 // Le résumé de l'IA est gardé pour la session : même chiffres, même texte, pas de nouvel appel
 function lireResumeGarde(cle) {
@@ -155,7 +156,7 @@ export default function Insights({ afficherToast }) {
   return (
     <section className="pile pilotage insights">
       <div>
-        <h1 className="admin-titre">Ce que disent les élèves.</h1>
+        <h1 className="admin-titre">Ce que disent les {MOTS.convives}.</h1>
         <p className="aide">
           {stats ? `${stats.avis_total} avis lus` : 'Les avis'}, classés et vérifiés : l’IA lit, le SQL compte, vous tranchez.
         </p>

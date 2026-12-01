@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient'
 import { traduireErreur } from './authentification'
 import { ecrireCsv, lireCsv, telechargerCsv } from './csv'
 import { avecNomPropre } from './formatage'
+import { RESTAURANT_PERSONNEL } from './etablissement'
 
 const NOMS_COLONNES = {
   email: ['email', 'e-mail', 'mail', 'courriel', 'adresse'],
@@ -61,7 +62,7 @@ export function preparerImportInscrits(texte) {
 
   const resultat = donnees.map((cellules) => {
     const brut = (indice) => (indice >= 0 ? (cellules[indice] || '').trim() : '')
-    return { email: brut(colonnes.email), nom: brut(colonnes.nom), type_usager: brut(colonnes.type) || 'eleve' }
+    return { email: brut(colonnes.email), nom: brut(colonnes.nom), type_usager: RESTAURANT_PERSONNEL ? 'employe' : brut(colonnes.type) || 'eleve' }
   })
   return { lignes: resultat, erreur: resultat.length === 0 ? 'Aucune ligne dans le fichier.' : null, tronque }
 }
@@ -72,9 +73,14 @@ export function telechargerModeleInscrits() {
     { titre: 'nom', cle: 'nom' },
     { titre: 'type', cle: 'type' },
   ]
-  const exemples = [
-    { email: 'awa.kone@exemple.ci', nom: 'Awa Koné', type: 'élève' },
-    { email: 'yao.brou@exemple.ci', nom: 'Yao Brou', type: 'employé' },
-  ]
+  const exemples = RESTAURANT_PERSONNEL
+    ? [
+        { email: 'awa.kone@exemple.ci', nom: 'Awa Koné', type: 'employé' },
+        { email: 'yao.brou@exemple.ci', nom: 'Yao Brou', type: 'employé' },
+      ]
+    : [
+        { email: 'awa.kone@exemple.ci', nom: 'Awa Koné', type: 'élève' },
+        { email: 'yao.brou@exemple.ci', nom: 'Yao Brou', type: 'employé' },
+      ]
   telechargerCsv('modele_inscrits.csv', ecrireCsv(colonnes, exemples))
 }

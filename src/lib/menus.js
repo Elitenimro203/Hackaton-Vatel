@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient'
 import { traduireErreur } from './authentification'
 import { ALLERGENES } from './allergenes'
 import { CONTENUS } from './regimes'
+import { MOTS } from './etablissement'
 
 const COLONNES_MENU =
   'id, jour, entree, plat, dessert, boisson, allergenes, prix, prix_employe, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif, ' +
@@ -14,7 +15,7 @@ export const PRIX_EMPLOYE_PAR_DEFAUT = 1500
 // Codes d'erreur Postgres traduits pour l'admin
 function traduireErreurMenu(erreur) {
   if (erreur.code === '23505') return 'Ce plat est déjà au menu ce jour-là. Modifiez-le plutôt.'
-  if (erreur.code === '23503') return 'Des élèves ont déjà réservé ce menu : il ne peut plus être supprimé.'
+  if (erreur.code === '23503') return `Des ${MOTS.convives} ont déjà réservé ce menu : il ne peut plus être supprimé.`
   if (erreur.code === '42501') return 'Seul l’administrateur peut modifier les menus.'
   if (erreur.code === '23514') return 'Vérifiez les prix et les allergènes.'
   return traduireErreur(erreur)

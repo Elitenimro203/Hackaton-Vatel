@@ -18,6 +18,7 @@ import '../menus.css'
 import NavigationSemaine from '../composants/NavigationSemaine'
 import Vide from '../composants/Vide'
 import { t } from '../lib/langue'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 // Pastille sous le jour : vert si au moins un plat lui va, rouge si aucun
 function classeDuJour(plats, estActif, profil, fermee) {
@@ -150,7 +151,7 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
         <Vide
           icone="calendrier"
           titre={t('Pas encore de menu ce jour-là')}
-          texte={t('La cantine prépare la suite. Regarde un autre jour.')}
+          texte={t(RESTAURANT_PERSONNEL ? 'Le restaurant prépare la suite. Regarde un autre jour.' : 'La cantine prépare la suite. Regarde un autre jour.')}
           libelleBouton={jourChoisi === lundi ? undefined : t('Voir lundi')}
           onAction={() => setJourChoisi(lundi)}
         />
