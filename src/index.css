@@ -34,6 +34,11 @@
   --ticket-trait: rgba(26, 19, 16, 0.22);
   --ombre: rgba(0, 0, 0, 0.45);
 
+  /* Impression (rapport PDF) : toujours noir sur blanc, quel que soit le thème */
+  --papier: #FFFFFF;
+  --encre: #1C1915;
+  --trait-papier: #DDD5C8;
+
   --police: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --police-plat: 'Fraunces', Georgia, serif;
   --graisse-plat: 800;
@@ -7640,4 +7645,76 @@ body:has(.barre-commande) .toast {
   border-radius: var(--rayon);
   background: var(--carte-2);
   cursor: pointer;
+}
+
+/* =====================================================================
+   65. RAPPORT POUR LA DIRECTION (Pilotage > Rapports, imprimable en PDF)
+   .rapport-imprimable  carte du rapport ; à l'impression, seule elle reste, en noir sur blanc
+   .rapport-chiffres    4 chiffres clés, 2 par ligne sur téléphone, 4 sur ordinateur
+   ===================================================================== */
+.rapport-chiffres {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rapport-imprimable .tableau-defile table {
+  min-width: 0;
+}
+
+.rapport-chiffres .chiffre-nombre {
+  font-size: clamp(24px, 6vw, 34px);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .rapport-chiffres {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body {
+    background: var(--papier);
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .rapport-imprimable,
+  .rapport-imprimable * {
+    visibility: visible;
+    color: var(--encre);
+    box-shadow: none;
+  }
+
+  .rapport-imprimable {
+    position: absolute;
+    inset: 0 0 auto;
+    border: 0;
+    background: var(--papier);
+  }
+
+  .rapport-imprimable .chiffre,
+  .rapport-imprimable .tableau-defile {
+    border: 1px solid var(--trait-papier);
+    background: var(--papier);
+  }
+
+  .rapport-imprimable .rapport-chiffres {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rapport-imprimable .chiffre-nombre {
+    font-size: 19px;
+  }
+
+  .rapport-bouton {
+    display: none;
+  }
 }

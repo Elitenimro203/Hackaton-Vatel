@@ -95,6 +95,13 @@ docs/                 captures et rapport d'audit
 - **Téléphone partagé** : le cache hors ligne est vidé à la déconnexion.
 - **Données personnelles** : consentement daté à l'inscription, politique de confidentialité lisible avant et après connexion, bouton « Supprimer mon compte » qui efface nom, e-mail, allergies, liens et commentaires tout en gardant les montants anonymes pour la comptabilité.
 
+## Vendre à un établissement
+
+- **Sécurité et données** : lien « Sécurité » en bas de l'accueil, à montrer à la direction ou au service informatique.
+- **Rapport pour la direction** : Pilotage > Rapports, imprimable en PDF (gaspillage évité en FCFA et en kilos, couverts, plats préférés).
+- **Modèles à faire relire par un juriste** : [contrat de pilote](docs/contrats/CONTRAT_PILOTE.md) et [engagement de service](docs/contrats/ENGAGEMENT_DE_SERVICE.md).
+- Avant le premier pilote : offre payante Supabase (sauvegardes quotidiennes) et Vercel, compte marchand CinetPay, déclaration ARTCI.
+
 ## Tests
 
 `supabase/tests/tests_argent.sql` vérifie 43 règles : profil protégé, crédit admin, réservation (solde, délai, un repas par jour, tarif employé, allergie et alerte au parent), annulation, recharge simulée, paiement CinetPay (clé du serveur, double notification, montant falsifié), comptoir, inscription contrôlée et suppression du compte. Tout se passe dans une transaction annulée : on peut les lancer sur une base de test sans rien y laisser.
