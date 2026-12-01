@@ -1,4 +1,4 @@
-// Écran de recharge Mobile Money (élève ou parent) : montant rapide ou libre (500 à 50 000 F) d'abord, puis opérateur et numéro.
+// Écran de recharge Mobile Money (élève ou parent), façon appli de paiement : grand montant au centre (500 à 50 000 F) avec puces rapides, puis opérateur en liste et numéro.
 // Paiement réel : redirection vers la page CinetPay. Paiement simulé (démo) : attente de 2 secondes puis recharge via la RPC.
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -20,14 +20,21 @@ import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
 
+// Couleur de chaque opérateur (pastille) : repère visuel, comme dans les applis de paiement
+const CLASSES_OPERATEUR = {
+  Wave: 'operateur-wave',
+  'Orange Money': 'operateur-orange',
+  'MTN MoMo': 'operateur-mtn',
+}
+
 function attendre(millisecondes) {
   return new Promise((resoudre) => setTimeout(resoudre, millisecondes))
 }
 
 export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, aide, selecteur, complement, onRetour, afficherToast, onPayee }) {
   const [operateur, setOperateur] = useState(OPERATEURS[0])
-  const [montantRapide, setMontantRapide] = useState(MONTANTS_RAPIDES[1])
-  const [montantLibre, setMontantLibre] = useState('')
+  // Un seul montant, tapé au centre ou choisi d'une puce (5 000 F par défaut)
+  const [montantSaisi, setMontantSaisi] = useState(String(MONTANTS_RAPIDES[1]))
   const [numero, setNumero] = useState('')
   const [paiementEnCours, setPaiementEnCours] = useState(false)
   const [paiementSimule, setPaiementSimule] = useState(true)
@@ -37,10 +44,9 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   const prenom = (beneficiaire.nom || '').trim().split(' ')[0] || (pourParent ? 'Votre enfant' : 'Toi')
   const soldeBas = soldeEstBas(beneficiaire.solde)
   const numeroOk = numeroValide(numero)
-  // Un montant tapé remplace le montant rapide choisi
-  const montant = montantLibre ? Number(montantLibre) : montantRapide
-  const erreurMontant = verifierMontantRecharge(montant)
-  const formatMontantLibre = montantLibre ? formaterNombre(Number(montantLibre)) : ''
+  const montant = Number(montantSaisi)
+  const erreurMontant = montantSaisi ? verifierMontantRecharge(montant) : 'Tape un montant en chiffres, sans virgule.'
+  const montantAffiche = montantSaisi ? formaterNombre(montant) : ''
 
   useEffect(() => {
     let actif = true
@@ -51,8 +57,7 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   }, [])
 
   function choisirMontantRapide(valeur) {
-    setMontantRapide(valeur)
-    setMontantLibre('')
+    setMontantSaisi(String(valeur))
   }
 
   async function payer(evenement) {
@@ -132,48 +137,49 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
       </div>
 
       <form className="pile" onSubmit={payer}>
-        <fieldset className="groupe-choix">
-          <legend className="libelle-groupe">Montant de la recharge</legend>
-          <div className="tuiles-3">
+        <div className={montantSaisi && erreurMontant ? 'montant-central montant-central-erreur' : 'montant-central'}>
+          <label htmlFor="montant-recharge" className="libelle-groupe">Montant de la recharge</label>
+          <div className="montant-central-saisie">
+            <input
+              id="montant-recharge"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="0"
+              value={montantAffiche}
+              size={Math.max(montantAffiche.length, 1)}
+              onChange={(e) => setMontantSaisi(chiffresDuMontant(e.target.value))}
+              disabled={paiementEnCours}
+              aria-describedby="aide-montant"
+            />
+            <span className="montant-central-unite" aria-hidden="true">F</span>
+          </div>
+          <span className="champ-message" id="aide-montant">
+            {montantSaisi && erreurMontant
+              ? erreurMontant
+              : `De ${formaterMontant(MONTANT_MIN_RECHARGE)} à ${formaterMontant(MONTANT_MAX_RECHARGE)} par recharge.`}
+          </span>
+          <div className="puces-montant" role="group" aria-label="Montants rapides">
             {MONTANTS_RAPIDES.map((valeur) => (
-              <label key={valeur} className="tuile-montant">
-                <input
-                  type="radio"
-                  name="montant"
-                  value={valeur}
-                  checked={!montantLibre && montantRapide === valeur}
-                  onChange={() => choisirMontantRapide(valeur)}
-                  disabled={paiementEnCours}
-                />
+              <button
+                key={valeur}
+                type="button"
+                className={montant === valeur ? 'puce-montant actif' : 'puce-montant'}
+                aria-pressed={montant === valeur}
+                onClick={() => choisirMontantRapide(valeur)}
+                disabled={paiementEnCours}
+              >
                 {formaterMontant(valeur)}
-              </label>
+              </button>
             ))}
           </div>
-        </fieldset>
-
-        <div className={montantLibre && erreurMontant ? 'champ champ-erreur' : 'champ'}>
-          <label htmlFor="montant-libre">{pourParent ? 'Ou tapez votre montant' : 'Ou tape ton montant'}</label>
-          <input
-            id="montant-libre"
-            type="text"
-            inputMode="numeric"
-            placeholder="3 500"
-            value={formatMontantLibre}
-            onChange={(e) => setMontantLibre(chiffresDuMontant(e.target.value))}
-            disabled={paiementEnCours}
-          />
-          <span className="champ-message">
-            {montantLibre && erreurMontant
-              ? erreurMontant
-              : `En F, de ${formaterMontant(MONTANT_MIN_RECHARGE)} à ${formaterMontant(MONTANT_MAX_RECHARGE)} par recharge.`}
-          </span>
         </div>
 
         <fieldset className="groupe-choix">
           <legend className="libelle-groupe">{pourParent ? 'Choisissez un moyen de paiement' : 'Choisis un moyen de paiement'}</legend>
-          <div className="tuiles-3">
+          <div className="liste-operateurs">
             {OPERATEURS.map((nomOperateur) => (
-              <label key={nomOperateur} className="tuile-paiement">
+              <label key={nomOperateur} className="ligne-operateur">
                 <input
                   type="radio"
                   name="operateur"
@@ -182,7 +188,13 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
                   onChange={() => setOperateur(nomOperateur)}
                   disabled={paiementEnCours}
                 />
-                {nomOperateur}
+                <span className={`pastille-operateur ${CLASSES_OPERATEUR[nomOperateur] || ''}`} aria-hidden="true">
+                  {nomOperateur.slice(0, 1)}
+                </span>
+                <span className="ligne-operateur-nom">{nomOperateur}</span>
+                <span className="ligne-operateur-coche" aria-hidden="true">
+                  <Icone nom="coche" />
+                </span>
               </label>
             ))}
           </div>
