@@ -112,7 +112,8 @@ export default function Admin({ afficherToast }) {
         </Suspense>
       </div>
 
-      <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} />
+      {/* Téléphone : 4 onglets + « Plus » (File, Insights), pour des boutons assez grands à toucher */}
+      <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} idsPlus={['file', 'insights']} />
     </div>
   )
 }

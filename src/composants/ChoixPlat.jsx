@@ -1,4 +1,4 @@
-// Un plat au choix du jour, en ligne compacte : vignette, nom, ce qui ne va pas au profil, prix ; toucher ouvre la fiche.
+// Un plat au choix du jour, en ligne compacte : vignette, nom, ce qui ne va pas au profil, prix (ou « Fermé », grisé) ; toucher ouvre la fiche.
 import { prixPourProfil } from '../lib/menus'
 import { problemeDuPlat } from '../lib/allergenes'
 import { formaterMontant } from '../lib/formatage'
@@ -7,7 +7,7 @@ import Icone from './Icone'
 // etat : 'libre' (on peut réserver), 'reserve' (c'est son repas du jour), 'autre' (il a déjà choisi un autre plat), 'ferme'
 export default function ChoixPlat({ menu, profil, etat = 'libre', onOuvrir }) {
   const probleme = problemeDuPlat(menu, profil)
-  const classes = ['choix-plat', etat === 'reserve' && 'choix-plat-reserve', etat === 'autre' && 'choix-plat-eteint']
+  const classes = ['choix-plat', etat === 'reserve' && 'choix-plat-reserve', etat === 'autre' && 'choix-plat-eteint', etat === 'ferme' && 'choix-plat-ferme']
     .filter(Boolean)
     .join(' ')
 
@@ -22,7 +22,11 @@ export default function ChoixPlat({ menu, profil, etat = 'libre', onOuvrir }) {
         {etat !== 'reserve' && probleme && <span className="mention-danger"><Icone nom="alerte" /> {probleme}</span>}
         {etat !== 'reserve' && !probleme && <span className="mention texte-feuille avec-icone"><Icone nom="bouclier" />Pour toi</span>}
       </span>
-      <span className="prix texte-safran">{formaterMontant(prixPourProfil(menu, profil))}</span>
+      {etat === 'ferme' ? (
+        <span className="badge badge-neutre">Fermé</span>
+      ) : (
+        <span className="prix texte-safran">{formaterMontant(prixPourProfil(menu, profil))}</span>
+      )}
     </button>
   )
 }

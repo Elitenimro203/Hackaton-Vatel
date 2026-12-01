@@ -58,6 +58,7 @@ import {
   UtensilsCrossed,
   Wallet,
   Wheat,
+  Ellipsis,
   WifiOff,
   X,
 } from 'lucide-react'
@@ -106,6 +107,7 @@ const ICONES = {
   'oeuf': Egg,
   'pilotage': ChartColumn,
   'plus': Plus,
+  'plus-onglets': Ellipsis,
   'partager': Share2,
   'poisson': Fish,
   'porc': Ham,
