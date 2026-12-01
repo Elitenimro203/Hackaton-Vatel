@@ -7,6 +7,7 @@ import { useTempsReel } from '../lib/useTempsReel'
 import { formaterCodeRetrait, formaterCreneau, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
 import Icone from './Icone'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 // « CJ 4F2A · 9C31 » : numéro de carte stable, tiré de l'identifiant du compte
 function numeroDeCarte(idCompte) {
@@ -37,7 +38,7 @@ export default function CarteCantine({ profil }) {
     <figure className="carte-cantine-bloc">
       <article
         className={soldeBas ? 'carte-cantine carte-cantine-bas' : 'carte-cantine'}
-        aria-label={`Carte cantine de ${profil.nom || 'ce compte'}, solde ${formaterMontant(profil.solde)}`}
+        aria-label={t('Carte cantine de {nom}, solde {montant}', { nom: profil.nom || t('ce compte'), montant: formaterMontant(profil.solde) })}
       >
         <div className="carte-cantine-motif" aria-hidden="true" />
 
@@ -50,20 +51,20 @@ export default function CarteCantine({ profil }) {
         </header>
 
         <div className="carte-cantine-solde">
-          <span className="carte-cantine-libelle">Solde</span>
+          <span className="carte-cantine-libelle">{t('Solde')}</span>
           <span className="carte-cantine-montant">{formaterMontant(profil.solde)}</span>
           <span className="carte-cantine-libelle">
-            {Math.floor(profil.solde / prixRepas)} repas à {formaterMontant(prixRepas)}
+            {t('{nombre} repas à {prix}', { nombre: Math.floor(profil.solde / prixRepas), prix: formaterMontant(prixRepas) })}
           </span>
         </div>
 
         <footer className="carte-cantine-bas-de-carte">
           <div className="carte-cantine-identite">
-            <span className="carte-cantine-libelle">Titulaire</span>
-            <strong className="carte-cantine-nom">{profil.nom || 'Convive'}</strong>
+            <span className="carte-cantine-libelle">{t('Titulaire')}</span>
+            <strong className="carte-cantine-nom">{profil.nom || t('Convive')}</strong>
           </div>
           <div className="carte-cantine-statut">
-            <span className="carte-cantine-pastille">{estEmploye ? 'Employé' : 'Élève'}</span>
+            <span className="carte-cantine-pastille">{estEmploye ? t('Employé') : t('Élève')}</span>
             <span className="carte-cantine-numero">{numeroDeCarte(profil.id)}</span>
           </div>
         </footer>
@@ -74,18 +75,18 @@ export default function CarteCantine({ profil }) {
           <Icone nom="ticket" className="icone-safran" />
           {ticketDuJour ? (
             <span>
-              Aujourd’hui · <strong>{ticketDuJour.plat}</strong> · code{' '}
+              {t('Aujourd’hui')} · <strong>{ticketDuJour.plat}</strong> · {t('code')}{' '}
               <strong className="carte-cantine-code">{formaterCodeRetrait(ticketDuJour.code)}</strong>
-              {' '}· {ticketDuJour.creneau ? `passe à ${formaterCreneau(ticketDuJour.creneau)}` : HORAIRE_SERVICE}
+              {' '}· {ticketDuJour.creneau ? t('passe à {heure}', { heure: formaterCreneau(ticketDuJour.creneau) }) : HORAIRE_SERVICE}
             </span>
           ) : (
-            <span>Pas de repas réservé aujourd’hui.</span>
+            <span>{t('Pas de repas réservé aujourd’hui.')}</span>
           )}
         </div>
 
 
         <p className="mention carte-cantine-validite">
-          Carte valable pour l’année {anneeScolaire}–{anneeScolaire + 1}. Elle se met à jour toute seule à chaque recharge et chaque repas.
+          {t('Carte valable pour l’année {debut}–{fin}. Elle se met à jour toute seule à chaque recharge et chaque repas.', { debut: anneeScolaire, fin: anneeScolaire + 1 })}
         </p>
       </figcaption>
     </figure>

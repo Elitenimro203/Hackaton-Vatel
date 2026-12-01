@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { chargerProfil, ecouterRecuperation, ecouterSession, ouvertDepuisLienRecuperation, seDeconnecter } from './lib/authentification'
 import { useTempsReel } from './lib/useTempsReel'
 import { useToast } from './composants/useToast'
+import { imposerFrancais, t, useLangue } from './lib/langue'
 import EnTete from './composants/EnTete'
 import BandeauHorsLigne from './composants/BandeauHorsLigne'
 import SuiviPaiement from './composants/SuiviPaiement'
@@ -34,7 +35,7 @@ const ECRANS_PAR_ROLE = { eleve: Eleve, parent: Parent, admin: Admin, cantine: C
 
 function Squelette() {
   return (
-    <div className="chargement" aria-label="Chargement…">
+    <div className="chargement" aria-label={t('Chargement…')}>
       <div className="squelette squelette-photo" />
       <div className="squelette squelette-ligne" />
       <div className="squelette" />
@@ -52,6 +53,7 @@ function EcranChargement() {
 
 export default function App() {
   const { toast, afficherToast } = useToast()
+  useLangue()
   const [session, setSession] = useState(undefined)
   const [profil, setProfil] = useState(null)
   const [erreurProfil, setErreurProfil] = useState(null)
@@ -70,7 +72,7 @@ export default function App() {
     if (!idUtilisateur) return
     const resultat = await chargerProfil(idUtilisateur)
     setProfil(resultat.profil)
-    setErreurProfil(resultat.erreur || (resultat.profil ? null : 'Profil introuvable pour ce compte.'))
+    setErreurProfil(resultat.erreur || (resultat.profil ? null : t('Profil introuvable pour ce compte.')))
   }, [idUtilisateur])
 
   useEffect(() => {
@@ -91,6 +93,7 @@ export default function App() {
   if (session === undefined) return <EcranChargement />
 
   if (!session) {
+    imposerFrancais(false)
     return (
       <>
         {afficherInscription ? (
@@ -118,20 +121,22 @@ export default function App() {
       <main className="page">
         <EnTete />
         <div className="alerte alerte-erreur" role="alert">
-          <strong>Impossible de charger ton profil</strong>
+          <strong>{t('Impossible de charger ton profil')}</strong>
           <p>{erreurProfil}</p>
         </div>
         <button type="button" className="btn btn-secondaire" onClick={rechargerProfil}>
-          Réessayer
+          {t('Réessayer')}
         </button>
         <button type="button" className="btn btn-danger" onClick={seDeconnecter}>
-          Se déconnecter
+          {t('Se déconnecter')}
         </button>
       </main>
     )
   }
 
   if (!profil) return <EcranChargement />
+
+  imposerFrancais(profil.role === 'admin' || profil.role === 'cantine')
 
   const EcranRole = ECRANS_PAR_ROLE[profil.role]
 

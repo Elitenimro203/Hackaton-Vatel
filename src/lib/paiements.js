@@ -1,5 +1,6 @@
 // Paiement Mobile Money réel (CinetPay) : mode de la cantine, démarrage et suivi d'un paiement par les fonctions serveur api/paiement-*.
 import { supabase } from './supabaseClient'
+import { t } from './langue'
 
 const PARAMETRE_RETOUR = 'paiement'
 
@@ -12,7 +13,7 @@ export async function lirePaiementSimule() {
 async function appelerServeur(adresse, corps) {
   const { data } = await supabase.auth.getSession()
   const jeton = data.session?.access_token
-  if (!jeton) return { erreur: 'Session expirée : reconnecte-toi.' }
+  if (!jeton) return { erreur: t('Session expirée : reconnecte-toi.') }
   try {
     const reponse = await fetch(adresse, {
       method: 'POST',
@@ -22,7 +23,7 @@ async function appelerServeur(adresse, corps) {
     const resultat = await reponse.json().catch(() => ({}))
     return reponse.ok ? resultat : { erreur: resultat.erreur || 'Le paiement n’a pas pu démarrer. Réessaie.' }
   } catch {
-    return { erreur: 'Pas de connexion internet. Vérifie ton réseau.' }
+    return { erreur: t('Pas de connexion internet. Vérifie ton réseau.') }
   }
 }
 

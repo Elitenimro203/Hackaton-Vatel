@@ -5,6 +5,7 @@ import { formaterMontant } from '../lib/formatage'
 import TicketRetrait from '../composants/TicketRetrait'
 import Icone from '../composants/Icone'
 import '../reservation.css'
+import { t } from '../lib/langue'
 
 const NOMBRE_GRAINS = 14
 
@@ -40,17 +41,17 @@ export default function ReservationConfirmee({ menu, profil, onVoirMesRepas }) {
 
       <div className="centre pile">
         <span className="surtitre">C’est réservé, {prenom}&nbsp;!</span>
-        <h1>Ta pause a du goût.</h1>
+        <h1>{t('Ta pause a du goût.')}</h1>
       </div>
 
-      {!reservation && !erreur && <div className="squelette squelette-ticket" aria-label="Chargement du ticket…" />}
+      {!reservation && !erreur && <div className="squelette squelette-ticket" aria-label={t('Chargement du ticket…')} />}
 
       {erreur && (
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="recu" />
           <div>
-            <strong>Ticket introuvable pour l’instant</strong>
-            <p>Ta réservation est faite : retrouve ton code dans Mes repas.</p>
+            <strong>{t('Ticket introuvable pour l’instant')}</strong>
+            <p>{t('Ta réservation est faite : retrouve ton code dans Mes repas.')}</p>
           </div>
         </div>
       )}
@@ -60,14 +61,14 @@ export default function ReservationConfirmee({ menu, profil, onVoirMesRepas }) {
       )}
 
       <p className="aide centre">
-        Présente ce numéro à la cantine.
+        {t('Présente ce numéro à la cantine.')}
         <br />
-        On garde ton assiette au chaud.
+        {t('On garde ton assiette au chaud.')}
       </p>
-      <p className="mention centre">Il te reste {formaterMontant(profil.solde)} sur ton compte.</p>
+      <p className="mention centre">{t('Il te reste {montant} sur ton compte.', { montant: formaterMontant(profil.solde) })}</p>
 
       <button type="button" className="btn btn-centre" onClick={onVoirMesRepas}>
-        Voir mes repas
+        {t('Voir mes repas')}
       </button>
     </section>
   )

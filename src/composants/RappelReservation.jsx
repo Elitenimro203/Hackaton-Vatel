@@ -2,13 +2,14 @@
 import { formaterDateCourte } from '../lib/formatage'
 import { formaterTempsRestant } from '../lib/rappels'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 export default function RappelReservation({ jourUrgent, minutesRestantes, jourManque, onVoirMenu }) {
   if (jourUrgent) {
     return (
       <p className="rappel-ligne rappel-ligne-urgent" role="status">
         <Icone nom="horloge" />
-        <span>Plus que <strong>{formaterTempsRestant(minutesRestantes)}</strong> pour réserver {formaterDateCourte(jourUrgent)}</span>
+        <span>{t('Plus que')} <strong>{formaterTempsRestant(minutesRestantes)}</strong> {t('pour réserver {jour}', { jour: formaterDateCourte(jourUrgent) })}</span>
       </p>
     )
   }
@@ -17,7 +18,7 @@ export default function RappelReservation({ jourUrgent, minutesRestantes, jourMa
     return (
       <button type="button" className="rappel-ligne" onClick={onVoirMenu}>
         <Icone nom="calendrier-barre" />
-        <span>Rien de réservé {formaterDateCourte(jourManque)}. <strong>Réserve ta semaine</strong></span>
+        <span>{t('Rien de réservé {jour}.', { jour: formaterDateCourte(jourManque) })} <strong>{t('Réserve ta semaine')}</strong></span>
         <Icone nom="fleche-droite" />
       </button>
     )

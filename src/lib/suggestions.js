@@ -2,6 +2,7 @@
 import { supabase } from './supabaseClient'
 import { problemeDuPlat } from './allergenes'
 import { formaterNomJour } from './formatage'
+import { t } from './langue'
 
 // Renvoie { [plat]: { note, nombre_avis, ma_note } } ; un objet vide si la fonction SQL manque (la carte est alors masquée)
 export async function chargerNotesDesPlats() {
@@ -32,7 +33,7 @@ export function choisirSuggestion(menusOuverts, joursReserves, notes, profil) {
 
   const { menu, note, aime } = meilleur
   const raison = aime
-    ? `Tu lui as mis ${formaterNote(note.ma_note)} étoiles : il revient ${formaterNomJour(menu.jour)}.`
-    : `Noté ${formaterNote(note.note)} sur 5 par ${note.nombre_avis} convives, et sans risque pour ton profil.`
+    ? t('Tu lui as mis {note} étoiles : il revient {jour}.', { note: formaterNote(note.ma_note), jour: formaterNomJour(menu.jour) })
+    : t('Noté {note} sur 5 par {nombre} convives, et sans risque pour ton profil.', { note: formaterNote(note.note), nombre: note.nombre_avis })
   return { menu, raison }
 }

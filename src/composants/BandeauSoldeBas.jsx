@@ -1,5 +1,6 @@
 // Bandeau safran « Solde bas » en haut de l'écran (solde sous 2 000 F), avec le bouton « Recharger maintenant ».
 import Icone from './Icone'
+import { t } from '../lib/langue'
 import '../parent.css'
 
 export default function BandeauSoldeBas({ titre, detail, onRecharger }) {
@@ -11,7 +12,7 @@ export default function BandeauSoldeBas({ titre, detail, onRecharger }) {
         <span>{detail}</span>
       </div>
       <button type="button" className="btn-bandeau" onClick={onRecharger}>
-        Recharger maintenant
+        {t('Recharger maintenant')}
       </button>
     </div>
   )

@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import QRCode from 'qrcode'
 import { contenuQr } from '../lib/qr'
+import { t } from '../lib/langue'
 
 export default function QrTicket({ jeton }) {
   const { taille, trace } = useMemo(() => {
@@ -17,7 +18,7 @@ export default function QrTicket({ jeton }) {
 
   return (
     <div className="qr-cadre">
-      <svg className="qr" viewBox={`-2 -2 ${taille + 4} ${taille + 4}`} role="img" aria-label="QR code du ticket à montrer au comptoir">
+      <svg className="qr" viewBox={`-2 -2 ${taille + 4} ${taille + 4}`} role="img" aria-label={t('QR code du ticket à montrer au comptoir')}>
         <path d={trace} />
       </svg>
     </div>

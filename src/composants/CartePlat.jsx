@@ -4,6 +4,7 @@ import { problemeDuPlat } from '../lib/allergenes'
 import { formaterMontant } from '../lib/formatage'
 import { formaterChoix } from '../lib/choixDuJour'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 // etat : 'libre', 'reserve' (son repas de ce jour) ou 'autre' (il a déjà choisi un autre plat ce jour-là)
 export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir }) {
@@ -19,9 +20,9 @@ export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir })
       </span>
       <span className="carte-plat-corps">
         <span className="carte-plat-nom">{menu.plat}</span>
-        {etat === 'reserve' && <span className="pastille-mini pastille-mini-ok"><Icone nom="coche" />Ton repas</span>}
+        {etat === 'reserve' && <span className="pastille-mini pastille-mini-ok"><Icone nom="coche" />{t('Ton repas')}</span>}
         {etat !== 'reserve' && probleme && <span className="pastille-mini pastille-mini-danger"><Icone nom="alerte" />{probleme}</span>}
-        {etat !== 'reserve' && !probleme && <span className="pastille-mini pastille-mini-ok"><Icone nom="bouclier" />Pour toi</span>}
+        {etat !== 'reserve' && !probleme && <span className="pastille-mini pastille-mini-ok"><Icone nom="bouclier" />{t('Pour toi')}</span>}
         <span className="carte-plat-bas">
           <span className="carte-plat-prix">{formaterMontant(prixPourProfil(menu, profil))}</span>
           <span className="carte-plat-plus" aria-hidden="true">{etat === 'reserve' ? <Icone nom="recu" /> : <Icone nom="plus" />}</span>

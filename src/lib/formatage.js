@@ -1,4 +1,6 @@
-// Mise en forme des montants (« 1 000 F », « 684 000 FCFA ») et des dates (« lundi 23 novembre »).
+// Mise en forme des montants (« 1 000 F », « 684 000 FCFA ») et des dates (« lundi 23 novembre », en anglais si choisi).
+import { localeCourante, t } from './langue'
+
 const ESPACE_INSECABLE = '\u00A0'
 const FUSEAU_CANTINE = 'Africa/Abidjan'
 
@@ -21,7 +23,7 @@ const LIBELLES_PROFIL = { eleve: 'Élève', employe: 'Employé', parent: 'Parent
 
 // Libellé du profil affiché sous le nom : Élève, Employé, Parent, Cantine ou Admin
 export function libelleDuProfil(profil) {
-  return LIBELLES_PROFIL[profil.role === 'eleve' ? profil.type_usager : profil.role] || ''
+  return t(LIBELLES_PROFIL[profil.role === 'eleve' ? profil.type_usager : profil.role] || '')
 }
 
 // Nom propre avec majuscules (« bakayoko sania » → « Bakayoko Sania », « kouadio-assi » → « Kouadio-Assi »)
@@ -86,7 +88,7 @@ export function joursOuvresDeLaSemaine(jourIso) {
 
 // « lundi 23 novembre »
 export function formaterDate(jourIso) {
-  return lireJour(jourIso).toLocaleDateString('fr-FR', {
+  return lireJour(jourIso).toLocaleDateString(localeCourante(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -96,7 +98,7 @@ export function formaterDate(jourIso) {
 
 // « lundi »
 export function formaterNomJour(jourIso) {
-  return lireJour(jourIso).toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' })
+  return lireJour(jourIso).toLocaleDateString(localeCourante(), { weekday: 'long', timeZone: 'UTC' })
 }
 
 // « lun »
@@ -116,14 +118,14 @@ export function formaterDateAvecAnnee(jourIso) {
 
 // « lun 23 nov » (mis en majuscules par le CSS)
 export function formaterDateCourte(jourIso) {
-  const mois = lireJour(jourIso).toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })
+  const mois = lireJour(jourIso).toLocaleDateString(localeCourante(), { month: 'short', timeZone: 'UTC' })
   return `${formaterJourCourt(jourIso)} ${formaterNumeroJour(jourIso)} ${mois.replace('.', '')}`
 }
 
 // « 23 – 27 novembre » ou « 30 novembre – 4 décembre »
 export function formaterPlageSemaine(lundiIso) {
   const vendredi = ajouterJours(lundiIso, 4)
-  const mois = (jourIso) => lireJour(jourIso).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })
+  const mois = (jourIso) => lireJour(jourIso).toLocaleDateString(localeCourante(), { month: 'long', timeZone: 'UTC' })
   const debut = mois(lundiIso) === mois(vendredi)
     ? formaterNumeroJour(lundiIso)
     : `${formaterNumeroJour(lundiIso)} ${mois(lundiIso)}`
@@ -138,49 +140,49 @@ export function formaterCodeRetrait(code) {
 // « 21 nov. · 14 h 05 » : date et heure d'un mouvement, à l'heure d'Abidjan
 export function formaterDateHeure(horodatage) {
   const date = new Date(horodatage)
-  const jour = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: FUSEAU_CANTINE })
-  const heure = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: FUSEAU_CANTINE })
+  const jour = date.toLocaleDateString(localeCourante(), { day: 'numeric', month: 'short', timeZone: FUSEAU_CANTINE })
+  const heure = date.toLocaleTimeString(localeCourante(), { hour: '2-digit', minute: '2-digit', timeZone: FUSEAU_CANTINE })
   return `${jour} · ${heure.replace(':', ' h ')}`
 }
 
 // « 11 h 45 » : heure d'un horodatage, à l'heure d'Abidjan
 export function formaterHeure(horodatage) {
-  const heure = new Date(horodatage).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: FUSEAU_CANTINE })
+  const heure = new Date(horodatage).toLocaleTimeString(localeCourante(), { hour: '2-digit', minute: '2-digit', timeZone: FUSEAU_CANTINE })
   return heure.replace(':', ' h ')
 }
 
 // « 26 oct » : jour et mois abrégé (axe des graphiques)
 export function formaterJourMois(jourIso) {
-  const mois = lireJour(jourIso).toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })
+  const mois = lireJour(jourIso).toLocaleDateString(localeCourante(), { month: 'short', timeZone: 'UTC' })
   return `${formaterNumeroJour(jourIso)} ${mois.replace('.', '')}`
 }
 
 // « 18 novembre » : le jour et le mois en toutes lettres
 export function formaterJourMoisLong(jourIso) {
-  const mois = lireJour(jourIso).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })
+  const mois = lireJour(jourIso).toLocaleDateString(localeCourante(), { month: 'long', timeZone: 'UTC' })
   return `${formaterNumeroJour(jourIso)} ${mois}`
 }
 
 // « octobre » : le mois qui précède celui de ce jour
 export function formaterMoisPrecedent(jourIso) {
   const dernierJourDuMoisPrecedent = ajouterJours(`${jourIso.slice(0, 8)}01`, -1)
-  return lireJour(dernierJourDuMoisPrecedent).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })
+  return lireJour(dernierJourDuMoisPrecedent).toLocaleDateString(localeCourante(), { month: 'long', timeZone: 'UTC' })
 }
 
 // '2026-12-01' → « décembre » : mois en cours, dans les phrases du tableau de bord
 export function formaterMois(jourIso) {
-  return lireJour(jourIso).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })
+  return lireJour(jourIso).toLocaleDateString(localeCourante(), { month: 'long', timeZone: 'UTC' })
 }
 
-// '12:30:00' → « 12 h 30 » : heure d'un créneau de passage
+// '12:30:00' → « 12 h 30 » (« 12:30 » en anglais) : heure d'un créneau de passage
 export function formaterCreneau(heure) {
   const [heures, minutes] = heure.split(':')
-  return `${Number(heures)} h ${minutes}`
+  return localeCourante() === 'fr-FR' ? `${Number(heures)} h ${minutes}` : `${heures}:${minutes}`
 }
 
 // Attente prévue d'un créneau : « < 1 min », « ~4 min », « 10 min et + » (créneau saturé)
 export function formaterAttente(minutes) {
-  if (minutes === null || minutes === undefined) return '10 min et +'
+  if (minutes === null || minutes === undefined) return t('10 min et +')
   if (minutes < 1) return '< 1 min'
   return `~${Math.round(minutes)}${'\u00A0'}min`
 }

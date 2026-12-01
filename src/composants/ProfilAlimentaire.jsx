@@ -7,6 +7,7 @@ import { modifierProfilAlimentaire } from '../lib/allergies'
 import Icone from './Icone'
 import PasseportAlimentaire from './PasseportAlimentaire'
 import '../allergies.css'
+import { t } from '../lib/langue'
 
 const LONGUEUR_MAX_ALLERGIE = 30
 const LONGUEUR_MAX_AUTRES = 200
@@ -76,10 +77,10 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
     } else if (autres.some((autre) => comparable(autre) === comparable(texte))) {
       setErreurSaisie(null)
     } else if (autres.length >= NOMBRE_MAX_AUTRES) {
-      setErreurSaisie(`${NOMBRE_MAX_AUTRES} allergies libres au plus. Retire-en une pour en ajouter une autre.`)
+      setErreurSaisie(t('{nombre} allergies libres au plus. Retire-en une pour en ajouter une autre.', { nombre: NOMBRE_MAX_AUTRES }))
       return
     } else if ([...autres, texte].join(', ').length > LONGUEUR_MAX_AUTRES) {
-      setErreurSaisie('La liste est trop longue. Raccourcis une allergie.')
+      setErreurSaisie(t('La liste est trop longue. Raccourcis une allergie.'))
       return
     } else {
       setAutres((anciennes) => [...anciennes, texte])
@@ -98,7 +99,7 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
   async function enregistrer(evenement) {
     evenement.preventDefault()
     if (choixRegime === REGIME_AUTRE && !regimeLibre.trim()) {
-      setErreurRegime('Écris le régime, par exemple « Sans gluten » ou « Pas de bœuf ».')
+      setErreurRegime(t('Écris le régime, par exemple « Sans gluten » ou « Pas de bœuf ».'))
       return
     }
     setErreurRegime(null)
@@ -114,20 +115,20 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
       afficherToast(erreur, 'erreur')
       return
     }
-    afficherToast(pourParent ? `Profil de ${prenom} enregistré.` : 'Ton profil est enregistré.')
+    afficherToast(pourParent ? t('Profil de {prenom} enregistré.', { prenom }) : t('Ton profil est enregistré.'))
     if (onEnregistre) onEnregistre()
     if (onFermer) onFermer()
   }
 
-  const texteBouton = modifie ? 'Enregistrer' : 'Rien à enregistrer'
+  const texteBouton = modifie ? t('Enregistrer') : t('Rien à enregistrer')
 
   return (
     <form className="pile formulaire-profil" onSubmit={enregistrer} noValidate>
       <PasseportAlimentaire compact nom={eleve.nom} allergies={connus} autres={autres} regime={regimeAEnregistrer(choixRegime, regimeLibre) || 'aucun'} />
 
       <fieldset className="pile groupe-profil" disabled={envoiEnCours}>
-        <legend className="sous-titre">{pourParent ? 'Ses allergies' : 'Tes allergies'}</legend>
-        <p className="aide">Touche ce qui {pourParent ? 'le' : 'te'} concerne. La cantine vérifie ces 5 allergènes sur chaque plat.</p>
+        <legend className="sous-titre">{pourParent ? t('Ses allergies') : t('Tes allergies')}</legend>
+        <p className="aide">{t(pourParent ? 'Touche ce qui le concerne. La cantine vérifie ces 5 allergènes sur chaque plat.' : 'Touche ce qui te concerne. La cantine vérifie ces 5 allergènes sur chaque plat.')}</p>
         <div className="choix-grille">
           {ALLERGENES.map((allergene) => {
             const estChoisi = connus.includes(allergene.valeur)
@@ -135,11 +136,11 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
               <label key={allergene.valeur} className="choix choix-allergie">
                 <input type="checkbox" checked={estChoisi} onChange={() => basculerConnu(allergene.valeur)} />
                 <span className="choix-allergie-nom">
-                  <Icone nom={allergene.icone} /> {allergene.libelle}
+                  <Icone nom={allergene.icone} /> {t(allergene.libelle)}
                 </span>
                 <span className="choix-etat">
                   {estChoisi && <Icone nom="coche" />}
-                  {estChoisi ? 'Allergique' : 'Non'}
+                  {estChoisi ? t('Allergique') : t('Non')}
                 </span>
               </label>
             )
@@ -147,13 +148,13 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
         </div>
 
         <div className={erreurSaisie ? 'champ champ-erreur' : 'champ'}>
-          <label htmlFor={`ajout-allergie-${eleve.id}`}>Une autre allergie ?</label>
+          <label htmlFor={`ajout-allergie-${eleve.id}`}>{t('Une autre allergie ?')}</label>
           <div className="champ-ajout">
             <input
               id={`ajout-allergie-${eleve.id}`}
               type="text"
               maxLength={LONGUEUR_MAX_ALLERGIE}
-              placeholder="Écris-la : crevettes, kiwi…"
+              placeholder={t('Écris-la : crevettes, kiwi…')}
               value={saisie}
               onChange={(e) => {
                 setSaisie(e.target.value)
@@ -164,14 +165,14 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
               enterKeyHint="done"
             />
             <button type="button" className="btn btn-secondaire btn-ajouter" onClick={() => ajouterSaisie()} disabled={!saisie.trim()}>
-              Ajouter
+              {t('Ajouter')}
             </button>
           </div>
           {erreurSaisie && <span className="champ-message">{erreurSaisie}</span>}
         </div>
 
         {propositions.length > 0 && (
-          <div className="suggestions" role="group" aria-label="Propositions">
+          <div className="suggestions" role="group" aria-label={t('Propositions')}>
             {propositions.map((allergie) => (
               <button key={allergie} type="button" className="suggestion" onClick={() => ajouterSaisie(allergie)}>
                 <Icone nom="plus" />
@@ -182,7 +183,7 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
         )}
 
         {autres.length > 0 && (
-          <ul className="etiquettes" aria-label="Autres allergies déclarées">
+          <ul className="etiquettes" aria-label={t('Autres allergies déclarées')}>
             {autres.map((allergie) => (
               <li key={allergie} className="etiquette">
                 <Icone nom="alerte" />
@@ -202,7 +203,7 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
       </fieldset>
 
       <fieldset className="pile groupe-profil" disabled={envoiEnCours}>
-        <legend className="sous-titre">{pourParent ? 'Son régime' : 'Ton régime'}</legend>
+        <legend className="sous-titre">{pourParent ? t('Son régime') : t('Ton régime')}</legend>
         <div className="choix-grille">
           {REGIMES.map((regime) => (
             <label key={regime.valeur} className="choix choix-safran">
@@ -217,8 +218,8 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
                 }}
               />
               <Icone nom={regime.icone} className="choix-icone" />
-              {regime.libelle}
-              <span className="choix-detail">{regime.detail}</span>
+              {t(regime.libelle)}
+              <span className="choix-detail">{t(regime.detail)}</span>
             </label>
           ))}
           <label className="choix choix-safran choix-large">
@@ -230,19 +231,19 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
               onChange={() => setChoixRegime(REGIME_AUTRE)}
             />
             <Icone nom="crayon" className="choix-icone" />
-            Autre régime
-            <span className="choix-detail">{regimeLibre.trim() || 'Je l’écris moi-même'}</span>
+            {t('Autre régime')}
+            <span className="choix-detail">{regimeLibre.trim() || t('Je l’écris moi-même')}</span>
           </label>
         </div>
 
         {choixRegime === REGIME_AUTRE && (
           <div className={erreurRegime ? 'champ champ-erreur' : 'champ'}>
-            <label htmlFor={`regime-libre-${eleve.id}`}>{pourParent ? 'Son régime, en quelques mots' : 'Ton régime, en quelques mots'}</label>
+            <label htmlFor={`regime-libre-${eleve.id}`}>{pourParent ? t('Son régime, en quelques mots') : t('Ton régime, en quelques mots')}</label>
             <input
               id={`regime-libre-${eleve.id}`}
               type="text"
               maxLength={LONGUEUR_MAX_REGIME}
-              placeholder="Sans gluten, pas de bœuf…"
+              placeholder={t('Sans gluten, pas de bœuf…')}
               value={regimeLibre}
               onChange={(e) => {
                 setRegimeLibre(e.target.value)
@@ -251,7 +252,7 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
               autoFocus
             />
             <span className="champ-message">
-              {erreurRegime || 'La cuisine le voit, et l’appli te prévient quand un plat semble ne pas convenir.'}
+              {erreurRegime || t('La cuisine le voit, et l’appli te prévient quand un plat semble ne pas convenir.')}
             </span>
           </div>
         )}
@@ -260,10 +261,10 @@ export default function ProfilAlimentaire({ eleve, afficherToast, onEnregistre, 
       <div className="barre-enregistrer">
         <p className="mention centre">
           <Icone nom="bouclier" className="icone-feuille" />{' '}
-          {pourParent ? `${prenom} et la cantine seront prévenus.` : 'Ton parent et la cantine seront prévenus.'}
+          {pourParent ? t('{prenom} et la cantine seront prévenus.', { prenom }) : t('Ton parent et la cantine seront prévenus.')}
         </p>
         <button type="submit" className="btn btn-enregistrer" disabled={!modifie || envoiEnCours}>
-          {envoiEnCours ? 'Enregistrement…' : texteBouton}
+          {envoiEnCours ? t('Enregistrement…') : texteBouton}
         </button>
       </div>
     </form>

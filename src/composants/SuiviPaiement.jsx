@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { verifierPaiement } from '../lib/paiements'
 import { formaterMontant } from '../lib/formatage'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 const INTERVALLE_VERIFICATION = 4000
 const NOMBRE_MAX_VERIFICATIONS = 30
@@ -23,7 +24,7 @@ export default function SuiviPaiement({ transactionId, pourParent, afficherToast
         setEtat({ statut: 'erreur', montant: null, abandon: true, message: resultat.erreur })
         return
       }
-      if (resultat.statut === 'reussi') afficherToast(`${formaterMontant(resultat.montant)} ajoutés au solde.`)
+      if (resultat.statut === 'reussi') afficherToast(t('{montant} ajoutés au solde.', { montant: formaterMontant(resultat.montant) }))
       if (resultat.statut === 'en_attente' && essais < NOMBRE_MAX_VERIFICATIONS) {
         setEtat({ statut: 'en_attente', montant: resultat.montant, abandon: false })
         minuterie = setTimeout(verifier, INTERVALLE_VERIFICATION)
@@ -39,8 +40,7 @@ export default function SuiviPaiement({ transactionId, pourParent, afficherToast
     }
   }, [transactionId, afficherToast])
 
-  const montant = etat.montant ? formaterMontant(etat.montant) : 'Le montant'
-  const valide = pourParent ? 'Validez' : 'Valide'
+  const montant = etat.montant ? formaterMontant(etat.montant) : t('Le montant')
 
   return (
     <section className="pile-serree">
@@ -48,8 +48,8 @@ export default function SuiviPaiement({ transactionId, pourParent, afficherToast
         <div className="verif" role="status">
           <span className="anneau" aria-hidden="true" />
           <div>
-            <p className="verif-titre">Paiement en cours de confirmation…</p>
-            <p className="verif-texte">{valide} le paiement sur le téléphone si l’opérateur le demande.</p>
+            <p className="verif-titre">{t('Paiement en cours de confirmation…')}</p>
+            <p className="verif-texte">{t(pourParent ? 'Validez le paiement sur le téléphone si l’opérateur le demande.' : 'Valide le paiement sur le téléphone si l’opérateur le demande.')}</p>
           </div>
         </div>
       )}
@@ -58,8 +58,8 @@ export default function SuiviPaiement({ transactionId, pourParent, afficherToast
         <div className="verif" role="status">
           <Icone nom="chronometre" className="verif-icone" />
           <div>
-            <p className="verif-titre">Paiement toujours en attente</p>
-            <p className="verif-texte">{montant} sera ajouté au solde dès que l’opérateur confirmera. Rien à refaire.</p>
+            <p className="verif-titre">{t('Paiement toujours en attente')}</p>
+            <p className="verif-texte">{t('{montant} sera ajouté au solde dès que l’opérateur confirmera. Rien à refaire.', { montant })}</p>
           </div>
         </div>
       )}
@@ -68,8 +68,8 @@ export default function SuiviPaiement({ transactionId, pourParent, afficherToast
         <div className="verif verif-ok" role="status">
           <Icone nom="coche-ronde" className="verif-icone" />
           <div>
-            <p className="verif-titre">Recharge reçue</p>
-            <p className="verif-texte">{montant} ajoutés au solde.</p>
+            <p className="verif-titre">{t('Recharge reçue')}</p>
+            <p className="verif-texte">{t('{montant} ajoutés au solde.', { montant })}</p>
           </div>
         </div>
       )}
@@ -78,15 +78,15 @@ export default function SuiviPaiement({ transactionId, pourParent, afficherToast
         <div className="verif verif-danger" role="alert">
           <Icone nom="alerte" className="verif-icone" />
           <div>
-            <p className="verif-titre">Paiement non abouti</p>
-            <p className="verif-texte">{etat.message || `Aucun montant n’a été débité. ${pourParent ? 'Vous pouvez' : 'Tu peux'} réessayer depuis Recharger.`}</p>
+            <p className="verif-titre">{t('Paiement non abouti')}</p>
+            <p className="verif-texte">{etat.message || t(pourParent ? 'Aucun montant n’a été débité. Vous pouvez réessayer depuis Recharger.' : 'Aucun montant n’a été débité. Tu peux réessayer depuis Recharger.')}</p>
           </div>
         </div>
       )}
 
       {(etat.statut !== 'en_attente' || etat.abandon) && (
         <button type="button" className="btn btn-secondaire" onClick={onFermer}>
-          Fermer
+          {t('Fermer')}
         </button>
       )}
     </section>

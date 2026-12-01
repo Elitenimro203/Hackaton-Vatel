@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import { seDeconnecter } from '../lib/authentification'
 import { initiales, libelleDuProfil } from '../lib/formatage'
 import Icone from './Icone'
+import ChoixLangue from './ChoixLangue'
 import FenetreConfidentialite from './FenetreConfidentialite'
+import { t } from '../lib/langue'
 
 export default function FenetreCompte({ profil, afficherToast, onFermer }) {
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
@@ -37,23 +39,30 @@ export default function FenetreCompte({ profil, afficherToast, onFermer }) {
       <div className="fenetre-bas fenetre-compte" role="dialog" aria-modal="true" aria-labelledby="titre-compte">
         <div className="compte-entete">
           <span className="compte-avatar compte-avatar-grand" aria-hidden="true">{initiales(profil.nom)}</span>
-          <h2 id="titre-compte" className="compte-nom-grand">{profil.nom || 'Mon compte'}</h2>
+          <h2 id="titre-compte" className="compte-nom-grand">{profil.nom || t('Mon compte')}</h2>
           <span className="mention compte-detail">{libelleDuProfil(profil)} · {profil.email}</span>
         </div>
+
+        {(profil.role === 'eleve' || profil.role === 'parent') && (
+          <div className="compte-langue">
+            <span className="champ-libelle">{t('Langue')}</span>
+            <ChoixLangue />
+          </div>
+        )}
 
         <div className="carte compte">
           <button type="button" className="compte-deconnexion" onClick={() => setPolitiqueOuverte(true)}>
             <Icone nom="bouclier" />
-            Mes données et confidentialité
+            {t('Mes données et confidentialité')}
           </button>
           <button type="button" className="compte-deconnexion" onClick={deconnecter} disabled={envoiEnCours}>
             <Icone nom="deconnexion" className="icone-alerte" />
-            {envoiEnCours ? 'Déconnexion…' : 'Se déconnecter'}
+            {envoiEnCours ? t('Déconnexion…') : t('Se déconnecter')}
           </button>
         </div>
 
         <button type="button" className="btn btn-secondaire" onClick={onFermer}>
-          Fermer
+          {t('Fermer')}
         </button>
       </div>
       {politiqueOuverte && (

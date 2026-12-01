@@ -2,6 +2,7 @@
 import { supabase } from './supabaseClient'
 import { viderMemoire } from './memoireEcrans'
 import { avecNomPropre } from './formatage'
+import { t } from './langue'
 
 export const MOT_DE_PASSE_DEMO = 'Demo2026!'
 
@@ -38,7 +39,7 @@ const ADRESSE_AU_CHARGEMENT = typeof window === 'undefined' ? '' : window.locati
 export function traduireErreur(erreur) {
   const message = (erreur?.message || '').toLowerCase()
   const traduction = TRADUCTIONS_ERREURS.find(([morceau]) => message.includes(morceau))
-  return traduction ? traduction[1] : 'Une erreur est survenue. Réessaie.'
+  return t(traduction ? traduction[1] : 'Une erreur est survenue. Réessaie.')
 }
 
 export async function seConnecter(email, motDePasse) {
@@ -52,12 +53,12 @@ export async function seConnecter(email, motDePasse) {
 // profil : 'eleve' | 'employe' | 'parent' (jamais admin, donné à la main en SQL)
 // Le nom est enregistré « Prénom Nom » : le premier mot sert partout à saluer la personne
 export async function creerCompte({ prenom, nom, email, motDePasse, profil, consentement }) {
-  if (prenom.trim().length < 2) return { erreur: 'Écris ton prénom.' }
-  if (nom.trim().length < 2) return { erreur: 'Écris ton nom de famille.' }
+  if (prenom.trim().length < 2) return { erreur: t('Écris ton prénom.') }
+  if (nom.trim().length < 2) return { erreur: t('Écris ton nom de famille.') }
   if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
-    return { erreur: 'Le mot de passe doit faire au moins 8 caractères.' }
+    return { erreur: t('Le mot de passe doit faire au moins 8 caractères.') }
   }
-  if (!consentement) return { erreur: 'Accepte la politique de confidentialité pour créer ton compte.' }
+  if (!consentement) return { erreur: t('Accepte la politique de confidentialité pour créer ton compte.') }
 
   const role = profil === 'parent' ? 'parent' : 'eleve'
   const typeUsager = profil === 'employe' ? 'employe' : 'eleve'
@@ -93,14 +94,14 @@ export async function supprimerMesDonnees() {
 // Mot de passe oublié : Supabase envoie un lien qui ramène sur l'appli. Il ne dit jamais si le compte existe.
 export async function envoyerLienMotDePasse(email) {
   const adresse = email.trim().toLowerCase()
-  if (!adresse.includes('@')) return 'Écris ton adresse e-mail.'
+  if (!adresse.includes('@')) return t('Écris ton adresse e-mail.')
   const { error } = await supabase.auth.resetPasswordForEmail(adresse, { redirectTo: window.location.origin })
   return error ? traduireErreur(error) : null
 }
 
 export async function changerMotDePasse(motDePasse) {
   if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
-    return 'Le mot de passe doit faire au moins 8 caractères.'
+    return t('Le mot de passe doit faire au moins 8 caractères.')
   }
   const { error } = await supabase.auth.updateUser({ password: motDePasse })
   return error ? traduireErreur(error) : null

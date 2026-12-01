@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { envoyerLienMotDePasse } from '../lib/authentification'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 export default function FormulaireMotDePasseOublie({ email, onEmail, onRetour }) {
   const [erreur, setErreur] = useState(null)
@@ -25,18 +26,18 @@ export default function FormulaireMotDePasseOublie({ email, onEmail, onRetour })
           <Icone nom="mail" />
         </span>
         <div>
-          <h2 className="titre-accueil">Regarde ta boîte mail</h2>
+          <h2 className="titre-accueil">{t('Regarde ta boîte mail')}</h2>
           <p className="aide">
-            Si un compte existe avec <strong className="texte-creme">{adresseEnvoyee}</strong>, un lien vient d’y partir. Ouvre-le sur ce
-            téléphone pour choisir un nouveau mot de passe.
+            {t('Si un compte existe avec')} <strong className="texte-creme">{adresseEnvoyee}</strong>
+            {t(', un lien vient d’y partir. Ouvre-le sur ce téléphone pour choisir un nouveau mot de passe.')}
           </p>
         </div>
-        <p className="mention">Rien reçu après 2 minutes ? Regarde dans les courriers indésirables, ou demande un nouveau lien.</p>
+        <p className="mention">{t('Rien reçu après 2 minutes ? Regarde dans les courriers indésirables, ou demande un nouveau lien.')}</p>
         <button type="button" className="btn btn-secondaire" onClick={onRetour}>
-          Revenir à la connexion
+          {t('Revenir à la connexion')}
         </button>
         <button type="button" className="btn btn-discret" onClick={() => setAdresseEnvoyee(null)}>
-          Renvoyer un lien
+          {t('Renvoyer un lien')}
         </button>
       </div>
     )
@@ -46,16 +47,16 @@ export default function FormulaireMotDePasseOublie({ email, onEmail, onRetour })
     <form className="pile" onSubmit={envoyer} noValidate>
       <button type="button" className="lien-retour" onClick={onRetour}>
         <Icone nom="retour" />
-        Connexion
+        {t('Connexion')}
       </button>
 
       <div>
-        <h2 className="titre-accueil">Mot de passe oublié ?</h2>
-        <p className="aide">Ça arrive. Donne ton e-mail : on t’envoie un lien pour en choisir un nouveau.</p>
+        <h2 className="titre-accueil">{t('Mot de passe oublié ?')}</h2>
+        <p className="aide">{t('Ça arrive. Donne ton e-mail : on t’envoie un lien pour en choisir un nouveau.')}</p>
       </div>
 
       <div className="champ">
-        <label htmlFor="email-oubli">Adresse e-mail</label>
+        <label htmlFor="email-oubli">{t('Adresse e-mail')}</label>
         <div className="champ-icone">
           <Icone nom="mail" />
           <input
@@ -63,7 +64,7 @@ export default function FormulaireMotDePasseOublie({ email, onEmail, onRetour })
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="awa.kone@exemple.ci"
+            placeholder={t('awa.kone@exemple.ci')}
             value={email}
             onChange={(evenement) => onEmail(evenement.target.value)}
             required
@@ -75,14 +76,14 @@ export default function FormulaireMotDePasseOublie({ email, onEmail, onRetour })
         <div className="alerte alerte-erreur" role="alert">
           <Icone nom="alerte" />
           <div>
-            <strong>Envoi impossible</strong>
+            <strong>{t('Envoi impossible')}</strong>
             <p>{erreur}</p>
           </div>
         </div>
       )}
 
       <button type="submit" className="btn" disabled={envoiEnCours || !email}>
-        {envoiEnCours ? 'Envoi…' : 'Recevoir le lien'}
+        {envoiEnCours ? t('Envoi…') : t('Recevoir le lien')}
       </button>
     </form>
   )

@@ -4,24 +4,25 @@ import { dateDuJour, formaterCodeRetrait, formaterCreneau, formaterDateCourte, H
 import QrTicket from './QrTicket'
 import SuiviRepas from './SuiviRepas'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 export default function TicketCompact({ reservation, onMontrer }) {
   const { menus: menu } = reservation
-  const quand = menu.jour === dateDuJour() ? 'Aujourd’hui' : formaterDateCourte(menu.jour)
+  const quand = menu.jour === dateDuJour() ? t('Aujourd’hui') : formaterDateCourte(menu.jour)
 
   return (
-    <article className="ticket-compact" aria-label={`Ticket de retrait ${formaterCodeRetrait(reservation.code_retrait)}`}>
+    <article className="ticket-compact" aria-label={t('Ticket de retrait {code}', { code: formaterCodeRetrait(reservation.code_retrait) })}>
       <span className="carte-statut-surtitre">{quand} · {menu.plat}</span>
       <strong className="ticket-compact-heure">
-        {reservation.creneau ? `Passage à ${formaterCreneau(reservation.creneau)}` : `Service ${HORAIRE_SERVICE}`}
+        {reservation.creneau ? t('Passage à {heure}', { heure: formaterCreneau(reservation.creneau) }) : t('Service {horaire}', { horaire: HORAIRE_SERVICE })}
       </strong>
       <SuiviRepas etape={etapeDuRepas(reservation)} />
       <button type="button" className="ticket-compact-code" onClick={() => onMontrer(reservation)}>
         {reservation.jeton_retrait && <QrTicket jeton={reservation.jeton_retrait} />}
         <span className="ticket-compact-texte">
-          <span className="ticket-libelle">Code de retrait</span>
+          <span className="ticket-libelle">{t('Code de retrait')}</span>
           <strong className="ticket-compact-numero">{formaterCodeRetrait(reservation.code_retrait)}</strong>
-          <span className="ticket-compact-action"><Icone nom="qr" />Montrer au comptoir</span>
+          <span className="ticket-compact-action"><Icone nom="qr" />{t('Montrer au comptoir')}</span>
         </span>
       </button>
     </article>

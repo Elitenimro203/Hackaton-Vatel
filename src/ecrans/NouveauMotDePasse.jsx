@@ -4,6 +4,7 @@ import { changerMotDePasse } from '../lib/authentification'
 import ChampMotDePasse from '../composants/ChampMotDePasse'
 import Icone from '../composants/Icone'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 export default function NouveauMotDePasse({ afficherToast, onTermine }) {
   const [motDePasse, setMotDePasse] = useState('')
@@ -15,7 +16,7 @@ export default function NouveauMotDePasse({ afficherToast, onTermine }) {
     evenement.preventDefault()
     setErreur(null)
     if (motDePasse !== confirmation) {
-      setErreur('Les deux mots de passe ne sont pas identiques.')
+      setErreur(t('Les deux mots de passe ne sont pas identiques.'))
       return
     }
     setEnvoiEnCours(true)
@@ -25,7 +26,7 @@ export default function NouveauMotDePasse({ afficherToast, onTermine }) {
       setErreur(message)
       return
     }
-    afficherToast('Mot de passe changé. Bon appétit !')
+    afficherToast(t('Mot de passe changé. Bon appétit !'))
     onTermine()
   }
 
@@ -44,21 +45,21 @@ export default function NouveauMotDePasse({ afficherToast, onTermine }) {
             <Icone nom="cle" />
           </span>
           <div>
-            <h1 className="titre-accueil">Nouveau mot de passe</h1>
-            <p className="aide">Choisis-en un que tu n’utilises nulle part ailleurs.</p>
+            <h1 className="titre-accueil">{t('Nouveau mot de passe')}</h1>
+            <p className="aide">{t('Choisis-en un que tu n’utilises nulle part ailleurs.')}</p>
           </div>
 
           <ChampMotDePasse
             id="nouveau-mdp"
-            libelle="Nouveau mot de passe"
+            libelle={t('Nouveau mot de passe')}
             valeur={motDePasse}
             onChange={setMotDePasse}
             autoComplete="new-password"
-            aide="8 caractères minimum."
+            aide={t('8 caractères minimum.')}
           />
           <ChampMotDePasse
             id="confirmation-mdp"
-            libelle="Confirme-le"
+            libelle={t('Confirme-le')}
             valeur={confirmation}
             onChange={setConfirmation}
             autoComplete="new-password"
@@ -68,14 +69,14 @@ export default function NouveauMotDePasse({ afficherToast, onTermine }) {
             <div className="alerte alerte-erreur" role="alert">
               <Icone nom="alerte" />
               <div>
-                <strong>Mot de passe non changé</strong>
+                <strong>{t('Mot de passe non changé')}</strong>
                 <p>{erreur}</p>
               </div>
             </div>
           )}
 
           <button type="submit" className="btn" disabled={envoiEnCours || !motDePasse || !confirmation}>
-            {envoiEnCours ? 'Enregistrement…' : 'Enregistrer et continuer'}
+            {envoiEnCours ? t('Enregistrement…') : t('Enregistrer et continuer')}
           </button>
         </form>
       </section>
