@@ -24,6 +24,7 @@ import AdminSoldes from './AdminSoldes'
 import AdminInscriptions from './AdminInscriptions'
 import AdminComptabilite from './AdminComptabilite'
 import Icone from '../composants/Icone'
+import { t } from '../lib/langue'
 import '../pilotage.css'
 import { MOTS, RESTAURANT_PERSONNEL } from '../lib/etablissement'
 import RapportImprimable from '../composants/RapportImprimable'
@@ -40,14 +41,14 @@ function LigneEvolution({ evolution, aujourdhui }) {
   if (Math.abs(evolution) > 300) {
     return (
       <p className={enBaisse ? 'evolution' : 'evolution evolution-hausse'}>
-        Pertes en {enBaisse ? 'forte baisse' : 'forte hausse'} par rapport à {mois}
+        {enBaisse ? t('Pertes en forte baisse par rapport à {mois}', { mois }) : t('Pertes en forte hausse par rapport à {mois}', { mois })}
       </p>
     )
   }
   const valeur = `${enBaisse ? '−' : '+'}${formaterPourcent(Math.abs(evolution))}`
   return (
     <p className={enBaisse ? 'evolution' : 'evolution evolution-hausse'}>
-      {valeur} de pertes par rapport à {mois}
+      {t('{valeur} de pertes par rapport à {mois}', { valeur, mois })}
     </p>
   )
 }
@@ -106,16 +107,16 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
   return (
     <section className="pile pilotage">
       <div>
-        <h1 className="admin-titre">{vueActive.titre}</h1>
-        <p className="aide">{vueActive.aide}</p>
+        <h1 className="admin-titre">{t(vueActive.titre)}</h1>
+        <p className="aide">{t(vueActive.aide)}</p>
         {vue === 'tableau' && miseAJour && (
           <p className="mention en-direct">
-            <span className="point point-feuille" aria-hidden="true" /> En direct · mis à jour à {formaterHeure(miseAJour)}
+            <span className="point point-feuille" aria-hidden="true" /> {t('En direct · mis à jour à {heure}', { heure: formaterHeure(miseAJour) })}
           </p>
         )}
       </div>
 
-      <div className="segment segment-vues" role="tablist" aria-label="Vues du pilotage">
+      <div className="segment segment-vues" role="tablist" aria-label={t('Vues du pilotage')}>
         {VUES.map((option) => (
           <button
             key={option.id}
@@ -125,13 +126,13 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
             className={option.id === vue ? 'segment-option actif' : 'segment-option'}
             onClick={() => setVue(option.id)}
           >
-            {option.libelle}
+            {t(option.libelle)}
           </button>
         ))}
       </div>
 
       {vue === 'tableau' && chargement && (
-        <div className="chargement" aria-label="Chargement du tableau de bord…">
+        <div className="chargement" aria-label={t('Chargement du tableau de bord…')}>
           <div className="squelette squelette-photo" />
           <div className="squelette squelette-ligne" />
           <div className="squelette" />
@@ -143,83 +144,83 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
           <div className="alerte alerte-erreur" role="alert">
             <Icone nom="alerte" />
             <div>
-              <strong>Impossible de charger le tableau de bord</strong>
+              <strong>{t('Impossible de charger le tableau de bord')}</strong>
               <p>{tableau.erreur} Vérifiez que supabase/patch_tableau_de_bord.sql a bien été lancé.</p>
             </div>
           </div>
           <button type="button" className="btn btn-secondaire" onClick={reessayer}>
-            Réessayer
+            {t('Réessayer')}
           </button>
         </div>
       )}
 
       {vue === 'tableau' && !chargement && !tableau?.erreur && (
         <>
-          <section className="pile" aria-label="Les chiffres du mois">
+          <section className="pile" aria-label={t('Les chiffres du mois')}>
             <div className="pilotage-chiffres">
               {bilanRecent && bilanRecent.repasEvites === 0 ? (
                 // 4 dernières semaines au-dessus des 15 % : le même message franc que le mois en cours, sur la période récente
                 <div className="carte-vedette pilotage-vedette pilotage-vedette-alerte">
-                  <span className="surtitre">À corriger · 4 dernières semaines</span>
+                  <span className="surtitre">{t('À corriger · 4 dernières semaines')}</span>
                   <span className="chiffre-vedette">
                     {formaterNombre(bilanRecent.nonRetires)}
-                    <small>repas</small>
+                    <small>{t('repas')}</small>
                   </span>
                   <p className="vedette-repas">
-                    réservés mais <strong>jamais retirés</strong> : {formaterPourcent(bilanRecent.tauxGaspillage)}, plus que les {chiffres?.surplus_sans_resa ?? 15} % qu’une cantine sans réservation jette déjà.
+                    {t('réservés mais jamais retirés : {taux}, plus que les {surplus} % qu’une cantine sans réservation jette déjà.', { taux: formaterPourcent(bilanRecent.tauxGaspillage), surplus: chiffres?.surplus_sans_resa ?? 15 })}
                   </p>
-                  <p className="mention">Nouveau mois : le compteur de {formaterMois(aujourdhui)} démarre après le premier jour de service.</p>
+                  <p className="mention">{t('Nouveau mois : le compteur de {mois} démarre après le premier jour de service.', { mois: formaterMois(aujourdhui) })}</p>
                 </div>
               ) : bilanRecent ? (
                 <div className="carte-vedette pilotage-vedette">
-                  <span className="surtitre">Gaspillage évité · 4 dernières semaines</span>
+                  <span className="surtitre">{t('Gaspillage évité · 4 dernières semaines')}</span>
                   <span className="chiffre-vedette">
                     {formaterNombre(bilanRecent.fcfaEvites)}
                     <small>FCFA</small>
                   </span>
                   <p className="vedette-repas">
-                    soit <strong>{formaterNombre(bilanRecent.repasEvites)} repas</strong> et <strong>{formaterNombre(kilosEvites(bilanRecent.repasEvites))} kg</strong> qui ne finissent pas à la poubelle
+                    {t('soit {repas} repas et {kilos} kg qui ne finissent pas à la poubelle', { repas: formaterNombre(bilanRecent.repasEvites), kilos: formaterNombre(kilosEvites(bilanRecent.repasEvites)) })}
                   </p>
-                  <p className="mention">Nouveau mois : le compteur de {formaterMois(aujourdhui)} démarre après le premier jour de service.</p>
+                  <p className="mention">{t('Nouveau mois : le compteur de {mois} démarre après le premier jour de service.', { mois: formaterMois(aujourdhui) })}</p>
                 </div>
               ) : (chiffres?.fcfa_evites ?? 0) > 0 || !chiffres?.reserves_mois ? (
                 <div className="carte-vedette pilotage-vedette">
-                  <span className="surtitre">Gaspillage évité ce mois</span>
+                  <span className="surtitre">{t('Gaspillage évité ce mois')}</span>
                   <span className="chiffre-vedette">
                     {formaterNombre(chiffres?.fcfa_evites ?? 0)}
                     <small>FCFA</small>
                   </span>
                   <p className="vedette-repas">
-                    soit <strong>{formaterNombre(chiffres?.repas_evites ?? 0)} repas</strong> et <strong>{formaterNombre(kilosEvites(chiffres?.repas_evites))} kg</strong> qui ne finissent pas à la poubelle
+                    {t('soit {repas} repas et {kilos} kg qui ne finissent pas à la poubelle', { repas: formaterNombre(chiffres?.repas_evites ?? 0), kilos: formaterNombre(kilosEvites(chiffres?.repas_evites)) })}
                   </p>
                   <LigneEvolution evolution={chiffres?.evolution_pertes} aujourdhui={aujourdhui} />
                 </div>
               ) : (
                 // Plus de non-venus que la marge d'une cantine classique : on le dit franchement, avec quoi faire
                 <div className="carte-vedette pilotage-vedette pilotage-vedette-alerte">
-                  <span className="surtitre">À corriger ce mois</span>
+                  <span className="surtitre">{t('À corriger ce mois')}</span>
                   <span className="chiffre-vedette">
                     {formaterNombre(chiffres.reserves_mois - chiffres.servis_mois)}
-                    <small>repas</small>
+                    <small>{t('repas')}</small>
                   </span>
                   <p className="vedette-repas">
-                    réservés mais <strong>jamais retirés</strong> ce mois : {formaterPourcent(chiffres.taux_gaspillage)}, plus que les {chiffres.surplus_sans_resa ?? 15} % qu’une cantine sans réservation jette déjà.
+                    {t('réservés mais jamais retirés ce mois : {taux}, plus que les {surplus} % qu’une cantine sans réservation jette déjà.', { taux: formaterPourcent(chiffres.taux_gaspillage), surplus: chiffres.surplus_sans_resa ?? 15 })}
                   </p>
                   <LigneEvolution evolution={chiffres.evolution_pertes} aujourdhui={aujourdhui} />
-                  <p className="mention">Piste : rappelez aux {MOTS.convives} le bouton « Je ne viendrai pas ».</p>
+                  <p className="mention">{t('Piste : rappelez aux {convives} le bouton « Je ne viendrai pas ».', { convives: t(MOTS.convives) })}</p>
                 </div>
               )}
 
               <div className="chiffre pilotage-chiffre chiffre-safran">
                 <span className="chiffre-nombre">{formaterNombre(chiffres?.repas_a_preparer ?? 0)}</span>
                 <span className="chiffre-libelle">
-                  repas à préparer {chiffres?.jour_a_preparer ? formaterNomJour(chiffres.jour_a_preparer) : ''}
+                  {t('repas à préparer')} {chiffres?.jour_a_preparer ? formaterNomJour(chiffres.jour_a_preparer) : ''}
                 </span>
               </div>
 
               <div className="chiffre pilotage-chiffre">
                 <span className="chiffre-nombre">{formaterPourcent(chiffres?.taux_gaspillage ?? bilanRecent?.tauxGaspillage)}</span>
-                <span className="chiffre-libelle">taux de gaspillage{chiffres?.taux_gaspillage == null && bilanRecent ? ' (4 semaines)' : ''}</span>
+                <span className="chiffre-libelle">{t('taux de gaspillage')}{chiffres?.taux_gaspillage == null && bilanRecent ? ` (${t('4 semaines')})` : ''}</span>
               </div>
             </div>
 
@@ -229,26 +230,25 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
                 <Icone nom="service" />
                 <div>
                   <strong>
-                    {joursNonPointes.length === 1 ? '1 service non pointé' : `${joursNonPointes.length} services non pointés`} au comptoir
+                    {joursNonPointes.length === 1 ? t('1 service non pointé au comptoir') : t('{nombre} services non pointés au comptoir', { nombre: joursNonPointes.length })}
                   </strong>
                   <p>
-                    {joursNonPointes.map(formaterDateCourte).join(', ')} : aucun ticket scanné. Ces jours sont sortis des chiffres pour ne
-                    pas compter de faux gaspillage.
+                    {t('{jours} : aucun ticket scanné. Ces jours sont sortis des chiffres pour ne pas compter de faux gaspillage.', { jours: joursNonPointes.map(formaterDateCourte).join(', ') })}
                   </p>
-                  <button type="button" className="btn-lien" onClick={onVoirCommandes}>Ouvrir le service du jour</button>
+                  <button type="button" className="btn-lien" onClick={onVoirCommandes}>{t('Ouvrir le service du jour')}</button>
                 </div>
               </div>
             )}
 
             <div className="pilotage-milieu">
               <section className="carte pilotage-carte" aria-labelledby="titre-graphique">
-                <h2 id="titre-graphique" className="titre-pilotage">Réservés, puis savourés.</h2>
+                <h2 id="titre-graphique" className="titre-pilotage">{t('Réservés, puis savourés.')}</h2>
                 {joursDuGraphique.length === 0 ? (
                   <Vide
                     icone="pilotage"
-                    titre="Pas encore d’historique"
-                    texte="Le graphique se remplit après les premiers jours de service."
-                    libelleBouton="Voir les commandes du jour"
+                    titre={t('Pas encore d’historique')}
+                    texte={t('Le graphique se remplit après les premiers jours de service.')}
+                    libelleBouton={t('Voir les commandes du jour')}
                     onAction={onVoirCommandes}
                   />
                 ) : (
@@ -262,25 +262,21 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
 
           <FavorisCantine favoris={tableau.favoris} onVoirMenus={onVoirMenus} />
 
-          <BlocReplie carte titre="Comment lire ces chiffres" resume="Hypothèses et méthode de calcul">
+          <BlocReplie carte titre={t('Comment lire ces chiffres')} resume={t('Hypothèses et méthode de calcul')}>
             <p className="aide">
-              Gaspillage évité : une cantine sans réservation prépare {chiffres?.surplus_sans_resa ?? 15} % de trop. Prix moyen
-              d’un repas : {formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA')}.
+              {t('Gaspillage évité : une cantine sans réservation prépare {surplus} % de trop. Prix moyen d’un repas : {prix}.', { surplus: chiffres?.surplus_sans_resa ?? 15, prix: formaterMontant(chiffres?.prix_moyen ?? 1000, 'FCFA') })}
             </p>
             <p className="aide">
-              Kilos : {formaterNombre(POIDS_PORTION_KG * 1000)} g par portion en moyenne (riz, sauce et accompagnement).
+              {t('Kilos : {grammes} g par portion en moyenne (riz, sauce et accompagnement).', { grammes: formaterNombre(POIDS_PORTION_KG * 1000) })}
             </p>
             <p className="aide">
-              Taux de gaspillage : repas réservés mais pas servis, ce mois-ci, sur les seuls jours pointés au comptoir (au moins un
-              ticket scanné). Un jour sans aucun ticket scanné est signalé à part : ce n’est pas du gaspillage, c’est un service non
-              enregistré.
+              {t('Taux de gaspillage : repas réservés mais pas servis, ce mois-ci, sur les seuls jours pointés au comptoir (au moins un ticket scanné). Un jour sans aucun ticket scanné est signalé à part : ce n’est pas du gaspillage, c’est un service non enregistré.')}
             </p>
             <p className="aide">
-              Graphique : les 4 dernières semaines, un jour par paire de barres. L’écart, ce sont les repas réservés mais pas venus.
+              {t('Graphique : les 4 dernières semaines, un jour par paire de barres. L’écart, ce sont les repas réservés mais pas venus.')}
             </p>
             <p className="aide">
-              Semaine prochaine : le plus grand entre les réservations déjà faites et la moyenne des 4 derniers mêmes jours, plus
-              5 % de marge pour ne jamais manquer.
+              {t('Semaine prochaine : le plus grand entre les réservations déjà faites et la moyenne des 4 derniers mêmes jours, plus 5 % de marge pour ne jamais manquer.')}
             </p>
           </BlocReplie>
         </>

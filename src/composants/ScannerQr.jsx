@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { creerLecteurQr, jetonDepuisQr } from '../lib/qr'
 import Icone from './Icone'
+import { t } from '../lib/langue'
 
 const PAUSE_ENTRE_LECTURES = 250
 // Le même QR resté devant la caméra n'est relu qu'après ce délai (évite de relire en boucle un ticket refusé)
@@ -65,8 +66,8 @@ export default function ScannerQr({ actif, derniereLecture, onJeton, onImpossibl
 
   return (
     <div className={reconnu ? 'scanner scanner-reconnu' : 'scanner'}>
-      <video ref={video} className="scanner-video" muted playsInline aria-label="Image de la caméra" />
-      <p className="scanner-consigne">{reconnu ? 'QR reconnu' : 'Vise le QR du ticket'}</p>
+      <video ref={video} className="scanner-video" muted playsInline aria-label={t('Image de la caméra')} />
+      <p className="scanner-consigne">{reconnu ? t('QR reconnu') : t('Vise le QR du ticket')}</p>
       <div className="viseur" aria-hidden="true">
         <i />
         <i />
@@ -77,7 +78,7 @@ export default function ScannerQr({ actif, derniereLecture, onJeton, onImpossibl
       {reconnu && (
         <span className="badge badge-succes scanner-badge">
           <Icone nom="coche" />
-          Ticket lu
+          {t('Ticket lu')}
         </span>
       )}
     </div>

@@ -4,6 +4,7 @@ import { formaterCodeRetrait } from '../lib/formatage'
 import Vide from './Vide'
 import Icone from './Icone'
 import { MOTS } from '../lib/etablissement'
+import { t } from '../lib/langue'
 
 // Statut technique → mot français et couleur de la pastille
 const STATUTS = {
@@ -25,30 +26,30 @@ export default function ListeConvives({ commandes, peutServir, codeEnCours, onSe
   return (
     <section className="carte liste-convives">
       <div>
-        <h2 className="titre-bloc">{titre || 'Les convives arrivent bientôt'}</h2>
+        <h2 className="titre-bloc">{titre || t('Les convives arrivent bientôt')}</h2>
         <p className="aide">
           {aide ||
             (peutServir
-              ? `${restant} assiette${restant > 1 ? 's' : ''} encore à servir. Touche « Servi » quand l’assiette part.`
-              : 'Le bouton « Servi » apparaît le jour du service.')}
+              ? t(restant > 1 ? '{nombre} assiettes encore à servir. Touche « Servi » quand l’assiette part.' : '{nombre} assiette encore à servir. Touche « Servi » quand l’assiette part.', { nombre: restant })
+              : t('Le bouton « Servi » apparaît le jour du service.'))}
         </p>
       </div>
 
       {commandes.length === 0 ? (
         <Vide
           icone="a-table"
-          titre="Aucune réservation pour ce service"
-          texte={`Les ${MOTS.convives} réservent jusqu’à la veille 18 h. Vérifie que le menu est en ligne.`}
-          libelleBouton={onVoirMenus ? 'Voir les menus' : undefined}
+          titre={t('Aucune réservation pour ce service')}
+          texte={t('Les {convives} réservent jusqu’à la veille 18 h. Vérifie que le menu est en ligne.', { convives: t(MOTS.convives) })}
+          libelleBouton={onVoirMenus ? t('Voir les menus') : undefined}
           onAction={onVoirMenus}
         />
       ) : (
         <div>
           <div className="convive-entetes" aria-hidden="true">
-            <span>{MOTS.Convive}</span>
-            <span>Plat</span>
-            <span>Retrait</span>
-            <span>Statut</span>
+            <span>{t(MOTS.Convive)}</span>
+            <span>{t('Plat')}</span>
+            <span>{t('Retrait')}</span>
+            <span>{t('Statut')}</span>
             <span />
           </div>
           <ul className="convives">
@@ -58,20 +59,20 @@ export default function ListeConvives({ commandes, peutServir, codeEnCours, onSe
               const envoiEnCours = codeEnCours === commande.code_retrait
               return (
                 <li key={commande.reservation_id} className="convive">
-                  <strong className="convive-nom">{commande.nom || `${MOTS.Convive} sans nom`}</strong>
+                  <strong className="convive-nom">{commande.nom || t('{convive} sans nom', { convive: t(MOTS.Convive) })}</strong>
                   <span className="convive-plat">{commande.plat}</span>
                   <span className="code-retrait convive-code">{formaterCodeRetrait(commande.code_retrait)}</span>
-                  <span className={statut.classe}>{statut.libelle}</span>
+                  <span className={statut.classe}>{t(statut.libelle)}</span>
                   {peutServir && (
                     <button
                       type="button"
                       className={estServie ? 'btn btn-ligne btn-servi' : 'btn btn-secondaire btn-ligne'}
                       disabled={estServie || Boolean(codeEnCours)}
                       onClick={() => onServir(commande.code_retrait)}
-                      aria-label={estServie ? `${commande.nom} déjà servi` : `Servir ${commande.nom}`}
+                      aria-label={estServie ? t('{nom} déjà servi', { nom: commande.nom }) : t('Servir {nom}', { nom: commande.nom })}
                     >
                       {estServie && <Icone nom="coche" />}
-                      {estServie ? 'Servi' : envoiEnCours ? '…' : 'Servi'}
+                      {estServie ? t('Servi') : envoiEnCours ? '…' : t('Servi')}
                     </button>
                   )}
                 </li>
@@ -80,7 +81,7 @@ export default function ListeConvives({ commandes, peutServir, codeEnCours, onSe
           </ul>
           {cachees > 0 && (
             <button type="button" className="btn btn-discret" onClick={() => setToutVoir(true)}>
-              Voir les {cachees} autres convives
+              {t('Voir les {nombre} autres convives', { nombre: cachees })}
             </button>
           )}
         </div>

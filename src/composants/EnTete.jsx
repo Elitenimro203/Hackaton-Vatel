@@ -14,7 +14,7 @@ export default function EnTete({ profil, afficherToast }) {
     <header className="entete">
       <div className="logo">
         Canti<em>Juste</em>
-        <span className="surtitre">{NOM_ETABLISSEMENT}</span>
+        <span className="surtitre">{t(NOM_ETABLISSEMENT)}</span>
       </div>
       {profil && (
         <button
