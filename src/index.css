@@ -6533,14 +6533,9 @@ body:has(.barre-commande) .toast {
     gap: 16px 48px;
   }
 
-  .page-large .recharge-mm > * {
-    grid-column: 1;
-    margin: 0;
-  }
-
-  .page-large .recharge-mm > form {
-    grid-column: 2;
-    grid-row: 1 / span 6;
+  .page-large .recharge-mm > .recharge-cote {
+    position: sticky;
+    top: 100px;
   }
 
   /* Parent : une carte par enfant, deux par ligne, la tuile d'ajout à côté */
@@ -6857,5 +6852,66 @@ body:has(.barre-commande) .toast {
   .pilotage .ligne-ingredient {
     border-top: 0;
     border-bottom: 1px solid var(--trait);
+  }
+}
+
+/* =========================================================
+   55. PROFIL ÉLÈVE ET RECHARGE PARENT
+   .recharge-cote        titre, solde, choix de l'enfant et derniers mouvements (colonne de gauche sur PC)
+   .recharge-complement  derniers mouvements : remis sous le formulaire sur téléphone
+   .mention-paiement     « Simulation de paiement » centré sous le bouton Payer
+   ========================================================= */
+
+/* Téléphone : la colonne de gauche se fond dans la pile, les mouvements passent après le formulaire */
+@media (max-width: 1023px) {
+  .recharge-mm > .recharge-cote {
+    display: contents;
+  }
+
+  .recharge-mm .recharge-complement {
+    order: 1;
+  }
+}
+
+/* Tuiles montant et opérateur à la même hauteur, sans coupure au milieu d'un nom */
+.recharge-mm .tuile-montant,
+.recharge-mm .tuile-paiement {
+  min-height: 56px;
+  hyphens: none;
+  text-wrap: balance;
+}
+
+@media (max-width: 400px) {
+  .recharge-mm .tuile-paiement {
+    padding: 6px 4px;
+    font-size: 14px;
+  }
+}
+
+/* La mention sous Payer est centrée sur toute la largeur du formulaire (le plafond de 68ch la décalait) */
+.recharge-mm .mention-paiement {
+  max-width: none;
+  margin: 0;
+}
+
+/* Bouton « Envoyer le code » : icône et texte centrés (pas de flèche à droite) */
+.btn-ticket {
+  justify-content: center;
+}
+
+/* Profil élève sur PC : carte à gauche à sa largeur, passeport, famille et code alignés à droite */
+@media (min-width: 1024px) {
+  .page-large .profil-eleve {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .page-large .profil-eleve > .pile:first-child {
+    position: sticky;
+    top: 100px;
+  }
+
+  .page-large .profil-eleve .passeport {
+    max-width: none;
   }
 }
