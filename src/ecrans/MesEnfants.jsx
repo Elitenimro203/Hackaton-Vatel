@@ -1,13 +1,15 @@
-// Onglet Mes enfants du parent : ajouter un enfant avec le code qu'il a créé dans son Profil, une carte courte par enfant (solde + Recharger, alertes allergie, profil en une ligne ; carte cantine, profil et « Délier » repliés).
+// Onglet Mes enfants du parent : ajouter un enfant avec le code qu'il a créé dans son Profil, une carte par enfant (Aujourd'hui + semaine en pastilles, solde + Recharger, alertes allergie, profil en une ligne ; carte cantine, profil et « Délier » repliés).
 import { useCallback, useEffect, useState } from 'react'
 import { LONGUEUR_CODE_PARENT, chargerEnfants, delierEnfant, formaterCodeParent, lierEnfantAvecCode, nettoyerCodeParent, prenomDe } from '../lib/enfants'
 import { chargerAlertes, marquerAlerteLue } from '../lib/alertes'
+import { chargerRepasEnfant } from '../lib/reservations'
 import { formaterDate, formaterDateHeure, formaterMontant } from '../lib/formatage'
 import { decrireAllergenes, resumerProfil } from '../lib/allergenes'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { SEUIL_SOLDE_BAS, soldeEstBas } from '../lib/recharges'
 import { useTempsReel } from '../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
+import AujourdhuiEnfant from '../composants/AujourdhuiEnfant'
 import CarteCantine from '../composants/CarteCantine'
 import CarteProfilAlimentaire from '../composants/CarteProfilAlimentaire'
 import Icone from '../composants/Icone'
@@ -150,6 +152,26 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
   const alertesNonLues = alertes.filter((alerte) => alerte.eleve_id === enfant.id && !alerte.lue)
   const resumeProfil = resumerProfil(enfant)
   const prixRepas = enfant.type_usager === 'employe' ? PRIX_EMPLOYE_PAR_DEFAUT : PRIX_ELEVE_PAR_DEFAUT
+  // Ses repas (mêmes données que « Ce qu'il mange », partagées en mémoire) pour le bloc Aujourd'hui
+  const cleRepas = `repas-enfant:${enfant.id}`
+  const [repas, setRepas] = useState(() => lireMemoire(cleRepas) ?? [])
+  const [chargementRepas, setChargementRepas] = useState(() => !lireMemoire(cleRepas))
+
+  const chargerRepas = useCallback(async () => {
+    const resultat = await chargerRepasEnfant(enfant.id)
+    if (!resultat.erreur) {
+      ecrireMemoire(cleRepas, resultat.repas)
+      setRepas(resultat.repas)
+    }
+    setChargementRepas(false)
+  }, [enfant.id, cleRepas])
+
+  useEffect(() => {
+    chargerRepas()
+  }, [chargerRepas])
+
+  // Repas servi au comptoir ou réservé par l'enfant : le bloc Aujourd'hui se met à jour seul
+  useTempsReel('reservations', chargerRepas, `eleve_id=eq.${enfant.id}`)
 
   return (
     <article className={soldeBas ? 'carte pile carte-enfant carte-enfant-alerte' : 'carte pile carte-enfant'}>
@@ -157,6 +179,8 @@ function CarteEnfant({ enfant, alertes, afficherToast, onRecharger, onDelier, on
         <h2 className="carte-titre carte-titre-enfant">{enfant.nom || prenom}</h2>
         <span className="badge badge-neutre">{enfant.type_usager === 'employe' ? 'Employé' : 'Élève'}</span>
       </div>
+
+      <AujourdhuiEnfant repas={repas} prenom={prenom} chargement={chargementRepas} />
 
       <div className="solde-ligne solde-ligne-enfant">
         <p className="solde-ligne-texte">

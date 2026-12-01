@@ -6,6 +6,7 @@ import { dateDuJour } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import CarteAllergiesDuJour from '../composants/CarteAllergiesDuJour'
 import ListeConvives from '../composants/ListeConvives'
+import Vide from '../composants/Vide'
 import '../commandes.css'
 
 export default function Convives() {
@@ -34,15 +35,28 @@ export default function Convives() {
         <h1 className="admin-titre">Les convives du jour</h1>
         <p className="aide">Qui vient, quel plat, et qui surveiller avant de servir.</p>
       </div>
-      <CarteAllergiesDuJour lignes={allergies} jour={aujourdhui} estAujourdhui />
-      <ListeConvives
-        commandes={commandes}
-        peutServir={false}
-        codeEnCours={null}
-        onServir={() => {}}
-        titre="Tous les tickets"
-        aide="Pour remettre un repas, tape son code dans l’onglet Comptoir."
-      />
+      {commandes.length === 0 && allergies.length === 0 ? (
+        // Rien aujourd'hui : un seul état vide, pas deux blocs vides empilés
+        <div className="carte">
+          <Vide
+            icone="a-table"
+            titre="Aucune réservation aujourd’hui"
+            texte="Les élèves réservent jusqu’à la veille 18 h. La liste et les allergies à surveiller s’afficheront ici."
+          />
+        </div>
+      ) : (
+        <>
+          <CarteAllergiesDuJour lignes={allergies} jour={aujourdhui} estAujourdhui />
+          <ListeConvives
+            commandes={commandes}
+            peutServir={false}
+            codeEnCours={null}
+            onServir={() => {}}
+            titre="Tous les tickets"
+            aide="Pour remettre un repas, tape son code dans l’onglet Comptoir."
+          />
+        </>
+      )}
     </section>
   )
 }
