@@ -119,29 +119,31 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
     </fieldset>
   )
 
-  return (
-    <>
-      <RechargeMobileMoney
-        key={enfant.id}
-        beneficiaire={enfant}
-        pourParent
-        titre={`Recharger ${(enfant.nom || 'votre enfant').trim().split(' ')[0]}`}
-        selecteur={selecteur}
-        afficherToast={afficherToast}
-        onPayee={setRecharge}
-      />
+  // Derniers mouvements : sous le formulaire sur téléphone, sous le solde (colonne de gauche) sur PC
+  const derniersMouvements = (
+    <BlocReplie
+      carte
+      titre="Ses derniers mouvements"
+      resume={mouvements.length === 0 ? 'Aucun pour l’instant' : `${mouvements.length} mouvement${mouvements.length > 1 ? 's' : ''}`}
+    >
+      {mouvements.length === 0 ? (
+        <p className="aide">Les recharges et les repas apparaîtront ici.</p>
+      ) : (
+        <ListeMouvements mouvements={mouvements} />
+      )}
+    </BlocReplie>
+  )
 
-      <BlocReplie
-        carte
-        titre="Ses derniers mouvements"
-        resume={mouvements.length === 0 ? 'Aucun pour l’instant' : `${mouvements.length} mouvement${mouvements.length > 1 ? 's' : ''}`}
-      >
-        {mouvements.length === 0 ? (
-          <p className="aide">Les recharges et les repas apparaîtront ici.</p>
-        ) : (
-          <ListeMouvements mouvements={mouvements} />
-        )}
-      </BlocReplie>
-    </>
+  return (
+    <RechargeMobileMoney
+      key={enfant.id}
+      beneficiaire={enfant}
+      pourParent
+      titre={`Recharger ${(enfant.nom || 'votre enfant').trim().split(' ')[0]}`}
+      selecteur={selecteur}
+      complement={derniersMouvements}
+      afficherToast={afficherToast}
+      onPayee={setRecharge}
+    />
   )
 }
