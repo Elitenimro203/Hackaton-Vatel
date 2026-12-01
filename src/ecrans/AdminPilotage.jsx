@@ -1,4 +1,4 @@
-// Onglet Pilotage de l'admin (maquette 15) en trois vues : tableau de bord en temps réel (gaspillage évité, prévision, favoris), comptes (crédit, inscriptions) et rapports (rapport du mois, comptabilité).
+// Onglet Pilotage de l'admin (maquette 15) en trois vues : tableau de bord en temps réel (gaspillage évité, prévision, favoris), comptes (crédit, inscriptions) et rapports (rapport pour la direction, rapport du mois, comptabilité).
 import { useCallback, useEffect, useState } from 'react'
 import { bilanQuatreSemaines, chargerTableauDeBord, joursPointes, kilosEvites, POIDS_PORTION_KG } from '../lib/pilotage'
 import { exporterRapportDuMois } from '../lib/rapport'
@@ -26,6 +26,7 @@ import AdminComptabilite from './AdminComptabilite'
 import Icone from '../composants/Icone'
 import '../pilotage.css'
 import { MOTS, RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import RapportImprimable from '../composants/RapportImprimable'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
 const CLE_MEMOIRE = 'admin-pilotage'
@@ -55,7 +56,7 @@ function LigneEvolution({ evolution, aujourdhui }) {
 const VUES = [
   { id: 'tableau', libelle: 'Aperçu', titre: 'Du goût. Moins de pertes.', aide: `Chaque réservation compte. Voici l’impact ${RESTAURANT_PERSONNEL ? 'du restaurant' : 'de la cantine'} ce mois-ci.` },
   { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Choisissez qui peut s’inscrire. Les parents rechargent eux-mêmes ; ici, seulement les espèces et les corrections.' },
-  { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport de service et la comptabilité, prêts pour Excel.' },
+  { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport pour la direction, en PDF ; le détail et la comptabilité, prêts pour Excel.' },
 ]
 
 export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMenus }) {
@@ -299,6 +300,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
               </span>
             </button>
           </section>
+          <RapportImprimable tableau={tableau} />
           <AdminComptabilite afficherToast={afficherToast} />
         </>
       )}

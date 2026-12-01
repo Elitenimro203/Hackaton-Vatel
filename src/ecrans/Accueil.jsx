@@ -6,6 +6,7 @@ import FormulaireMotDePasseOublie from '../composants/FormulaireMotDePasseOublie
 import Icone from '../composants/Icone'
 import ChoixLangue from '../composants/ChoixLangue'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
+import FenetreSecurite from '../composants/FenetreSecurite'
 import { MODE_DEMO, NOM_ETABLISSEMENT, RESTAURANT_PERSONNEL, changerVitrineDemo } from '../lib/etablissement'
 import { VERSION_APPLI } from '../lib/version'
 import { t } from '../lib/langue'
@@ -36,6 +37,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
   const [connexionEnCours, setConnexionEnCours] = useState(false)
   const [roleDemoEnCours, setRoleDemoEnCours] = useState(null)
   const [politiqueOuverte, setPolitiqueOuverte] = useState(false)
+  const [securiteOuverte, setSecuriteOuverte] = useState(false)
 
   // Lien « mot de passe oublié » trop vieux ou déjà utilisé : on le dit et on propose d'en redemander un
   useEffect(() => {
@@ -138,11 +140,15 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
           CantiJuste · {NOM_ETABLISSEMENT} ·{' '}
           <button type="button" className="lien-texte" onClick={() => setPolitiqueOuverte(true)}>
             {t('Confidentialité')}
+          </button> ·{' '}
+          <button type="button" className="lien-texte" onClick={() => setSecuriteOuverte(true)}>
+            {t('Sécurité')}
           </button>
           <span className="version-appli">{VERSION_APPLI}</span>
         </footer>
       </div>
       {politiqueOuverte && <FenetreConfidentialite onFermer={() => setPolitiqueOuverte(false)} />}
+      {securiteOuverte && <FenetreSecurite onFermer={() => setSecuriteOuverte(false)} />}
     </main>
   )
 }
