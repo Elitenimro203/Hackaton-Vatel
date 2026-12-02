@@ -7588,7 +7588,6 @@ body:has(.barre-commande) .toast {
 /* =====================================================================
    63. DÉMO ÉCOLE / RESTAURANT DU PERSONNEL
    .segment-vitrine  choix du type de restaurant au-dessus des comptes de démo
-   .demo-grille-3    3 comptes de démo côte à côte (pas d'espace parent)
    ===================================================================== */
 .segment-vitrine .segment-option {
   min-height: 44px;
@@ -7596,20 +7595,6 @@ body:has(.barre-commande) .toast {
   font-size: 14px;
 }
 
-/* Sur téléphone : le collaborateur sur toute la largeur, comptoir et admin dessous */
-.demo-rapide .demo-grille-3 .btn-demo:first-child {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 900px) {
-  .demo-rapide .demo-grille-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .demo-rapide .demo-grille-3 .btn-demo:first-child {
-    grid-column: auto;
-  }
-}
 
 
 /* =====================================================================
@@ -9993,5 +9978,47 @@ body:has(.barre-commande) .toast {
     margin-top: auto;
     padding-top: 16px;
   }
+}
+
+/* ===== 70. Accueil sur téléphone (maquette Appétit v2) : la photo en grand, la promesse, puis « se connecter » et la démo ===== */
+.hero-connexion.hero-vitrine {
+  min-height: 58vh;
+  min-height: 58svh;
+  padding-bottom: 28px;
+}
+
+.vitrine-accueil {
+  margin-top: 8px;
+  gap: 20px;
+}
+
+.vitrine-accueil > .btn {
+  justify-content: space-between;
+}
+
+.demo-invite {
+  margin: 0;
+  text-align: center;
+}
+
+/* Les comptes de démo sur une seule ligne de pilules, sans icône */
+.demo-rapide .demo-grille.demo-grille-ligne {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.demo-rapide .demo-grille-ligne .btn-demo {
+  flex-direction: row;
+  min-height: 48px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: var(--creme);
+  font-size: 14px;
+}
+
+.demo-rapide .demo-grille-ligne .btn-demo .icone {
+  display: none;
 }
 

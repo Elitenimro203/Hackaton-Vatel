@@ -15,8 +15,8 @@ import HabillageDemo from '../composants/HabillageDemo'
 
 const ATOUTS = [
   { icone: 'pousse', texte: 'Moins de gaspillage' },
-  { icone: 'bouclier', texte: 'Allergies vérifiées' },
-  { icone: 'ticket', texte: 'Code à 4 chiffres' },
+  { icone: 'bouclier', texte: 'Allergies protégées' },
+  { icone: 'telephone', texte: 'Zéro ticket papier' },
 ]
 
 const ICONES_DEMO = { eleve: 'profil', parent: 'enfants', cantine: 'service', admin: 'pilotage' }
@@ -33,8 +33,13 @@ const VITRINES_DEMO = [
   { id: 'personnel', libelle: 'Restaurant du personnel' },
 ]
 
+// Sur téléphone, on arrive sur la vitrine (photo, promesse, démo) ; le formulaire s'ouvre d'un toucher. Sur ordinateur, il est là tout de suite.
+function vueDeDepart() {
+  return window.matchMedia('(min-width: 1024px)').matches ? 'connexion' : 'vitrine'
+}
+
 export default function Accueil({ onCreerCompte, afficherToast }) {
-  const [vue, setVue] = useState('connexion')
+  const [vue, setVue] = useState(vueDeDepart)
   const [email, setEmail] = useState('')
   const [connexionEnCours, setConnexionEnCours] = useState(false)
   const [roleDemoEnCours, setRoleDemoEnCours] = useState(null)
@@ -58,16 +63,28 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
 
   const occupe = connexionEnCours || roleDemoEnCours !== null
 
+  const listeAtouts = (
+    <ul className="atouts-ligne liste">
+      {ATOUTS.map((atout) => (
+        <li key={atout.texte} className="atout-mini">
+          <Icone nom={atout.icone} />
+          {t(atout.texte)}
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <main className="page page-connexion">
-      <section className="hero hero-connexion">
+      <section className={vue === 'vitrine' ? 'hero hero-connexion hero-vitrine' : 'hero hero-connexion'}>
         <ChoixLangue compact />
         <img
           className="hero-photo"
           src={PHOTO_ACCUEIL}
           alt={THEME === 'appetit' ? t('Poisson braisé, attiéké et sauce pimentée') : t('La salle du restaurant')}
         />
-        <Logo surtitre={NOM_ETABLISSEMENT} />
+        <Logo />
+        <span className="surtitre">{NOM_ETABLISSEMENT}</span>
         <h1 className="hero-accroche">
           {t('Le bon repas,')} <em>{t('pour la bonne personne,')}</em> {t('en bonne quantité.')}
         </h1>
@@ -75,6 +92,14 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
 
       <div className="connexion-colonne">
 
+        {vue === 'vitrine' ? (
+          <section className="pile vitrine-accueil">
+            {listeAtouts}
+            <button type="button" className="btn" onClick={() => setVue('connexion')} disabled={occupe}>
+              {t('Ça me donne faim · se connecter')}
+            </button>
+          </section>
+        ) : (
         <section className="carte-connexion" aria-live="polite">
           {vue === 'connexion' ? (
             <FormulaireConnexion
@@ -89,12 +114,25 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
             <FormulaireMotDePasseOublie email={email} onEmail={setEmail} onRetour={() => setVue('connexion')} />
           )}
         </section>
+        )}
 
         {MODE_DEMO && (
           <section className="demo-rapide pile-serree">
-            <div className="espace-entre">
-              <span className="surtitre">{t('Essayer en un clic')}</span>
-              <span className="mention">{t('Comptes de démo, sans mot de passe à taper')}</span>
+            <p className="mention demo-invite">{t('Ou essaie la démo, en un toucher')}</p>
+            <div className="demo-grille demo-grille-ligne">
+              {COMPTES_A_AFFICHER.map((compte) => (
+                <button
+                  key={compte.role}
+                  type="button"
+                  className="btn btn-secondaire btn-demo"
+                  onClick={() => connecterDemo(compte)}
+                  disabled={occupe}
+                  title={compte.email}
+                >
+                  <Icone nom={ICONES_DEMO[compte.role]} />
+                  {roleDemoEnCours === compte.role ? t('…') : t(compte.libelle)}
+                </button>
+              ))}
             </div>
             <div className="segment segment-vitrine" role="radiogroup" aria-label={t('Type de restaurant de la démo')}>
               {VITRINES_DEMO.map((vitrine) => {
@@ -114,33 +152,11 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
                 )
               })}
             </div>
-            <div className={RESTAURANT_PERSONNEL ? 'demo-grille demo-grille-3' : 'demo-grille'}>
-              {COMPTES_A_AFFICHER.map((compte) => (
-                <button
-                  key={compte.role}
-                  type="button"
-                  className="btn btn-secondaire btn-demo"
-                  onClick={() => connecterDemo(compte)}
-                  disabled={occupe}
-                  title={compte.email}
-                >
-                  <Icone nom={ICONES_DEMO[compte.role]} />
-                  {roleDemoEnCours === compte.role ? t('…') : t(compte.libelle)}
-                </button>
-              ))}
-            </div>
             <HabillageDemo occupe={occupe} />
           </section>
         )}
 
-        <ul className="atouts-ligne liste">
-          {ATOUTS.map((atout) => (
-            <li key={atout.texte} className="atout-mini">
-              <Icone nom={atout.icone} />
-              {t(atout.texte)}
-            </li>
-          ))}
-        </ul>
+        {vue !== 'vitrine' && listeAtouts}
 
         <footer className="pied-page">
           CantiJuste · {NOM_ETABLISSEMENT} ·{' '}
