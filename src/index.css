@@ -9734,7 +9734,7 @@ body:has(.barre-commande) .toast {
   width: 100%;
   padding: 14px 16px;
   border: 1.5px solid var(--trait);
-  border-radius: 16px;
+  border-radius: var(--rayon);
   background: transparent;
   color: var(--creme);
   font: inherit;
@@ -9804,7 +9804,42 @@ body:has(.barre-commande) .toast {
   gap: 12px;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: min(var(--rayon), 12px);
   background: var(--braise);
   font-size: 14px;
+}
+
+/* Maison et Palace : le droit repas se lit comme une phrase entre deux filets, pas comme un bandeau ;
+   le bilan reprend la rangée de chiffres de Pilotage (filet or, séparation fine) */
+:root:is([data-theme="maison"], [data-theme="palace"]) .rappel-ligne-droit {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .bilan-droits {
+  padding-top: 24px;
+  border-top: 1px solid var(--filet-or);
+}
+
+@media (min-width: 700px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .bilan-droits {
+    gap: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .bilan-droits > * {
+    padding: 0 0 0 28px;
+    border: 0;
+    border-left: 1px solid var(--trait);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .bilan-droits > :first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
