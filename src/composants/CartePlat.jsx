@@ -24,6 +24,7 @@ export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir })
       </span>
       <span className="carte-plat-corps">
         <span className="carte-plat-nom">{menu.plat}</span>
+        {menu.description && <span className="carte-plat-description">{menu.description}</span>}
         {etat === 'reserve' && <span className="pastille-mini pastille-mini-ok"><Icone nom="coche" />{t('Ton repas')}</span>}
         {etat !== 'reserve' && probleme && <span className="pastille-mini pastille-mini-danger"><Icone nom="alerte" />{probleme}</span>}
         {etat !== 'reserve' && !probleme && <span className="pastille-mini pastille-mini-ok"><Icone nom="bouclier" />{t('Pour toi')}</span>}

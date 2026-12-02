@@ -40,9 +40,9 @@ begin
       from public.menus m
       where m.jour < jour_cible and not m.retire and extract(isodow from m.jour) = extract(isodow from jour_cible);
       if modele is not null then
-        insert into public.menus (jour, entree, plat, dessert, boisson, allergenes, prix, prix_employe, photo_url, contenu,
+        insert into public.menus (jour, entree, plat, description, dessert, boisson, allergenes, prix, prix_employe, photo_url, contenu,
                                   plat_alternatif, photo_alternative, allergenes_alternatif, contenu_alternatif)
-        select jour_cible, entree, plat, dessert, boisson, allergenes, prix, prix_employe, photo_url, contenu,
+        select jour_cible, entree, plat, description, dessert, boisson, allergenes, prix, prix_employe, photo_url, contenu,
                plat_alternatif, photo_alternative, allergenes_alternatif, contenu_alternatif
         from public.menus
         where jour = modele and not retire

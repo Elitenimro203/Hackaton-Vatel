@@ -206,6 +206,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
           </div>
         )}
 
+        {menu.description && <p className="fiche-description">{menu.description}</p>}
         <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
         {INFOS_EN_COLONNES ? (
           <dl className="fiche-infos">

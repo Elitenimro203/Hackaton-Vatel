@@ -9674,6 +9674,36 @@ body:has(.barre-commande) .toast {
   }
 }
 
+/* Description du plat (une phrase saisie par la direction) : sur la fiche, sous le nom ;
+   dans les cartes, seulement sur le plat vedette d'À table en grand écran (Maison et Palace) */
+.fiche-description {
+  margin: 0;
+  font-family: var(--police-plat);
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--creme);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-feuille > .fiche-description {
+  order: -1;
+}
+
+.carte-plat-description {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-plat:first-child .carte-plat-description {
+    display: block;
+    max-width: 46ch;
+    margin: 4px 0 6px;
+    font-family: var(--police-plat);
+    font-size: 18px;
+    line-height: 1.45;
+    color: #EFE8DA;
+  }
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
