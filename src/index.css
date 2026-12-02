@@ -6176,7 +6176,7 @@ body:has(.barre-commande) .toast {
   color: var(--creme);
 }
 
-.kpi-service span {
+.kpi-service > span {
   font-size: 12px;
   font-weight: 700;
   color: var(--creme-3);
@@ -9152,6 +9152,31 @@ body:has(.barre-commande) .toast {
   display: none;
 }
 
+.carte-plat-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--safran);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.carte-plat-action .icone {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.3s ease;
+}
+
+.carte-plat:hover:not(:disabled) .carte-plat-action .icone {
+  transform: translateX(4px);
+}
+
+.carte-plat:first-child .carte-plat-action {
+  color: #E2C88F;
+}
+
 /* Les autres plats d'un jour déjà réservé s'effacent (l'animation d'entrée garde la carte à opacité 1, on éteint donc son contenu) */
 :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat-eteinte > * {
   opacity: 0.4;
@@ -9396,6 +9421,92 @@ body:has(.barre-commande) .toast {
 
 :root[data-theme="palace"] :is(.touche, .case-code, .cases-code, .segment, .segment-option) {
   border-radius: 0;
+}
+
+/* Maison et Palace · les grands chiffres en serif fin, comme sur les maquettes */
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.chiffre-nombre, .kpi-service strong, .portions) {
+  font-family: var(--police-plat);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Maison et Palace · Service sur ordinateur : compteurs en grands chiffres séparés de filets, guichet en deux moitiés égales,
+   plats du jour en colonnes égales (photo en haut) */
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .kpis-service {
+    gap: 0;
+    padding: 20px 0;
+    border-top: 1px solid var(--filet-or);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .kpi-service {
+    gap: 6px;
+    padding: 0 28px;
+    border: 0;
+    border-left: 1px solid var(--trait);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .kpi-service:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .kpi-service strong {
+    font-size: 56px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .kpi-service > span {
+    color: var(--safran);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .guichet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .repartition {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-jour {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 0 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-jour .photo {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--rayon);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-jour .nom-plat {
+    font-size: 22px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-jour .portions {
+    font-size: 30px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .commandes-bas > :only-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */

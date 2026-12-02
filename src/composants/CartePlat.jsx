@@ -5,6 +5,10 @@ import { formaterMontant } from '../lib/formatage'
 import { formaterChoix } from '../lib/choixDuJour'
 import Icone from './Icone'
 import { t } from '../lib/langue'
+import { THEME } from '../lib/etablissement'
+
+// Maison et Palace : « Réserver → » écrit en toutes lettres à la place du bouton +
+const ACTION_EN_TEXTE = THEME !== 'appetit'
 
 // etat : 'libre', 'reserve' (son repas de ce jour) ou 'autre' (il a déjà choisi un autre plat ce jour-là)
 export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir }) {
@@ -25,7 +29,16 @@ export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir })
         {etat !== 'reserve' && !probleme && <span className="pastille-mini pastille-mini-ok"><Icone nom="bouclier" />{t('Pour toi')}</span>}
         <span className="carte-plat-bas">
           <span className="carte-plat-prix">{formaterMontant(prixPourProfil(menu, profil))}</span>
-          <span className="carte-plat-plus" aria-hidden="true">{etat === 'reserve' ? <Icone nom="recu" /> : <Icone nom="plus" />}</span>
+          {ACTION_EN_TEXTE ? (
+            etat !== 'autre' && (
+              <span className="carte-plat-action">
+                {etat === 'reserve' ? t('Voir mon ticket') : t('Réserver')}
+                <Icone nom="fleche-droite" />
+              </span>
+            )
+          ) : (
+            <span className="carte-plat-plus" aria-hidden="true">{etat === 'reserve' ? <Icone nom="recu" /> : <Icone nom="plus" />}</span>
+          )}
         </span>
       </span>
     </button>

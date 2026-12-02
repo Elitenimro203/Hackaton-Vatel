@@ -1,6 +1,7 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Réserver": "Book",
   "Déjeuner": "Lunch",
   "La carte du jour": "Today’s menu",
   "Avec chaque assiette : {liste}": "Served with every plate: {liste}",
