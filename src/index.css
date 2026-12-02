@@ -10253,3 +10253,124 @@ body:has(.barre-commande) .toast {
   height: 40px;
   border-radius: 50%;
 }
+
+/* ===== 74. Appétit v2 · Direction : barre du haut sur PC (logo, onglets en pilules, compte) ===== */
+.admin-barre-haut {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .admin.admin-avec-barre-haut {
+    display: block;
+  }
+
+  .admin-barre-haut {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px clamp(24px, 5.5vw, 80px) 16px;
+    background: var(--braise);
+  }
+
+  .admin-barre-haut-marque {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .admin-barre-haut-marque .surtitre {
+    color: var(--creme-3);
+    white-space: nowrap;
+  }
+
+  .admin-onglets-haut {
+    display: flex;
+    gap: 4px;
+  }
+
+  .onglet-haut {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--creme-2);
+    font: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .onglet-haut:hover {
+    color: var(--creme);
+  }
+
+  .onglet-haut.actif {
+    background: var(--carte);
+    color: var(--safran);
+  }
+
+  .admin-compte {
+    position: relative;
+  }
+
+  .admin-compte-bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 16px 0 4px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    background: var(--carte);
+    color: var(--creme);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .admin-compte-bouton .entete-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .admin-compte-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 260px;
+    box-shadow: var(--ombre);
+  }
+
+  .admin-avec-barre-haut .admin-contenu {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px clamp(24px, 5.5vw, 80px) 56px;
+  }
+
+  /* La barre du haut nomme déjà l'établissement : plus de ligne établissement · date */
+  .admin-avec-barre-haut .admin-entete {
+    display: none;
+  }
+}
+
+/* Écran moyen : les 6 onglets passent avant le nom de l'établissement */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .admin-barre-haut-marque .surtitre {
+    display: none;
+  }
+
+  .onglet-haut {
+    padding: 0 12px;
+  }
+}
