@@ -14,9 +14,14 @@ import StocksInventaire from './StocksInventaire'
 import StocksFournisseurs from './StocksFournisseurs'
 import '../../pilotage.css'
 import '../../stocks.css'
+import { THEME } from '../../lib/etablissement'
+import StocksApercu from '../../composants/StocksApercu'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
 const CLE_MEMOIRE = 'admin-stocks-v2'
+
+// Appétit (maquette v2) : « Ce qu'il reste en réserve. », une carte par produit et les besoins du prochain service à droite
+const STOCKS_V2 = THEME === 'appetit'
 
 // « d'aujourd'hui », « de demain » ou « du lundi 23 novembre » : pour finir la phrase « …les réservations ___ »
 function libelleDuJour(jour) {
@@ -81,6 +86,14 @@ export default function Stocks({ afficherToast }) {
   const aSurveiller = besoins.filter((ligne) => ligne.statut !== 'ok').length
   const depenseMois = [...depensesDuMois(livraisons, dateDuJour().slice(0, 7)).values()].reduce((total, montant) => total + montant, 0)
 
+  // Livraison d'un seul produit, pré-remplie avec ce qui manque
+  function livrerProduit(ligne) {
+    ouvrirLivraison({
+      fournisseurId: produitsParId.get(ligne.ingredient_id)?.fournisseur_id ?? null,
+      lignes: [{ ingredient_id: ligne.ingredient_id, quantite: ligne.manque > 0 ? Math.ceil(ligne.manque) : '' }],
+    })
+  }
+
   function ouvrirLivraison(depart = null) {
     setDepartLivraison(depart)
     setVue('livraison')
@@ -128,6 +141,13 @@ export default function Stocks({ afficherToast }) {
   return (
     <section className="pile pilotage">
       <div className="stocks-entete">
+        {STOCKS_V2 ? (
+          <div>
+            <span className="surtitre">Réserve · mise à jour à chaque service</span>
+            <h1 className="admin-titre">Ce qu’il reste en réserve.</h1>
+            <p className="aide">Chaque assiette servie retire ses ingrédients. Vous voyez quoi commander avant de manquer.</p>
+          </div>
+        ) : (
         <div>
           <h1 className="admin-titre">
             {!chargement && commandes.length > 0 ? 'Quelques commandes à passer.' : 'Rien ne manque demain.'}
@@ -138,6 +158,7 @@ export default function Stocks({ afficherToast }) {
               : `Aucune réservation ${libelleJour} pour l’instant : seuls les seuils d’alerte comptent.`}
           </p>
         </div>
+        )}
         <div className="stocks-actions">
           <button type="button" className="btn btn-secondaire btn-petit" onClick={() => setFenetreProduit({ produit: null })}>
             <Icone nom="plus" /> Nouveau produit
@@ -184,6 +205,17 @@ export default function Stocks({ afficherToast }) {
 
       {!chargement && !erreur && produits.length > 0 && (
         <>
+          {STOCKS_V2 && (
+            <StocksApercu
+              besoins={besoins}
+              repas={repas}
+              libelleJour={libelleJour}
+              onModifier={(ligne) => setFenetreProduit({ produit: produitsParId.get(ligne.ingredient_id) })}
+              onLivraison={livrerProduit}
+            />
+          )}
+
+          {!STOCKS_V2 && (
           <section className="pilotage-chiffres" aria-label="Les chiffres des stocks">
             <div className="carte-vedette pilotage-vedette">
               <span className="surtitre">Commande estimée</span>
@@ -212,12 +244,16 @@ export default function Stocks({ afficherToast }) {
               <span className="chiffre-libelle">Livraisons facturées ce mois</span>
             </div>
           </section>
+          )}
 
           {commandes.length > 0 ? (
             <section className="pile-serree" aria-labelledby="titre-commandes">
               <div className="titre-section">
                 <h2 id="titre-commandes">À commander</h2>
-                <span className="mention">{commandes.length} fournisseur{commandes.length > 1 ? 's' : ''}</span>
+                <span className="mention">
+                  {commandes.length} fournisseur{commandes.length > 1 ? 's' : ''}
+                  {commandeEstimee > 0 ? ` · environ ${formaterMontant(commandeEstimee, 'FCFA')}` : ''}
+                </span>
               </div>
               <ul className="stocks-grille">
                 {commandes.map(({ fournisseur, lignes }) => (
@@ -278,6 +314,7 @@ export default function Stocks({ afficherToast }) {
             </section>
           )}
 
+          {!STOCKS_V2 && (
           <section className="pile-serree" aria-labelledby="titre-reserve">
             <div className="titre-section">
               <h2 id="titre-reserve">En réserve</h2>
@@ -291,16 +328,12 @@ export default function Stocks({ afficherToast }) {
                   ingredient={ligne}
                   nomFournisseur={fournisseurs.find((fournisseur) => fournisseur.id === produitsParId.get(ligne.ingredient_id)?.fournisseur_id)?.nom}
                   onModifier={() => setFenetreProduit({ produit: produitsParId.get(ligne.ingredient_id) })}
-                  onLivraison={() =>
-                    ouvrirLivraison({
-                      fournisseurId: produitsParId.get(ligne.ingredient_id)?.fournisseur_id ?? null,
-                      lignes: [{ ingredient_id: ligne.ingredient_id, quantite: ligne.manque > 0 ? Math.ceil(ligne.manque) : '' }],
-                    })
-                  }
+                  onLivraison={() => livrerProduit(ligne)}
                 />
               ))}
             </ul>
           </section>
+          )}
 
           <BlocReplie
             carte

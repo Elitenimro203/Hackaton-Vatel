@@ -10946,3 +10946,111 @@ body:has(.barre-commande) .toast {
     align-items: stretch;
   }
 }
+
+/* ===== 80. Appétit v2 · Stocks : une carte par produit, besoins du prochain service ===== */
+.stocks-cartes-v2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stocks-carte-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stocks-carte-v2-nom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stocks-carte-v2-nom:hover strong {
+  color: var(--safran);
+}
+
+.stocks-carte-v2-livraison {
+  align-self: flex-start;
+}
+
+.stocks-besoins-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stocks-besoins-tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stocks-besoins-tableau th {
+  padding: 8px 0;
+  color: var(--creme-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.stocks-besoins-tableau td {
+  padding: 12px 0;
+  border-top: 1px solid var(--trait);
+  font-weight: 700;
+  text-align: right;
+}
+
+.stocks-besoins-tableau th:first-child,
+.stocks-besoins-tableau td:first-child {
+  font-weight: 500;
+  text-align: left;
+}
+
+.stocks-besoins-alerte {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: var(--rayon);
+  background: var(--alerte-fond);
+  color: var(--creme-2);
+}
+
+.stocks-besoins-alerte strong {
+  color: var(--alerte);
+}
+
+.stocks-carte-v2 .chiffre-v2 {
+  font-size: clamp(28px, 2.4vw, 36px);
+  overflow-wrap: normal;
+}
+
+@media (min-width: 1560px) {
+  :root[data-theme="appetit"] .stocks-entete {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  :root[data-theme="appetit"] .stocks-actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  :root[data-theme="appetit"] .stocks-actions .btn {
+    white-space: nowrap;
+  }
+}
