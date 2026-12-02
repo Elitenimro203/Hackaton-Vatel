@@ -117,6 +117,8 @@ export default function AdminMenus({ afficherToast }) {
   function ouvrirCase(jour, idPlat) {
     setJourChoisi(jour)
     setPlatEdite(idPlat)
+    // Sur téléphone, le panneau est sous la grille : on y descend
+    setTimeout(() => document.getElementById('panneau-menu-v2')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50)
   }
 
   function editerPlat(idPlat) {
@@ -400,7 +402,7 @@ export default function AdminMenus({ afficherToast }) {
             </div>
           )}
 
-          <div className="menus-v2-panneau">
+          <div id="panneau-menu-v2" className="menus-v2-panneau">
             {!chargement && formulaireOuvert ? (
               <FormulaireMenu
                 key={`${jourChoisi}-${menuEdite?.id ?? 'nouveau'}`}
