@@ -1,6 +1,15 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Réserver": "Book",
+  "Déjeuner": "Lunch",
+  "La carte du jour": "Today’s menu",
+  "Avec chaque assiette : {liste}": "Served with every plate: {liste}",
+  "Allergènes": "Allergens",
+  "Aucun": "None",
+  "À vérifier": "To check",
+  "Analyse…": "Checking…",
+  "Vérifié": "Checked",
   "Chargement…": "Loading…",
   "Profil introuvable pour ce compte.": "No profile found for this account.",
   "Impossible de charger ton profil": "We couldn’t load your profile",
@@ -261,6 +270,10 @@ export const ANGLAIS = {
   "Compte {compte} indisponible : {message}": "{compte} account unavailable: {message}",
   "Poisson braisé, attiéké et sauce pimentée": "Braised fish, attiéké and chilli sauce",
   "Le bon repas, pour la bonne personne, en bonne quantité.": "The right meal, for the right person, in the right amount.",
+  "Le bon repas,": "The right meal,",
+  "pour la bonne personne,": "for the right person,",
+  "en bonne quantité.": "in the right amount.",
+  "La salle du restaurant": "The restaurant’s dining room",
   "Essayer en un clic": "Try it in one tap",
   "Comptes de démo, sans mot de passe à taper": "Demo accounts, no password to type",
   "…": "…",

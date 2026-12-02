@@ -6,8 +6,8 @@ import { t } from '../lib/langue'
 
 const COULEUR_PAR_DEFAUT = '#9A7638'
 const CLARTES = [
-  { id: 'sombre', libelle: 'Sombre' },
-  { id: 'clair', libelle: 'Clair' },
+  { id: 'sombre', libelle: 'Maison · sombre' },
+  { id: 'clair', libelle: 'Palace · clair' },
 ]
 
 export default function HabillageDemo({ occupe }) {

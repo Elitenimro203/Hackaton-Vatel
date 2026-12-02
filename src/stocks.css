@@ -443,3 +443,37 @@
     gap: 8px;
   }
 }
+
+/* ===== Alignement mode large (thèmes Maison et Palace), comme Pilotage, File et Insights ===== */
+/* Les boutons d'en-tête ont tous la même hauteur ; « Nouveau fournisseur » part du bord gauche, sous le choix */
+.stocks-actions .btn {
+  min-height: 48px;
+}
+
+.champ > .btn-discret {
+  align-self: flex-start;
+}
+
+/* Le + de la réserve et la croix d'une ligne livrée suivent la forme des boutons du thème (carré en Palace, pilule en Maison) */
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-ingredient .btn-icone,
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-livree .btn-icone {
+  border-radius: var(--rayon-bouton);
+}
+
+/* Inventaire : toutes les cases « Compté » ont la même largeur, quelle que soit l'unité */
+.ligne-inventaire .champ-unite input {
+  flex: 0 0 104px;
+  width: 104px;
+}
+
+.ligne-inventaire .champ-unite .mention {
+  min-width: 36px;
+}
+
+@media (min-width: 1024px) {
+  /* Bon de commande : Appeler et Livraison reçue côte à côte, à parts égales, en bas de chaque carte */
+  .commande-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+}
