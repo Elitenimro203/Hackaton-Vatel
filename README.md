@@ -132,6 +132,9 @@ Les **parcours** sont joués dans un vrai navigateur (téléphone 360 px, `tests
 | `VITE_CONTACT_DONNEES` | `.env` et Vercel | E-mail affiché dans la politique de confidentialité pour exercer ses droits |
 | `VITE_TYPE_ETABLISSEMENT` | `.env` et Vercel | `personnel` pour le restaurant du personnel d'un hôtel ou d'une entreprise (collaborateurs, un seul prix, pas d'espace parent) ; `ecole` par défaut. Aussi réglable par adresse avec le champ `type` de `VITE_ETABLISSEMENTS`. En démo, le choix se fait à l'accueil. |
 | `VITE_THEME` | `.env` et Vercel | `maison` (noir, ivoire et or, pour un hôtel ou un club) ou `appetit` (thème d'origine). Par défaut « Maison » au restaurant du personnel. Aussi réglable par adresse avec le champ `theme` de `VITE_ETABLISSEMENTS`. |
+| `VITE_CLARTE` | `.env` et Vercel | `clair` ou `sombre` (thème « Maison » seulement). Champ `clarte` de `VITE_ETABLISSEMENTS`. |
+| `VITE_COULEUR_PRINCIPALE` | `.env` et Vercel | Couleur du client au format `#RRGGBB` pour les boutons et les accents. Champ `couleur`. |
+| `VITE_LOGO_ETABLISSEMENT` | `.env` et Vercel | Adresse `https://…` (ou `/fichier` dans `public`) du logo du client, à la place de « CantiJuste ». Champ `logo`. En démo, tout cela se règle aussi à l'accueil, bloc « Aux couleurs du client ». |
 | `VITE_MODE_DEMO` | `.env` et Vercel | `true` affiche les comptes de démo en un clic ; `false` en production |
 | `ANTHROPIC_API_KEY` | Vercel seulement | Analyse des avis par l'IA. Sans elle, l'analyse passe en mode secours (mots-clés) |
 | `CINETPAY_APIKEY`, `CINETPAY_SITE_ID` | Vercel seulement | Identifiants du compte marchand CinetPay |

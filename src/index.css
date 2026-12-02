@@ -88,6 +88,40 @@
   --rayon-fenetre: 24px;
 }
 
+/* « Maison » en clair : fond ivoire, cartes blanches, même or (assombri pour rester lisible sur fond clair) */
+:root[data-theme="maison"][data-clarte="clair"] {
+  color-scheme: light;
+
+  --braise: #F7F3EC;
+  --braise-voile: rgba(247, 243, 236, 0.45);
+  --braise-transparent: rgba(247, 243, 236, 0);
+  --carte: #FFFFFF;
+  --carte-2: #EFE8DC;
+  --creme: #1C1915;
+  --creme-2: #4A443B;
+  --creme-3: #7A7165;
+  --trait: rgba(28, 25, 21, 0.1);
+  --reflet: rgba(255, 255, 255, 0.6);
+
+  --piment: #9A7638;
+  --piment-clair: #B8955A;
+  --piment-halo: rgba(154, 118, 56, 0.22);
+  --piment-fond: rgba(154, 118, 56, 0.1);
+  --safran: #8A672B;
+  --safran-fond: rgba(138, 103, 43, 0.1);
+  --feuille: #2E7D55;
+  --feuille-fond: rgba(46, 125, 85, 0.1);
+  --alerte: #C0392B;
+  --alerte-fond: rgba(192, 57, 43, 0.08);
+  --alerte-bord: rgba(192, 57, 43, 0.4);
+
+  --ticket: #FFFFFF;
+  --ticket-texte: #1C1915;
+  --ticket-trait: rgba(28, 25, 21, 0.18);
+  --ombre: rgba(28, 25, 21, 0.1);
+  --sur-piment: #FFFFFF;
+}
+
 /* Chiffres alignés : la serif « Maison » dessine sinon des chiffres de hauteurs inégales */
 :root[data-theme="maison"] body {
   font-variant-numeric: lining-nums;
@@ -7578,6 +7612,40 @@ body:has(.barre-commande) .toast {
   }
 }
 
+
+/* =====================================================================
+   64. MARQUE BLANCHE
+   .logo-client        logo du client à la place de « CantiJuste »
+   .habillage-couleur  pastille de couleur, code et lien « Remettre » (habillage de la démo)
+   ===================================================================== */
+.logo-client {
+  width: auto;
+  max-width: 180px;
+  height: 40px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.carte-cantine-logo .logo-client {
+  height: 28px;
+}
+
+.habillage-couleur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.habillage-couleur input[type="color"] {
+  width: 56px;
+  height: 44px;
+  padding: 4px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--carte-2);
+  cursor: pointer;
+}
 
 /* =====================================================================
    65. RAPPORT POUR LA DIRECTION (Pilotage > Rapports, imprimable en PDF)
