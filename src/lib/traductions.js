@@ -1,6 +1,14 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Remplis ta carte.": "Top up your card.",
+  "Sa carte, en deux touchers.": "Their card, in two taps.",
+  "Retour à Mes repas": "Back to My meals",
+  "Solde actuel :": "Current balance:",
+  "Solde : {solde} · {nombre} repas": "Balance: {solde} · {nombre} meals",
+  "Montant": "Amount",
+  "soit {nombre} repas de plus": "that's {nombre} more meals",
+  "Payer {montant} pour {prenom}": "Pay {montant} for {prenom}",
   "Offert": "Free",
   "établissement : {montant}": "employer: {montant}",
   "Ta part · l’établissement paie {montant}": "Your share · your employer pays {montant}",

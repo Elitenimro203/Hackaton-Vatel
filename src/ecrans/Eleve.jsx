@@ -16,6 +16,7 @@ import { soldeEstBas } from '../lib/recharges'
 import { formaterMontant } from '../lib/formatage'
 import { changerEcran } from '../lib/transitions'
 import { t } from '../lib/langue'
+import { THEME } from '../lib/etablissement'
 
 const ONGLETS = [
   { id: 'table', icone: 'a-table', libelle: 'À table' },
@@ -89,7 +90,7 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
       <>
         <RechargeMobileMoney
           beneficiaire={profil}
-          titre={t('Recharger mon solde')}
+          titre={THEME === 'appetit' ? t('Remplis ta carte.') : t('Recharger mon solde')}
           afficherToast={afficherToast}
           onRetour={() => setRechargeOuverte(false)}
           onPayee={terminerRecharge}

@@ -10216,3 +10216,40 @@ body:has(.barre-commande) .toast {
   color: var(--ticket-texte);
   opacity: 0.7;
 }
+
+/* ===== 73. Appétit v2 · Recharge courte (élève et parent) ===== */
+.recharge-entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recharge-entete .badge {
+  margin-left: auto;
+}
+
+.recharge-solde {
+  color: var(--creme-2);
+}
+
+.recharge-solde strong {
+  color: var(--creme);
+}
+
+.recharge-enfant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recharge-enfant > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recharge-entete .btn-icone {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}

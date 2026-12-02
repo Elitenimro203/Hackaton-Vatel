@@ -77,7 +77,7 @@ test('un parent recharge le solde de son enfant par Mobile Money (simulé)', asy
   await page.getByRole('group', { name: 'Montants rapides' }).getByRole('button').first().click()
   await page.getByText('Wave', { exact: true }).click()
   await page.getByLabel('Numéro Wave').fill('0708091011')
-  await page.getByRole('button', { name: /^Payer · / }).click()
+  await page.getByRole('button', { name: /^Payer / }).click()
 
   await expect(page.getByText('Recharge réussie')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('heading', { name: /peut manger tranquille/ })).toBeVisible()
