@@ -8044,3 +8044,180 @@ body:has(.barre-commande) .toast {
   background: #F6F1E7;
   color: #142038;
 }
+
+/* À table en Maison et Palace : le premier plat en vedette (grande photo, nom posé dessus),
+   les suivants en lignes de carte de restaurant (vignette à gauche, filet or entre deux plats) */
+@media (max-width: 1023px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carrousel-plats {
+    gap: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:last-child {
+    border-bottom: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat-photo {
+    flex: 0 0 76px;
+    width: 76px;
+    min-height: 76px;
+    height: 76px;
+    border-radius: calc(var(--rayon) * 0.8);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat-corps {
+    gap: 4px;
+    padding: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat-nom {
+    font-style: normal;
+    font-size: 21px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:not(:first-child) .carte-plat-choix {
+    display: none;
+  }
+
+  /* Le premier plat : la vedette du jour */
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child {
+    position: relative;
+    display: block;
+    margin-bottom: 4px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--rayon-grand);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .carte-plat-photo {
+    width: 100%;
+    height: 300px;
+    border-radius: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .carte-plat-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13, 12, 10, 0) 42%, rgba(13, 12, 10, 0.6) 68%, rgba(13, 12, 10, 0.94) 100%);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .carte-plat-choix {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+    left: auto;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .carte-plat-corps {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    color: #EFE8DA;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .carte-plat-nom {
+    font-size: 27px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .carte-plat-prix {
+    color: #E2C88F;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:first-child .pastille-mini-ok {
+    color: #A8D4B6;
+  }
+}
+
+/* Pastilles et bouton + : discrets, la ligne entière s'ouvre */
+:root:is([data-theme="maison"], [data-theme="palace"]) .pastille-mini {
+  padding: 0;
+  background: none;
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-plus {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--filet-or);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+  color: var(--safran);
+  box-shadow: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-choix {
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .carte-plat-photo img {
+  filter: none;
+}
+
+/* Jours de la semaine : pilules hautes (Maison) ou carrés (Palace), chiffre en sans */
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour {
+  min-width: 58px;
+  padding: 10px 10px 8px;
+  background: transparent;
+  color: var(--creme);
+}
+
+:root[data-theme="palace"] .puce-jour {
+  border-radius: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour-nom {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour-numero {
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour.actif {
+  border-color: var(--piment);
+  background: var(--piment-fond);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .a-table-bonjour {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.08;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour-point {
+  top: auto;
+  right: auto;
+  bottom: 5px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  background: var(--piment);
+}
+
+@media (max-width: 1023px) {
+  :root[data-theme="palace"] .a-table .carte-plat:first-child .carte-plat-photo::after {
+    background: linear-gradient(180deg, rgba(12, 20, 38, 0) 42%, rgba(12, 20, 38, 0.6) 68%, rgba(12, 20, 38, 0.92) 100%);
+  }
+}
+
+:root[data-theme="palace"] .a-table-bonjour {
+  font-size: 28px;
+}
