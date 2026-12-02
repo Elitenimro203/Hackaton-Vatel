@@ -9338,6 +9338,66 @@ body:has(.barre-commande) .toast {
   box-shadow: none;
 }
 
+/* Maison et Palace · Comptoir sur ordinateur : titre à gauche et compteurs du service à droite sur la même ligne,
+   puis l'outil du poste (scan ou clavier) en grand, centré */
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px 48px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil > * {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil > .grille-chiffres {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(160px, auto));
+    align-self: end;
+    gap: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil .chiffre {
+    padding: 4px 0 4px 28px;
+    border: 0;
+    border-left: 1px solid var(--trait);
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil > :is(.segment, .alerte, .pile, .zone-scan) {
+    justify-self: center;
+    width: min(100%, 560px);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil > .segment {
+    margin-top: 12px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil .touche {
+    min-height: 68px;
+    font-size: 26px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .comptoir-accueil .case-code {
+    height: 68px;
+  }
+}
+
+:root[data-theme="palace"] :is(.touche, .case-code, .cases-code, .segment, .segment-option) {
+  border-radius: 0;
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
