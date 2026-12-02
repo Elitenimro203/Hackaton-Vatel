@@ -70,6 +70,9 @@ const THEMES = ['appetit', 'maison', 'palace']
 export const THEME =
   themeChoisi === 'maison' && clarteDemandee === 'clair' ? 'palace' : THEMES.includes(themeChoisi) ? themeChoisi : 'appetit'
 
+// Photo d'accueil propre à chaque thème (salle du restaurant pour Maison et Palace)
+export const PHOTO_ACCUEIL = { maison: '/photos/themes/maison/salle.jpg', palace: '/photos/themes/palace/salle.jpg' }[THEME] || '/photos/accueil.jpg'
+
 // Marque blanche : nom, logo, couleur principale et clarté (sombre ou clair) propres à chaque client.
 // Réglés par établissement (champs "logo", "couleur", "clarte") ou par VITE_LOGO_ETABLISSEMENT, VITE_COULEUR_PRINCIPALE, VITE_CLARTE.
 // En démo, un habillage saisi à l'accueil (aux couleurs du prospect) passe devant, sur cet appareil seulement.

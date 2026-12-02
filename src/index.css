@@ -7915,3 +7915,132 @@ body:has(.barre-commande) .toast {
   outline: 1px solid var(--filet-or);
   outline-offset: -8px;
 }
+
+/* Logo Maison et Palace : monogramme (sceau rond en Maison, carré en Palace) + nom en capitales espacées */
+.logo-marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--police-plat);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.logo-monogramme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--piment);
+  border-radius: 50%;
+  outline: 1px solid var(--filet-or);
+  outline-offset: -4px;
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--safran);
+}
+
+:root[data-theme="palace"] .logo-monogramme {
+  border-radius: 0;
+  border-color: var(--filet-or);
+  outline: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .logo .surtitre {
+  margin-top: 8px;
+  font-size: 9px;
+  letter-spacing: 0.32em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .hero-accroche {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-shadow: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .hero-accroche em {
+  font-style: italic;
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .hero-photo {
+  filter: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .titre-accueil {
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Maison : le formulaire se pose directement sur le fond, sans carte */
+:root[data-theme="maison"] .carte-connexion {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme="maison"] .hero-connexion::after {
+  background: linear-gradient(180deg, rgba(13, 12, 10, 0.7) 0%, rgba(13, 12, 10, 0.05) 24%, rgba(13, 12, 10, 0.4) 55%, var(--braise) 100%);
+}
+
+/* Palace : photo de la salle sous un voile marine, textes ivoire, carte papier à double filet */
+:root[data-theme="palace"] .hero-connexion::after {
+  background: linear-gradient(180deg, rgba(12, 20, 38, 0.6) 0%, rgba(12, 20, 38, 0.15) 30%, rgba(12, 20, 38, 0.45) 62%, rgba(12, 20, 38, 0.88) 100%);
+}
+
+:root[data-theme="palace"] .hero-connexion :is(.hero-accroche, .logo) {
+  color: #F6F1E7;
+  text-shadow: none;
+}
+
+:root[data-theme="palace"] .hero-connexion :is(.hero-accroche em, .logo .surtitre, .logo-monogramme) {
+  color: #E3CC9A;
+}
+
+:root[data-theme="palace"] .hero-connexion .logo-monogramme {
+  border-color: rgba(201, 168, 106, 0.8);
+}
+
+:root[data-theme="palace"] .carte-connexion {
+  padding: 32px 28px;
+  border-color: rgba(168, 132, 74, 0.45);
+}
+
+:root[data-theme="maison"] .hero-connexion .logo,
+:root[data-theme="maison"] .hero-connexion .hero-accroche {
+  text-shadow: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .hero-accroche em {
+  display: block;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .lien-oubli {
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .demo-rapide .btn-demo {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+:root[data-theme="palace"] .choix-langue-compact {
+  border-color: rgba(246, 241, 231, 0.35);
+  background: rgba(12, 20, 38, 0.4);
+}
+
+:root[data-theme="palace"] .choix-langue-compact .segment-option {
+  color: rgba(246, 241, 231, 0.75);
+}
+
+:root[data-theme="palace"] .choix-langue-compact .segment-option.actif {
+  background: #F6F1E7;
+  color: #142038;
+}
