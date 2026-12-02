@@ -1,4 +1,4 @@
-// Onglet Menus de l'admin : la semaine du lundi au vendredi, les plats au choix du jour choisi, le panneau d'édition d'un plat, et retirer, remettre, dupliquer ou copier la semaine.
+// Onglet Menus de l'admin : la semaine du lundi au vendredi (en Appétit, une grille 5 jours × 4 plats), le panneau d'édition d'un plat, et retirer, remettre, dupliquer ou copier la semaine.
 import { useCallback, useEffect, useState } from 'react'
 import {
   chargerMenusEntre,
@@ -25,7 +25,18 @@ import Icone from '../composants/Icone'
 import '../menus.css'
 import NavigationSemaine from '../composants/NavigationSemaine'
 import PhotoPlat from '../composants/PhotoPlat'
-import { MOTS } from '../lib/etablissement'
+import { MOTS, THEME } from '../lib/etablissement'
+
+// Appétit (maquette v2) : toute la semaine d'un coup d'œil, 4 places par jour, l'édition à droite
+const MENUS_V2 = THEME === 'appetit'
+const PLATS_PAR_JOUR = 4
+
+// Statut d'un jour dans la grille : en ligne, tout retiré, ou encore vide
+function statutJour(plats) {
+  if (plats.some((menu) => !menu.retire)) return { libelle: 'En ligne', classe: 'badge badge-succes' }
+  if (plats.length > 0) return { libelle: 'Retiré', classe: 'badge badge-attention' }
+  return { libelle: 'Vide', classe: 'badge badge-erreur' }
+}
 
 function textePlats(nombre) {
   if (nombre === 0) return 'Aucun plat'
@@ -100,6 +111,12 @@ export default function AdminMenus({ afficherToast }) {
     setJourChoisi(jour)
     setPlatEdite(null)
     document.getElementById('panneau-jour')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // Grille v2 : un plat ou une place vide ouvre directement le panneau de droite
+  function ouvrirCase(jour, idPlat) {
+    setJourChoisi(jour)
+    setPlatEdite(idPlat)
   }
 
   function editerPlat(idPlat) {
@@ -195,6 +212,222 @@ export default function AdminMenus({ afficherToast }) {
     afficherToast('Plat supprimé.')
     setPlatEdite(null)
     charger()
+  }
+
+  // Fenêtres de confirmation, les mêmes dans les deux mises en page
+  const dialogues = (
+    <>
+      {menuARetirer && (
+        <div className="voile">
+          <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-retrait-menu">
+            <h2 id="titre-retrait-menu">Retirer ce plat ?</h2>
+            <p className="aide">
+              {menuARetirer.plat}, {formaterDate(menuARetirer.jour)}. Les {MOTS.convives} ne le verront plus. Les réservations pas encore
+              servies sont annulées et remboursées ; l’historique est gardé.
+            </p>
+            <button type="button" className="btn btn-secondaire" onClick={() => setMenuARetirer(null)} disabled={actionEnCours}>
+              Garder le plat
+            </button>
+            <button type="button" className="btn btn-danger" onClick={confirmerRetrait} disabled={actionEnCours}>
+              <span className="avec-icone">
+                <Icone nom="retirer" />
+                {actionEnCours ? 'Retrait…' : 'Oui, retirer'}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {menuADupliquer && (
+        <div className="voile">
+          <form
+            className="fenetre-bas fenetre-centre"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titre-duplication-menu"
+            onSubmit={confirmerDuplication}
+          >
+            <h2 id="titre-duplication-menu">Dupliquer ce plat</h2>
+            <p className="aide">
+              {menuADupliquer.plat} : plat, prix, allergènes, remplacement et recette sont copiés sur le jour choisi.
+            </p>
+            <div className="champ">
+              <label htmlFor="jour-duplication">Nouveau jour</label>
+              <input
+                id="jour-duplication"
+                type="date"
+                min={aujourdhui}
+                value={jourDuplication}
+                onChange={(e) => setJourDuplication(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="btn" disabled={actionEnCours || !jourDuplication}>
+              {actionEnCours ? 'Copie…' : 'Dupliquer'}
+            </button>
+            <button type="button" className="btn btn-discret" onClick={() => setMenuADupliquer(null)} disabled={actionEnCours}>
+              Annuler
+            </button>
+          </form>
+        </div>
+      )}
+
+      {copieSemaineOuverte && (
+        <div className="voile">
+          <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-copie-semaine">
+            <h2 id="titre-copie-semaine">Copier la semaine ?</h2>
+            <p className="aide">
+              {textePlats(menusEnLigne.length)} en ligne cette semaine, copiés sur la semaine du {formaterPlageSemaine(lundiSuivant)}.
+              Un plat déjà au menu le même jour n’est pas copié deux fois.
+            </p>
+            <button type="button" className="btn" onClick={confirmerCopieSemaine} disabled={actionEnCours}>
+              {actionEnCours ? 'Copie…' : 'Copier la semaine'}
+            </button>
+            <button type="button" className="btn btn-discret" onClick={() => setCopieSemaineOuverte(false)} disabled={actionEnCours}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
+
+      {menuASupprimer && (
+        <div className="voile">
+          <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-suppression-menu">
+            <h2 id="titre-suppression-menu">Supprimer ce plat ?</h2>
+            <p className="aide">
+              {menuASupprimer.plat}, {formaterDate(menuASupprimer.jour)}. Les {MOTS.convives} ne le verront plus.
+            </p>
+            <button type="button" className="btn btn-secondaire" onClick={() => setMenuASupprimer(null)} disabled={suppressionEnCours}>
+              Garder le plat
+            </button>
+            <button type="button" className="btn btn-danger" onClick={confirmerSuppression} disabled={suppressionEnCours}>
+              <span className="avec-icone">
+                <Icone nom="poubelle" />
+                {suppressionEnCours ? 'Suppression…' : 'Oui, supprimer'}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+
+  const lundiActuel = joursOuvresDeLaSemaine(aujourdhui)[0]
+  const titreSemaine =
+    lundi === lundiActuel ? 'Cette semaine.' : lundi === ajouterJours(lundiActuel, 7) ? 'La semaine prochaine.' : 'La semaine, plat par plat.'
+  const joursVides = joursSemaine.filter((jour) => platsDuJour(menus, jour).length === 0)
+
+  if (MENUS_V2) {
+    return (
+      <section className="pile">
+        <header className="pilotage-entete-v2">
+          <div>
+            <div className="menus-v2-semaine">
+              <NavigationSemaine lundi={lundi} onChanger={changerSemaine} />
+            </div>
+            <h1 className="admin-titre">{titreSemaine}</h1>
+            <p className="aide">
+              {PLATS_PAR_JOUR} plats au choix par jour.{' '}
+              {chargement
+                ? ''
+                : joursVides.length === 0
+                  ? `${textePlats(menusEnLigne.length)} en ligne, la semaine est complète.`
+                  : `Il manque ${joursVides.map((jour) => formaterJourCourt(jour)).join(', ')}.`}
+            </p>
+          </div>
+          {!chargement && menusEnLigne.length > 0 && (
+            <button type="button" className="btn" onClick={() => setCopieSemaineOuverte(true)}>
+              Copier vers la semaine suivante
+            </button>
+          )}
+        </header>
+
+        {erreur && (
+          <div className="alerte alerte-erreur" role="alert">
+            <Icone nom="alerte" />
+            <div>
+              <strong>Impossible de charger les menus</strong>
+              <p>{erreur}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="menus-v2">
+          {chargement ? (
+            <div className="menus-v2-grille" aria-label="Chargement des menus…">
+              {joursSemaine.map((jour) => (
+                <div key={jour} className="squelette squelette-photo" />
+              ))}
+            </div>
+          ) : (
+            <div className="menus-v2-grille">
+              {joursSemaine.map((jour) => {
+                const plats = platsDuJour(menus, jour)
+                const statut = statutJour(plats)
+                const placesVides = Math.max(plats.length < PLATS_PAR_JOUR ? 1 : 0, PLATS_PAR_JOUR - plats.length)
+                return (
+                  <section key={jour} className="menus-v2-jour" aria-label={formaterDate(jour)}>
+                    <div className="menus-v2-jour-entete">
+                      <span className="surtitre">{formaterJourCourt(jour)} {formaterNumeroJour(jour)}</span>
+                      <span className={statut.classe}>{statut.libelle}</span>
+                    </div>
+                    {plats.map((menu) => {
+                      const actif = jour === jourChoisi && menu.id === platEdite
+                      const classes = ['menus-v2-case', actif && 'actif', menu.retire && 'menus-v2-case-retire'].filter(Boolean).join(' ')
+                      return (
+                        <button key={menu.id} type="button" className={classes} onClick={() => ouvrirCase(jour, menu.id)} aria-pressed={actif}>
+                          <span className="choix-plat-vignette">
+                            {menu.photo_url ? <img src={menu.photo_url} alt="" loading="lazy" /> : <Icone nom="a-table" />}
+                          </span>
+                          <span className="nom-plat">{menu.plat}</span>
+                        </button>
+                      )
+                    })}
+                    {Array.from({ length: placesVides }, (_, position) => (
+                      <button
+                        key={`vide-${position}`}
+                        type="button"
+                        className={jour === jourChoisi && platEdite === 'nouveau' && position === 0 ? 'menus-v2-case menus-v2-case-vide actif' : 'menus-v2-case menus-v2-case-vide'}
+                        onClick={() => ouvrirCase(jour, 'nouveau')}
+                        aria-label={`Ajouter un plat le ${formaterDate(jour)}`}
+                      >
+                        <Icone nom="plus" />
+                      </button>
+                    ))}
+                  </section>
+                )
+              })}
+            </div>
+          )}
+
+          <div className="menus-v2-panneau">
+            {!chargement && formulaireOuvert ? (
+              <FormulaireMenu
+                key={`${jourChoisi}-${menuEdite?.id ?? 'nouveau'}`}
+                menu={menuEdite}
+                jour={jourChoisi}
+                formuleDuJour={platsChoisis[0]}
+                onEnregistre={apresEnregistrement}
+                onFermer={platsChoisis.length > 0 ? () => setPlatEdite(null) : undefined}
+                onSupprimer={setMenuASupprimer}
+                onRetirer={setMenuARetirer}
+                onRemettre={remettre}
+                onDupliquer={ouvrirDuplication}
+                afficherToast={afficherToast}
+              />
+            ) : (
+              <div className="carte menus-v2-indice">
+                <Icone nom="a-table" />
+                <strong>Touchez un plat pour le modifier</strong>
+                <p className="aide">Ou une place vide pour ajouter un plat au choix. Les {MOTS.convives} réservent jusqu’à la veille 18&nbsp;h.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {dialogues}
+      </section>
+    )
   }
 
   return (
@@ -321,98 +554,7 @@ export default function AdminMenus({ afficherToast }) {
         )}
       </div>
 
-      {menuARetirer && (
-        <div className="voile">
-          <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-retrait-menu">
-            <h2 id="titre-retrait-menu">Retirer ce plat ?</h2>
-            <p className="aide">
-              {menuARetirer.plat}, {formaterDate(menuARetirer.jour)}. Les {MOTS.convives} ne le verront plus. Les réservations pas encore
-              servies sont annulées et remboursées ; l’historique est gardé.
-            </p>
-            <button type="button" className="btn btn-secondaire" onClick={() => setMenuARetirer(null)} disabled={actionEnCours}>
-              Garder le plat
-            </button>
-            <button type="button" className="btn btn-danger" onClick={confirmerRetrait} disabled={actionEnCours}>
-              <span className="avec-icone">
-                <Icone nom="retirer" />
-                {actionEnCours ? 'Retrait…' : 'Oui, retirer'}
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {menuADupliquer && (
-        <div className="voile">
-          <form
-            className="fenetre-bas fenetre-centre"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titre-duplication-menu"
-            onSubmit={confirmerDuplication}
-          >
-            <h2 id="titre-duplication-menu">Dupliquer ce plat</h2>
-            <p className="aide">
-              {menuADupliquer.plat} : plat, prix, allergènes, remplacement et recette sont copiés sur le jour choisi.
-            </p>
-            <div className="champ">
-              <label htmlFor="jour-duplication">Nouveau jour</label>
-              <input
-                id="jour-duplication"
-                type="date"
-                min={aujourdhui}
-                value={jourDuplication}
-                onChange={(e) => setJourDuplication(e.target.value)}
-                required
-              />
-            </div>
-            <button type="submit" className="btn" disabled={actionEnCours || !jourDuplication}>
-              {actionEnCours ? 'Copie…' : 'Dupliquer'}
-            </button>
-            <button type="button" className="btn btn-discret" onClick={() => setMenuADupliquer(null)} disabled={actionEnCours}>
-              Annuler
-            </button>
-          </form>
-        </div>
-      )}
-
-      {copieSemaineOuverte && (
-        <div className="voile">
-          <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-copie-semaine">
-            <h2 id="titre-copie-semaine">Copier la semaine ?</h2>
-            <p className="aide">
-              {textePlats(menusEnLigne.length)} en ligne cette semaine, copiés sur la semaine du {formaterPlageSemaine(lundiSuivant)}.
-              Un plat déjà au menu le même jour n’est pas copié deux fois.
-            </p>
-            <button type="button" className="btn" onClick={confirmerCopieSemaine} disabled={actionEnCours}>
-              {actionEnCours ? 'Copie…' : 'Copier la semaine'}
-            </button>
-            <button type="button" className="btn btn-discret" onClick={() => setCopieSemaineOuverte(false)} disabled={actionEnCours}>
-              Annuler
-            </button>
-          </div>
-        </div>
-      )}
-
-      {menuASupprimer && (
-        <div className="voile">
-          <div className="fenetre-bas fenetre-centre" role="alertdialog" aria-modal="true" aria-labelledby="titre-suppression-menu">
-            <h2 id="titre-suppression-menu">Supprimer ce plat ?</h2>
-            <p className="aide">
-              {menuASupprimer.plat}, {formaterDate(menuASupprimer.jour)}. Les {MOTS.convives} ne le verront plus.
-            </p>
-            <button type="button" className="btn btn-secondaire" onClick={() => setMenuASupprimer(null)} disabled={suppressionEnCours}>
-              Garder le plat
-            </button>
-            <button type="button" className="btn btn-danger" onClick={confirmerSuppression} disabled={suppressionEnCours}>
-              <span className="avec-icone">
-                <Icone nom="poubelle" />
-                {suppressionEnCours ? 'Suppression…' : 'Oui, supprimer'}
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
+      {dialogues}
     </section>
   )
 }

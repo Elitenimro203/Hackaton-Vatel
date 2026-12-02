@@ -10669,3 +10669,128 @@ body:has(.barre-commande) .toast {
     font-size: 34px;
   }
 }
+
+/* ===== 77. Appétit v2 · Menus : grille 5 jours × 4 plats, édition à droite ===== */
+.menus-v2-semaine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+:root[data-theme] .menus-v2-semaine .navigation-semaine {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--safran);
+}
+
+.menus-v2 {
+  display: grid;
+  gap: 20px;
+}
+
+.menus-v2-grille {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(150px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.menus-v2-jour {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.menus-v2-jour-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 30px;
+}
+
+.menus-v2-jour-entete .surtitre {
+  color: var(--creme-2);
+}
+
+.menus-v2-case {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--rayon);
+  background: var(--carte);
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menus-v2-case:hover {
+  border-color: var(--trait);
+}
+
+.menus-v2-case.actif {
+  border-color: var(--safran);
+}
+
+.menus-v2-case .choix-plat-vignette {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.menus-v2-case .nom-plat {
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.menus-v2-case-retire {
+  opacity: 0.45;
+}
+
+.menus-v2-case-vide {
+  justify-content: center;
+  border: 1px dashed var(--trait);
+  background: transparent;
+  color: var(--creme-3);
+}
+
+.menus-v2-case-vide.actif {
+  border-style: solid;
+  color: var(--safran);
+}
+
+.menus-v2-indice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.menus-v2-indice .icone {
+  color: var(--safran);
+}
+
+@media (min-width: 1200px) {
+  .menus-v2 {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+
+  .menus-v2-grille {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .menus-v2-panneau {
+    position: sticky;
+    top: 100px;
+  }
+}
