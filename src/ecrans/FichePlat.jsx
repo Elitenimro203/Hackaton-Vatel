@@ -1,6 +1,6 @@
 // Fiche d'un plat : photo, puis une feuille arrondie (nom, verdict allergies juste sous le nom, créneau) et la barre « prix · Je réserve » collée en bas (reserver()).
 import { useCallback, useEffect, useState } from 'react'
-import { prixPourProfil } from '../lib/menus'
+import { listerAccompagnements, prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
 import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil, trouverAllergene } from '../lib/allergenes'
 import { libelleRegime, listerAutresAllergies, raisonRegimeDuMenu, regimeEstPersonnel, soupconAutreAllergie } from '../lib/regimes'
@@ -27,11 +27,8 @@ const problemeLibre = (allergie, menu) => Boolean(soupconAutreAllergie(allergie,
 
 // La formule autour du plat : « Avec ton plat : carottes râpées, papaye et bissap. »
 function decrireAccompagnements(menu) {
-  const morceaux = [menu.entree, menu.dessert, menu.boisson].filter(Boolean).map((texte) => texte.toLowerCase())
-  if (morceaux.length === 0) return t('Préparé ce matin par la cantine.')
-  const fin = morceaux.pop()
-  const liste = morceaux.length > 0 ? t('{debut} et {fin}', { debut: morceaux.join(', '), fin }) : fin
-  return t('Avec ton plat : {liste}.', { liste })
+  const liste = listerAccompagnements(menu)
+  return liste ? t('Avec ton plat : {liste}.', { liste }) : t('Préparé ce matin par la cantine.')
 }
 
 // Le menu tel qu'il a été réservé : avec le nom et la photo du plat de remplacement si besoin

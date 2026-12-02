@@ -1,12 +1,12 @@
 // Onglet « À table » de l'élève, façon app de commande : carte de statut (repas réservé ou temps restant), suggestion « Pour toi », puces des jours ouverts, plats du jour choisi.
 import { useCallback, useEffect, useState } from 'react'
-import { chargerMenusEntre, platsDuJour } from '../lib/menus'
+import { chargerMenusEntre, listerAccompagnements, platsDuJour, prixPourProfil } from '../lib/menus'
 import { chargerMesReservationsEntre, reservationFermee } from '../lib/reservations'
 import { chargerChoixDuJour } from '../lib/choixDuJour'
 import { chargerNotesDesPlats, choisirSuggestion } from '../lib/suggestions'
 import { problemeDuPlat } from '../lib/allergenes'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
-import { ajouterJours, dateDuJour, formaterJourCourt, formaterNumeroJour, prenomAffiche } from '../lib/formatage'
+import { ajouterJours, dateDuJour, formaterDate, formaterJourCourt, formaterMontant, formaterNumeroJour, prenomAffiche } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import { MINUTES_RAPPEL_URGENT, jourRate, minutesAvantLimite } from '../lib/rappels'
 import RappelReservation from '../composants/RappelReservation'
@@ -16,10 +16,13 @@ import CartePlat from '../composants/CartePlat'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import { t } from '../lib/langue'
-import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import { RESTAURANT_PERSONNEL, THEME } from '../lib/etablissement'
 
 // Ton plus posé au restaurant du personnel d'un hôtel
 const SALUT = RESTAURANT_PERSONNEL ? 'Bonjour {prenom}. Que mange-t-on ?' : 'Eh, {prenom}. On mange quoi ?'
+
+// Maison et Palace : une carte de restaurant (date, titre, accompagnements, prix dit une fois) au lieu de la salutation
+const CARTE_EDITORIALE = THEME !== 'appetit'
 
 const JOURS_AFFICHES = 13
 const JOURS_EN_PUCES = 5
@@ -80,9 +83,10 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   const joursOuverts = [...new Set(menusOuverts.map((menu) => menu.jour))].slice(0, JOURS_EN_PUCES)
   const prochainJour = joursOuverts[0]
   const jourAffiche = joursOuverts.includes(jourChoisi) ? jourChoisi : prochainJour
-  // Les plats qui vont au profil passent devant ceux qui posent problème
+  // Le plat déjà réservé ce jour-là passe en tête, puis ceux qui vont au profil, puis ceux qui posent problème
+  const idReserveDuJour = jourAffiche ? reservations.find((reservation) => menus.find((menu) => menu.id === reservation.menu_id)?.jour === jourAffiche)?.menu_id : null
   const platsAffiches = (jourAffiche ? platsDuJour(menusOuverts, jourAffiche) : [])
-    .map((menu, position) => ({ menu, rang: (problemeDuPlat(menu, profil) ? 10 : 0) + position }))
+    .map((menu, position) => ({ menu, rang: (menu.id === idReserveDuJour ? -100 : 0) + (problemeDuPlat(menu, profil) ? 10 : 0) + position }))
     .sort((a, b) => a.rang - b.rang)
     .map(({ menu }) => menu)
 
@@ -112,6 +116,10 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
   const jourManque = jourRate(menus, reservations, aujourdhui, maintenant)
   const joursReserves = new Set(reservations.map((reservation) => menuDe(reservation)?.jour).filter(Boolean))
   const suggestion = choisirSuggestion(menusOuverts, joursReserves, notes, profil)
+
+  const prixDuJour = [...new Set(platsAffiches.map((menu) => prixPourProfil(menu, profil)))]
+  const prixUnique = prixDuJour.length === 1 ? prixDuJour[0] : null
+  const accompagnements = listerAccompagnements(platsAffiches[0])
 
   function etatDuPlat(menu) {
     if (menu.id === idReserveAffiche) return 'reserve'
@@ -158,7 +166,21 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
 
   return (
     <section className="pile a-table">
-      <p className="a-table-bonjour">{t(SALUT, { prenom })}</p>
+      {CARTE_EDITORIALE && jourAffiche ? (
+        <header className="a-table-titre">
+          <span className="surtitre">{formaterDate(jourAffiche)} · {t('Déjeuner')}</span>
+          <h1>{t('La carte du jour')}</h1>
+          {(accompagnements || prixUnique) && (
+            <p className="aide">
+              {accompagnements && t('Avec chaque assiette : {liste}', { liste: accompagnements })}
+              {accompagnements && prixUnique && ' · '}
+              {prixUnique && <span className="a-table-prix">{formaterMontant(prixUnique)}</span>}
+            </p>
+          )}
+        </header>
+      ) : (
+        <p className="a-table-bonjour">{t(SALUT, { prenom })}</p>
+      )}
 
       {/* Sur grand écran, cette colonne reste collée à droite des plats */}
       <div className="a-table-cote">
@@ -208,7 +230,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
             <span className="mention">{idReserveAffiche ? t('Ton repas est réservé') : t('Touche un plat')}</span>
           </div>
 
-          <div className="carrousel-plats cascade" key={jourAffiche}>
+          <div className={prixUnique ? 'carrousel-plats cascade prix-unique' : 'carrousel-plats cascade'} key={jourAffiche}>
             {platsAffiches.map((menu) => (
               <CartePlat
                 key={menu.id}

@@ -8905,11 +8905,18 @@ body:has(.barre-commande) .toast {
     column-gap: 32px;
   }
 
-  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table > .a-table-bonjour {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table > :is(.a-table-bonjour, .a-table-titre) {
     grid-column: 1 / -1;
     grid-row: 1;
-    margin-bottom: 20px;
+    margin-bottom: 28px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table > .a-table-bonjour {
     font-size: 40px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table-titre h1 {
+    font-size: 56px;
   }
 
   :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table > .a-table-cote {
@@ -8966,6 +8973,27 @@ body:has(.barre-commande) .toast {
 
   :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-statut-haut {
     grid-area: haut;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-statut-surtitre {
+    color: var(--safran);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-statut .suivi-repas {
+    justify-self: end;
+    width: min(100%, 460px);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-plat:first-child .carte-plat-photo img {
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-plat:first-child:hover:not(:disabled) .carte-plat-photo img {
+    transform: scale(1.03);
   }
 
   :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-statut-haut .icone {
@@ -9095,6 +9123,38 @@ body:has(.barre-commande) .toast {
   :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .a-table .carte-plat:not(:first-child):hover:not(:disabled) .carte-plat-nom {
     color: var(--safran);
   }
+}
+
+/* Maison et Palace · À table comme une carte de restaurant : date et service en surtitre, titre, accompagnements et prix dits une fois ;
+   ni compteur de popularité, ni bouton +, ni « Pour toi » répété (seuls « Ton repas » et les alertes d'allergie restent) */
+.a-table-titre {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.a-table-titre h1 {
+  margin: 0;
+}
+
+.a-table-titre .aide {
+  margin: 0;
+}
+
+.a-table-prix {
+  color: var(--safran);
+  white-space: nowrap;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .a-table :is(.carte-plat-choix, .carte-plat-plus),
+:root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat:not(.carte-plat-reserve) .pastille-mini-ok,
+:root:is([data-theme="maison"], [data-theme="palace"]) .a-table .prix-unique .carte-plat-prix {
+  display: none;
+}
+
+/* Les autres plats d'un jour déjà réservé s'effacent (l'animation d'entrée garde la carte à opacité 1, on éteint donc son contenu) */
+:root:is([data-theme="maison"], [data-theme="palace"]) .a-table .carte-plat-eteinte > * {
+  opacity: 0.4;
 }
 
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */

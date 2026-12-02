@@ -4,6 +4,7 @@ import { traduireErreur } from './authentification'
 import { ALLERGENES } from './allergenes'
 import { CONTENUS } from './regimes'
 import { MOTS } from './etablissement'
+import { t } from './langue'
 
 const COLONNES_MENU =
   'id, jour, entree, plat, dessert, boisson, allergenes, prix, prix_employe, photo_url, plat_alternatif, photo_alternative, allergenes_alternatif, ' +
@@ -11,6 +12,14 @@ const COLONNES_MENU =
 
 export const PRIX_ELEVE_PAR_DEFAUT = 1000
 export const PRIX_EMPLOYE_PAR_DEFAUT = 1500
+
+// « avocat, mangue et bissap » : l'entrée, le dessert et la boisson servis avec le plat, ou '' s'il n'y en a pas
+export function listerAccompagnements(menu) {
+  const morceaux = [menu?.entree, menu?.dessert, menu?.boisson].filter(Boolean).map((texte) => texte.toLowerCase())
+  if (morceaux.length === 0) return ''
+  const fin = morceaux.pop()
+  return morceaux.length > 0 ? t('{debut} et {fin}', { debut: morceaux.join(', '), fin }) : fin
+}
 
 // Codes d'erreur Postgres traduits pour l'admin
 function traduireErreurMenu(erreur) {
