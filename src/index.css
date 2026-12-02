@@ -8337,3 +8337,124 @@ body:has(.barre-commande) .toast {
 :root[data-theme="palace"] :is(.entete-prenom, .creneau-case) {
   border-radius: 0;
 }
+
+/* QR du ticket : toujours sombre sur blanc pour rester lisible par le comptoir */
+:root[data-theme="maison"] .qr-cadre {
+  background: #F4EEE2;
+}
+
+:root[data-theme="maison"] .qr {
+  fill: #0D0C0A;
+}
+
+:root[data-theme="palace"] .qr-cadre {
+  background: #FFFFFF;
+}
+
+:root[data-theme="palace"] .qr {
+  fill: #142038;
+}
+
+/* Bouton Recharger : contour or en pilule (Maison) ou carré (Palace) */
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-recharger {
+  border: 1px solid var(--piment);
+  background: transparent;
+  color: var(--safran);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-recharger:hover {
+  background: var(--piment-fond);
+}
+
+/* Semaine : jours en pilules ou carrés, plats en lignes fines */
+:root:is([data-theme="maison"], [data-theme="palace"]) .jour {
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+}
+
+:root[data-theme="maison"] .jour {
+  border-radius: 18px;
+  border-color: rgba(239, 232, 218, 0.14);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.jour.actif, .jour[aria-pressed='true']) {
+  border-color: var(--piment);
+  background: var(--piment-fond);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.jour.actif, .jour[aria-pressed='true']) .jour-nom {
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .jour-nom {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .jour-numero {
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat {
+  min-height: 0;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-reserve {
+  padding: 14px;
+  border: 1px solid var(--piment);
+  border-radius: var(--rayon);
+  background: var(--piment-fond);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-eteint {
+  filter: none;
+  opacity: 0.55;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-vignette {
+  width: 68px;
+  height: 68px;
+  border-radius: calc(var(--rayon) * 0.8);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat {
+  grid-template-columns: 68px minmax(0, 1fr) auto;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-nom {
+  font-family: var(--police-plat);
+  font-style: normal;
+  font-weight: var(--graisse-plat);
+  font-size: 20px;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat .prix {
+  color: var(--creme);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .navigation-semaine .btn-icone {
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .navigation-semaine-titre {
+  font-weight: 500;
+  color: var(--creme-2);
+}
+
+/* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
+:root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
+  font-style: normal;
+}
