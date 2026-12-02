@@ -47,7 +47,10 @@ test('un élève réserve un plat compatible avec ses allergies, puis l’annule
 test('le comptoir tape le code d’un ticket du jour et remet le repas', async ({ page }) => {
   await entrerAvecLeCompteDemo(page, 'Comptoir')
 
-  await page.getByRole('button', { name: 'Taper le code' }).click()
+  // Sans caméra, le comptoir ouvre directement sur le clavier ; sinon on y passe
+  const versClavier = page.getByRole('button', { name: /Taper les 4 chiffres/ })
+  if (await versClavier.isVisible()) await versClavier.click()
+  await expect(page.locator('.touche').first()).toBeVisible()
   for (const chiffre of CODE_COMPTOIR) {
     await page.locator('.touche').filter({ hasText: new RegExp(`^${chiffre}$`) }).click()
   }
@@ -60,7 +63,7 @@ test('le comptoir tape le code d’un ticket du jour et remet le repas', async (
 
   // Le même code ne sert pas deux fois
   await page.getByRole('button', { name: /Code suivant|Suivant/ }).click()
-  await page.getByRole('button', { name: 'Taper le code' }).click()
+  await expect(page.locator('.touche').first()).toBeVisible()
   for (const chiffre of CODE_COMPTOIR) {
     await page.locator('.touche').filter({ hasText: new RegExp(`^${chiffre}$`) }).click()
   }

@@ -16,9 +16,12 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
 
   return (
     <section className="pile remise">
-      <div className="espace-entre">
-        <span className="surtitre">{t('Code {code}', { code: formaterCodeRetrait(ticket.code_retrait) })}</span>
-        <span className="badge badge-info">{ticket.creneau ? `${t('Réservé')} · ${formaterCreneau(ticket.creneau)}` : t('Réservé')}</span>
+      <div className="remise-valable">
+        <span className="remise-valable-coche" aria-hidden="true"><Icone nom="coche" /></span>
+        <div>
+          <span className="surtitre">{t('Ticket valable · {code}', { code: formaterCodeRetrait(ticket.code_retrait) })}</span>
+          <span className="mention">{ticket.creneau ? `${t('Réservé')} · ${formaterCreneau(ticket.creneau)}` : t('Réservé')}</span>
+        </div>
       </div>
 
       <article className="carte pile">
@@ -89,7 +92,7 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
       )}
 
       <button type="button" className="btn" onClick={onRemettre} disabled={enCours}>
-        {enCours ? t('Remise…') : aVerifier ? t('J’ai vérifié, remettre') : t('Remettre le repas')}
+        {enCours ? t('Remise…') : aVerifier ? t('J’ai vérifié, remettre') : t('Remettre l’assiette')}
       </button>
       <button type="button" className="btn btn-discret" onClick={onAnnuler} disabled={enCours}>
         {t('Ce n’est pas le bon code')}
