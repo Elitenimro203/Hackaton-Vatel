@@ -50,7 +50,7 @@ function platReserve(reservation) {
   const { menus } = reservation
   return {
     ...reservation,
-    menus: { ...menus, plat: menus.plat_alternatif, photo_url: menus.photo_alternative || menus.photo_url },
+    menus: { ...menus, plat: menus.plat_alternatif, plat_ecarte: menus.plat, photo_url: menus.photo_alternative || menus.photo_url },
   }
 }
 

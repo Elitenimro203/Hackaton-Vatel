@@ -11054,3 +11054,63 @@ body:has(.barre-commande) .toast {
     white-space: nowrap;
   }
 }
+
+/* ===== 81. Appétit v2 · Ce qu'il mange : 3 chiffres de la semaine, plat écarté ===== */
+.semaine-chiffres-v2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.semaine-chiffres-v2 .carte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 12px;
+}
+
+.semaine-chiffres-v2 .chiffre-v2 {
+  font-size: 26px;
+}
+
+.choix-enfant-v2 {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--creme);
+  font: inherit;
+  font-weight: 700;
+}
+
+.repas-enfant:has(.note-ecarte) {
+  flex-wrap: wrap;
+}
+
+.repas-enfant .repas-enfant-texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-ecarte {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--braise);
+  color: var(--creme-2);
+  font-size: 14px;
+}
+
+.note-ecarte .icone {
+  color: var(--feuille);
+}
+
+.lien-semaines-passees {
+  align-self: center;
+}

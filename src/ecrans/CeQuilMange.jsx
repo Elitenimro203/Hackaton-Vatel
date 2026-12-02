@@ -1,8 +1,8 @@
-// Onglet Ce qu'il mange du parent : repas de l'enfant choisi groupés par semaine, du plus récent au plus ancien ; les annulés sont repliés.
+// Onglet Ce qu'il mange du parent : repas de l'enfant choisi groupés par semaine, du plus récent au plus ancien ; les annulés sont repliés (en Appétit : 3 chiffres de la semaine, les semaines passées à la demande).
 import { useCallback, useEffect, useState } from 'react'
 import { chargerEnfants, prenomDe } from '../lib/enfants'
 import { chargerRepasEnfant, statutAffiche } from '../lib/reservations'
-import { ajouterJours, dateDuJour, formaterDate, formaterPlageSemaine, numeroJourSemaine } from '../lib/formatage'
+import { ajouterJours, dateDuJour, formaterDate, formaterMontant, formaterPlageSemaine, numeroJourSemaine } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import Vide from '../composants/Vide'
@@ -11,6 +11,10 @@ import '../reservation.css'
 import '../recharge.css'
 import '../parent.css'
 import { t } from '../lib/langue'
+import { THEME } from '../lib/etablissement'
+
+// Appétit (maquette v2) : « Sa semaine, assiette par assiette. », 3 chiffres et le plat écarté dit en clair
+const SEMAINE_V2 = THEME === 'appetit'
 
 function LigneRepas({ repas }) {
   const statut = statutAffiche(repas)
@@ -31,6 +35,12 @@ function LigneRepas({ repas }) {
         </p>
       </div>
       <span className={statut.classe}>{statut.libelle}</span>
+      {SEMAINE_V2 && repas.alternative && repas.menus.plat_ecarte && (
+        <p className="note-ecarte">
+          <Icone nom="bouclier" />
+          {t('{plat} écarté : remplacé à cause de son allergie', { plat: repas.menus.plat_ecarte })}
+        </p>
+      )}
     </li>
   )
 }
@@ -62,6 +72,7 @@ export default function CeQuilMange({ onVoirEnfants }) {
   const [chargementRepas, setChargementRepas] = useState(true)
   const [erreur, setErreur] = useState(null)
   const [voirAnnules, setVoirAnnules] = useState(false)
+  const [voirPassees, setVoirPassees] = useState(false)
 
   const enfant = enfants.find((candidat) => candidat.id === idChoisi) || enfants[0]
   const idEnfant = enfant ? enfant.id : null
@@ -103,15 +114,46 @@ export default function CeQuilMange({ onVoirEnfants }) {
   const repasAffiches = voirAnnules ? repas : repas.filter((ligne) => ligne.statut !== 'annulee')
   const lundiCourant = lundiDe(dateDuJour())
   const semaines = grouperParSemaine(repasAffiches)
+  // Les 3 chiffres de la semaine en cours (repas annulés exclus)
+  const repasSemaine = repas.filter((ligne) => ligne.statut !== 'annulee' && lundiDe(ligne.menus.jour) === lundiCourant)
+  const prisSemaine = repasSemaine.filter((ligne) => ligne.statut === 'servie').length
+  const depenseSemaine = repasSemaine.reduce((total, ligne) => total + (Number(ligne.montant) || 0), 0)
+  const ecartesSemaine = repasSemaine.filter((ligne) => ligne.alternative).length
+  const semainesAffichees = SEMAINE_V2 && !voirPassees ? semaines.filter((groupe) => groupe.lundi >= lundiCourant) : semaines
+  const semainesPassees = semaines.length - semaines.filter((groupe) => groupe.lundi >= lundiCourant).length
 
   return (
     <section className="pile ce-quil-mange">
-      <h1>{t('Ce qu’il mange')}</h1>
-      <p className="aide">
-        {enfant ? t('Les repas de {prenom}, semaine par semaine.', { prenom: prenomDe(enfant) }) : t('Les repas réservés et servis à vos enfants.')}
-      </p>
+      {SEMAINE_V2 ? (
+        <>
+          <div className="espace-entre">
+            <span className="surtitre">{t('Ce qu’il mange')}</span>
+            {enfants.length > 1 && (
+              <select
+                className="choix-enfant-v2"
+                value={idEnfant ?? ''}
+                onChange={(evenement) => setIdChoisi(evenement.target.value)}
+                aria-label={t('Quel enfant ?')}
+              >
+                {enfants.map((candidat) => (
+                  <option key={candidat.id} value={candidat.id}>{prenomDe(candidat)}</option>
+                ))}
+              </select>
+            )}
+            {enfants.length === 1 && enfant && <span className="badge badge-neutre">{prenomDe(enfant)}</span>}
+          </div>
+          <h1>{t('Sa semaine, assiette par assiette.')}</h1>
+        </>
+      ) : (
+        <>
+          <h1>{t('Ce qu’il mange')}</h1>
+          <p className="aide">
+            {enfant ? t('Les repas de {prenom}, semaine par semaine.', { prenom: prenomDe(enfant) }) : t('Les repas réservés et servis à vos enfants.')}
+          </p>
+        </>
+      )}
 
-      {enfants.length > 1 && (
+      {!SEMAINE_V2 && enfants.length > 1 && (
         <fieldset className="groupe-choix">
           <legend className="libelle-groupe">{t('Quel enfant ?')}</legend>
           <div className="tuiles-3">
@@ -168,11 +210,28 @@ export default function CeQuilMange({ onVoirEnfants }) {
 
       {!chargement && !erreur && enfant && repas.length > 0 && (
         <>
+          {SEMAINE_V2 ? (
+            <div className="semaine-chiffres-v2">
+              <div className="carte">
+                <span className="chiffre-v2">{prisSemaine}/{repasSemaine.length}</span>
+                <span className="mention">{t('repas pris')}</span>
+              </div>
+              <div className="carte">
+                <span className="chiffre-v2">{formaterMontant(depenseSemaine)}</span>
+                <span className="mention">{t('dépensés')}</span>
+              </div>
+              <div className="carte">
+                <span className={ecartesSemaine === 0 ? 'chiffre-v2 chiffre-v2-feuille' : 'chiffre-v2 chiffre-v2-safran'}>{ecartesSemaine}</span>
+                <span className="mention">{t(ecartesSemaine > 1 ? 'plats écartés' : 'plat écarté')}</span>
+              </div>
+            </div>
+          ) : (
           <div className="espace-entre">
             <span className="badge badge-succes"><Icone nom="a-table" />{t(nombreServis > 1 ? '{nombre} servis' : '{nombre} servi', { nombre: nombreServis })}</span>
             <span className="badge badge-attention"><Icone nom="ticket" />{t('{nombre} à venir', { nombre: nombreReserves })}</span>
           </div>
-          {semaines.map((groupe) => (
+          )}
+          {semainesAffichees.map((groupe) => (
             <section key={groupe.lundi} className="pile-serree groupe-semaine" aria-label={t('Semaine du {semaine}', { semaine: formaterPlageSemaine(groupe.lundi) })}>
               <h2 className="titre-semaine">
                 {groupe.lundi === lundiCourant ? t('Cette semaine') : groupe.lundi > lundiCourant ? t('Semaine prochaine') : formaterPlageSemaine(groupe.lundi)}
@@ -184,7 +243,12 @@ export default function CeQuilMange({ onVoirEnfants }) {
               </ul>
             </section>
           ))}
-          {nombreAnnules > 0 && (
+          {SEMAINE_V2 && semainesPassees > 0 && (
+            <button type="button" className="btn-lien lien-semaines-passees" onClick={() => setVoirPassees((valeur) => !valeur)}>
+              {voirPassees ? t('Masquer les semaines passées') : t('Voir les semaines passées')} →
+            </button>
+          )}
+          {nombreAnnules > 0 && (!SEMAINE_V2 || voirPassees) && (
             <button type="button" className="btn btn-discret btn-petit lien-annules" onClick={() => setVoirAnnules((valeur) => !valeur)}>
               {voirAnnules ? t('Masquer les repas annulés') : t(nombreAnnules > 1 ? 'Voir {nombre} repas annulés' : 'Voir {nombre} repas annulé', { nombre: nombreAnnules })}
             </button>

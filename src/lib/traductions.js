@@ -1,6 +1,14 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "{plat} écarté : remplacé à cause de son allergie": "{plat} skipped: replaced because of their allergy",
+  "Sa semaine, assiette par assiette.": "Their week, plate by plate.",
+  "repas pris": "meals taken",
+  "dépensés": "spent",
+  "plats écartés": "dishes skipped",
+  "plat écarté": "dish skipped",
+  "Masquer les semaines passées": "Hide past weeks",
+  "Voir les semaines passées": "See past weeks",
   "Convives attendus par créneau, capacité {capacite}": "Guests expected per slot, capacity {capacite}",
   "capacité · {capacite}": "capacity · {capacite}",
   "Avancement par plat": "Progress by dish",
