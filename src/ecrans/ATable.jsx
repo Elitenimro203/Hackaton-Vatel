@@ -22,9 +22,6 @@ import { RESTAURANT_PERSONNEL, THEME } from '../lib/etablissement'
 // Ton plus posé au restaurant du personnel d'un hôtel
 const SALUT = RESTAURANT_PERSONNEL ? 'Bonjour {prenom}. Que mange-t-on ?' : 'Eh, {prenom}. On mange quoi ?'
 
-// Maison et Palace : une carte de restaurant (date, titre, accompagnements, prix dit une fois) au lieu de la salutation
-const CARTE_EDITORIALE = THEME !== 'appetit'
-
 const JOURS_AFFICHES = 13
 const JOURS_EN_PUCES = 5
 const UNE_MINUTE = 60 * 1000
@@ -167,10 +164,10 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
 
   return (
     <section className="pile a-table">
-      {CARTE_EDITORIALE && jourAffiche ? (
+      {jourAffiche ? (
         <header className="a-table-titre">
           <span className="surtitre">{formaterDate(jourAffiche)} · {t('Déjeuner')}</span>
-          <h1>{t('La carte du jour')}</h1>
+          <h1>{THEME === 'appetit' ? t(SALUT, { prenom }) : t('La carte du jour')}</h1>
           {(accompagnements || prixUnique !== null) && (
             <p className="aide">
               {accompagnements && t('Avec chaque assiette : {liste}', { liste: accompagnements })}

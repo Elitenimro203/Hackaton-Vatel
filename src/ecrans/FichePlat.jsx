@@ -2,24 +2,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { libellePrix, listerAccompagnements, partEtablissement, prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
-import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil, trouverAllergene } from '../lib/allergenes'
+import { allergenesARisque, alternativeCompatible, nommerAllergenes, trouverAllergene } from '../lib/allergenes'
 import { libelleRegime, listerAutresAllergies, raisonRegimeDuMenu, regimeEstPersonnel, soupconAutreAllergie } from '../lib/regimes'
 import { chargerAllergiesLibresDuPlat } from '../lib/allergies'
 import { chargerAffluence } from '../lib/affluence'
 import { creneauConseille, preparerCreneaux } from '../lib/fileAttente'
 import { formaterCreneau, formaterDateCourte, formaterMontant, HORAIRE_SERVICE } from '../lib/formatage'
 import { vibrer } from '../lib/transitions'
-import BadgesAllergenes from '../composants/BadgesAllergenes'
 import FenetreAllergie from '../composants/FenetreAllergie'
 import ChoixCreneau from '../composants/ChoixCreneau'
 import BarreCommande from '../composants/BarreCommande'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import { t } from '../lib/langue'
-import { RESTAURANT_PERSONNEL, THEME } from '../lib/etablissement'
+import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
 
 // Maison et Palace : service, allergènes et vérification du profil sur une rangée de 3 colonnes, comme sur les maquettes
-const INFOS_EN_COLONNES = THEME !== 'appetit'
 
 const DUREE_VERIFICATION = 900
 
@@ -51,7 +49,6 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
   const raisonRegime = raisonRegimeDuMenu(menu, profil)
   const avecAlternative = alternativeCompatible(menu, allergies, regime)
   const proposerRemplacement = risques.length === 0 && Boolean(raisonRegime) && avecAlternative
-  const resumeProfil = resumerProfil(profil)
   const prix = prixPourProfil(menu, profil)
   const soldeInsuffisant = profil.solde < prix
   const fermee = reservationFermee(menu.jour)
@@ -174,14 +171,6 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
           </div>
         )}
 
-        {!verificationEnCours && risques.length === 0 && !raisonRegime && !INFOS_EN_COLONNES && (
-          <div className="verdict verdict-ok" role="status">
-            <Icone nom="bouclier" />
-            <p className="verdict-texte">{resumeProfil ? t('Bon pour toi : profil vérifié') : t('Aucune allergie déclarée')}</p>
-            <button type="button" className="btn-lien" onClick={onModifierProfil}>{t('Modifier')}</button>
-          </div>
-        )}
-
         {!verificationEnCours && risques.length === 0 && raisonRegime && (
           <div className="verif verif-danger" role="alert">
             <Icone nom="alerte" className="verif-icone" />
@@ -211,8 +200,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
 
         {menu.description && <p className="fiche-description">{menu.description}</p>}
         <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
-        {INFOS_EN_COLONNES ? (
-          <dl className="fiche-infos">
+        <dl className="fiche-infos">
             <div>
               <dt>{t('Service')}</dt>
               <dd>{HORAIRE_SERVICE}</dd>
@@ -232,15 +220,6 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
               </dd>
             </div>
           </dl>
-        ) : (
-          <>
-            <div className="rangee-pastilles">
-              <span className="pastille-mini"><Icone nom="horloge" />{HORAIRE_SERVICE}</span>
-              <span className="pastille-mini"><Icone nom="flamme" />{t('Fait ce matin')}</span>
-            </div>
-            <BadgesAllergenes allergenes={menu.allergenes} allergiesProfil={allergies} />
-          </>
-        )}
 
       {soldeInsuffisant && !fermee && (
         <div className="alerte alerte-attention" role="alert">
