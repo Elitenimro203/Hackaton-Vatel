@@ -64,3 +64,30 @@ on conflict (menu_id, ingredient_id) do update set quantite_par_repas = excluded
 
 -- Vérification : les 2 ingrédients à surveiller (le thon en rupture, la pâte d'arachide sous le seuil)
 select nom, quantite, unite, seuil from public.ingredients where quantite < seuil order by nom;
+
+-- =====================================================================
+-- 5. Démo : trois fournisseurs, rattachés aux produits de démonstration qui n'en ont pas encore, et un prix de référence
+-- =====================================================================
+insert into public.fournisseurs (nom, telephone, passage) values
+  ('Marché de Treichville', '07 08 12 34 56', 'Lundi, mercredi, vendredi'),
+  ('Grossiste Adjamé', '05 05 22 11 00', 'Mardi'),
+  ('Pêcherie de Vridi', '01 02 03 04 05', 'Tous les matins')
+on conflict (nom) do nothing;
+
+update public.ingredients i
+set fournisseur_id = f.id
+from public.fournisseurs f
+where i.fournisseur_id is null
+  and f.nom = case
+    when i.nom ilike any (array['%poisson%', '%thon%', '%crevette%']) then 'Pêcherie de Vridi'
+    when i.nom ilike any (array['%riz%', '%huile%', '%semoule%', '%attiéké%', '%arachide%', '%farine%', '%sucre%']) then 'Grossiste Adjamé'
+    else 'Marché de Treichville'
+  end;
+
+update public.ingredients
+set prix_unitaire = case
+    when unite = 'kg' then 1500
+    when unite = 'L' then 1800
+    else 250
+  end
+where prix_unitaire is null;

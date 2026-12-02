@@ -3,8 +3,8 @@ import Icone from './Icone'
 import '../allergies.css'
 import '../stocks.css'
 
-// lignes : [{ ingredient_id, quantite }] ; ingredients : [{ id, nom, unite }] ; onChange reçoit la nouvelle liste
-export default function SectionRecette({ lignes, ingredients, onChange }) {
+// lignes : [{ ingredient_id, quantite }] ; ingredients : [{ id, nom, unite }] ; onChange reçoit la nouvelle liste ; onNouveauProduit ouvre la création d'un produit
+export default function SectionRecette({ lignes, ingredients, onChange, onNouveauProduit }) {
   const dejaChoisis = new Set(lignes.map((ligne) => String(ligne.ingredient_id)))
 
   function modifierLigne(position, changements) {
@@ -68,11 +68,16 @@ export default function SectionRecette({ lignes, ingredients, onChange }) {
         </div>
       ))}
 
-      {lignes.length < ingredients.length && (
-        <button type="button" className="btn btn-secondaire btn-petit" onClick={ajouterLigne}>
-          + Ajouter un ingrédient
+      <div className="rangee-boutons">
+        {lignes.length < ingredients.length && (
+          <button type="button" className="btn btn-secondaire btn-petit" onClick={ajouterLigne}>
+            + Ajouter un ingrédient
+          </button>
+        )}
+        <button type="button" className="btn btn-discret btn-petit" onClick={onNouveauProduit}>
+          + Nouveau produit
         </button>
-      )}
+      </div>
     </div>
   )
 }
