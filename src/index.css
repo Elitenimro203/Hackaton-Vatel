@@ -9509,6 +9509,171 @@ body:has(.barre-commande) .toast {
   }
 }
 
+/* Maison et Palace, ordinateur : Pilotage, File et Insights ouvrent sur une rangée de chiffres à poids égal
+   (filets, même taille, même ligne de départ), au lieu d'une grande carte et de deux petites qui flottent */
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+    padding: 32px 0;
+    border-top: 1px solid var(--filet-or);
+    border-bottom: 1px solid var(--filet-or);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres > * {
+    align-self: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 36px;
+    border: 0;
+    border-left: 1px solid var(--trait);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres > :first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres > :last-child {
+    padding-right: 0;
+  }
+
+  /* Le libellé passe au-dessus du nombre, comme le surtitre de la vedette : les trois nombres partent de la même ligne */
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres .surtitre,
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffre .chiffre-libelle {
+    order: -1;
+    display: flex;
+    align-items: flex-end;
+    min-height: 2.8em;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--safran);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-vedette .chiffre-vedette,
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffre .chiffre-nombre,
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-vedette .attente-comparaison {
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--creme);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-vedette .chiffre-vedette small {
+    font-size: 24px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-vedette-alerte .surtitre {
+    color: var(--piment-clair);
+  }
+
+  /* File : « 17,9 min → 3,6 min » tient sur une ligne */
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres:has(.attente-comparaison) {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-vedette .attente-comparaison,
+  :root:is([data-theme="maison"], [data-theme="palace"]) .pilotage-chiffres:has(.attente-comparaison) .chiffre-nombre {
+    font-size: 46px;
+    white-space: nowrap;
+  }
+
+  /* Insights : le bouton sur toute la largeur, les deux liens côte à côte dessous */
+  :root:is([data-theme="maison"], [data-theme="palace"]) .insights-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .insights-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Stocks : les alertes remplissent toujours la largeur, quel que soit leur nombre */
+  :root:is([data-theme="maison"], [data-theme="palace"]) .stocks-grille {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
+/* Mes repas : sur téléphone, une seule vue à la fois (À venir ou Passés) */
+.mes-repas-masque,
+.mes-repas-sous-titre {
+  display: none;
+}
+
+/* Maison et Palace, ordinateur : titre et solde sur une ligne, puis À venir et Passés côte à côte, sans onglets */
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-cote {
+    position: static;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--filet-or);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-cote .segment {
+    display: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-cote .solde-ligne {
+    flex: 0 0 auto;
+    gap: 24px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-liste {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 32px 64px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-liste > :not(.mes-repas-vue) {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-masque {
+    display: flex;
+  }
+
+  /* Le ticket du jour reste en vue pendant qu'on parcourt l'historique */
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-vue:not(.mes-repas-vue + .mes-repas-vue) {
+    position: sticky;
+    top: 100px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-vue + .mes-repas-vue {
+    padding-left: 64px;
+    margin-left: -64px;
+    border-left: 1px solid var(--trait);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .mes-repas-sous-titre {
+    display: block;
+    font-family: var(--police);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--safran);
+  }
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;

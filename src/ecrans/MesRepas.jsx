@@ -161,90 +161,97 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
           </div>
         )}
 
-        {!chargement && !erreur && vue === 'tickets' && tickets.length === 0 && (
-          <Vide
-            icone="a-table"
-            titre={t('Aucun repas réservé.')}
-            texte={t('Choisis un plat dans la semaine : ton ticket apparaîtra ici.')}
-            libelleBouton={t('Voir la semaine')}
-            onAction={onVoirMenu}
-          />
-        )}
+        {/* Sur ordinateur (Maison et Palace), les deux vues s'affichent côte à côte : la vue cachée n'est masquée que par le style */}
+        <div className={vue === 'tickets' ? 'pile mes-repas-vue' : 'pile mes-repas-vue mes-repas-masque'}>
+          <h2 className="mes-repas-sous-titre">{t('À venir')}</h2>
+          {!chargement && !erreur && tickets.length === 0 && (
+            <Vide
+              icone="a-table"
+              titre={t('Aucun repas réservé.')}
+              texte={t('Choisis un plat dans la semaine : ton ticket apparaîtra ici.')}
+              libelleBouton={t('Voir la semaine')}
+              onAction={onVoirMenu}
+            />
+          )}
 
-        {!chargement && vue === 'tickets' && tickets.map((reservation) => (
-          <div key={reservation.id} className="ticket-bloc">
-            <TicketCompact reservation={reservation} onMontrer={setTicketMontre} />
-            {!reservationFermee(reservation.menus.jour) && (
-              <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
-                {t('Annuler · récupérer {montant}', { montant: formaterMontant(reservation.montant) })}
-              </button>
-            )}
-            {absencePossible(reservation.menus.jour) && (
-              <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, true)}>
-                {t('Je ne viendrai pas · récupérer {montant}', { montant: formaterMontant(Math.floor(reservation.montant / 2)) })}
-              </button>
-            )}
-            {reservationFermee(reservation.menus.jour) && !absencePossible(reservation.menus.jour) && (
-              <p className="mention centre">{t('La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.')}</p>
-            )}
-          </div>
-        ))}
-
-        {!chargement && !erreur && vue === 'passes' && servis.length === 0 && historique.length === 0 && (
-          <Vide
-            icone="recu"
-            titre={t('Pas encore de repas passé')}
-            texte={t('Après ton premier repas, tu pourras le noter ici.')}
-            libelleBouton={t('Voir la semaine')}
-            onAction={onVoirMenu}
-          />
-        )}
-
-        {!chargement && vue === 'passes' && servis.length > 0 && (
-          <ul className="liste-avis">
-            {servis.map((reservation) => (
-              <li key={reservation.id}>
-                <NoterRepas
-                  reservation={reservation}
-                  avisExistant={avis[reservation.menu_id]}
-                  onEnvoye={charger}
-                  afficherToast={afficherToast}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {!chargement && vue === 'passes' && historique.length > 0 && (
-          <ul className="carte liste-repas">
-            {historique.map((reservation) => {
-              const statut = statutAffiche(reservation)
-              return (
-                <li key={reservation.id} className="carte-ligne">
-                  <div>
-                    <p className="nom-plat nom-plat-ligne">{reservation.menus.plat}</p>
-                    <p className="mention">{formaterDate(reservation.menus.jour)}</p>
-                  </div>
-                  <span className={statut.classe}>{statut.libelle}</span>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-
-        {!chargement && !erreur && vue === 'passes' && mouvements.length > 0 && (
-          <>
-            <div className="titre-section">
-              <h2>{t('Tes mouvements')}</h2>
+          {!chargement && tickets.map((reservation) => (
+            <div key={reservation.id} className="ticket-bloc">
+              <TicketCompact reservation={reservation} onMontrer={setTicketMontre} />
+              {!reservationFermee(reservation.menus.jour) && (
+                <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, false)}>
+                  {t('Annuler · récupérer {montant}', { montant: formaterMontant(reservation.montant) })}
+                </button>
+              )}
+              {absencePossible(reservation.menus.jour) && (
+                <button type="button" className="btn btn-discret" onClick={() => ouvrirAnnulation(reservation, true)}>
+                  {t('Je ne viendrai pas · récupérer {montant}', { montant: formaterMontant(Math.floor(reservation.montant / 2)) })}
+                </button>
+              )}
+              {reservationFermee(reservation.menus.jour) && !absencePossible(reservation.menus.jour) && (
+                <p className="mention centre">{t('La cuisine prépare ton assiette. Un repas pas retiré n’est pas remboursé.')}</p>
+              )}
             </div>
-            <ListeMouvements mouvements={mouvementsAffiches} />
-            {mouvements.length > MOUVEMENTS_VISIBLES && (
-              <button type="button" className="btn btn-discret" onClick={() => setTousLesMouvements(!tousLesMouvements)}>
-                {tousLesMouvements ? t('Voir moins') : t('Voir les {nombre} mouvements', { nombre: mouvements.length })}
-              </button>
-            )}
-          </>
-        )}
+          ))}
+        </div>
+
+        <div className={vue === 'passes' ? 'pile mes-repas-vue' : 'pile mes-repas-vue mes-repas-masque'}>
+          <h2 className="mes-repas-sous-titre">{t('Passés')}</h2>
+          {!chargement && !erreur && servis.length === 0 && historique.length === 0 && (
+            <Vide
+              icone="recu"
+              titre={t('Pas encore de repas passé')}
+              texte={t('Après ton premier repas, tu pourras le noter ici.')}
+              libelleBouton={t('Voir la semaine')}
+              onAction={onVoirMenu}
+            />
+          )}
+
+          {!chargement && servis.length > 0 && (
+            <ul className="liste-avis">
+              {servis.map((reservation) => (
+                <li key={reservation.id}>
+                  <NoterRepas
+                    reservation={reservation}
+                    avisExistant={avis[reservation.menu_id]}
+                    onEnvoye={charger}
+                    afficherToast={afficherToast}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {!chargement && historique.length > 0 && (
+            <ul className="carte liste-repas">
+              {historique.map((reservation) => {
+                const statut = statutAffiche(reservation)
+                return (
+                  <li key={reservation.id} className="carte-ligne">
+                    <div>
+                      <p className="nom-plat nom-plat-ligne">{reservation.menus.plat}</p>
+                      <p className="mention">{formaterDate(reservation.menus.jour)}</p>
+                    </div>
+                    <span className={statut.classe}>{statut.libelle}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          {!chargement && !erreur && mouvements.length > 0 && (
+            <>
+              <div className="titre-section">
+                <h2>{t('Tes mouvements')}</h2>
+              </div>
+              <ListeMouvements mouvements={mouvementsAffiches} />
+              {mouvements.length > MOUVEMENTS_VISIBLES && (
+                <button type="button" className="btn btn-discret" onClick={() => setTousLesMouvements(!tousLesMouvements)}>
+                  {tousLesMouvements ? t('Voir moins') : t('Voir les {nombre} mouvements', { nombre: mouvements.length })}
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {aAnnuler && (
