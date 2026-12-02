@@ -473,6 +473,56 @@ begin
   perform pg_temp.connecter(null);
 end $$;
 
+-- ---------------------------------------------------------------------
+-- DROITS REPAS : offert, plafonné, participation
+-- ---------------------------------------------------------------------
+do $$
+declare
+  admin   uuid := 'a0000000-0000-0000-0000-000000000001';
+  employe uuid := 'e0000000-0000-0000-0000-000000000002';
+  eleve   uuid := (select id from public.profiles where role = 'eleve' and type_usager = 'eleve' limit 1);
+  debut   date := (date_trunc('month', current_date) + interval '2 months')::date;
+  menu_a bigint; menu_b bigint; menu_c bigint;
+  resa_a bigint;
+  solde_avant integer;
+  reponse jsonb;
+begin
+  insert into public.menus (jour, plat, prix, prix_employe, allergenes) values (debut + 1, 'Plat droit A', 1000, 1500, '{}') returning id into menu_a;
+  insert into public.menus (jour, plat, prix, prix_employe, allergenes) values (debut + 2, 'Plat droit B', 1000, 1500, '{}') returning id into menu_b;
+  insert into public.menus (jour, plat, prix, prix_employe, allergenes) values (debut + 3, 'Plat droit C', 1000, 1200, '{}') returning id into menu_c;
+  update public.profiles set solde = 5000 where id = employe;
+
+  perform pg_temp.connecter(eleve);
+  perform pg_temp.verifier(not (public.enregistrer_regle_repas('offert', null, null) ->> 'ok')::boolean, 'un élève ne change pas la règle du repas');
+
+  perform pg_temp.connecter(admin);
+  perform pg_temp.verifier(not (public.enregistrer_regle_repas('plafonne', 0, null) ->> 'ok')::boolean, 'plafond à 0 refusé');
+  perform pg_temp.verifier((public.enregistrer_regle_repas('plafonne', 1, null) ->> 'ok')::boolean, 'règle plafonnée à 1 repas par mois');
+
+  perform pg_temp.connecter(employe);
+  solde_avant := pg_temp.solde(employe);
+  reponse := public.reserver(menu_a);
+  perform pg_temp.verifier((reponse ->> 'ok')::boolean and pg_temp.solde(employe) = solde_avant, 'plafonné : premier repas offert');
+  select id into resa_a from public.reservations where eleve_id = employe and menu_id = menu_a;
+  perform pg_temp.verifier((select montant = 0 and part_hotel = 1500 from public.reservations where id = resa_a), 'part de l''hôtel gardée sur la réservation');
+  perform pg_temp.verifier((public.mon_droit_repas() ->> 'regle') = 'plafonne', 'l''employé lit sa règle');
+  reponse := public.reserver(menu_b);
+  perform pg_temp.verifier((reponse ->> 'ok')::boolean and pg_temp.solde(employe) = solde_avant - 1500, 'plafonné : au-delà, le prix employé');
+  perform pg_temp.verifier(public.annuler(resa_a) = 'ok' and pg_temp.solde(employe) = solde_avant - 1500, 'annuler un repas offert ne crédite rien');
+
+  perform pg_temp.connecter(admin);
+  perform pg_temp.verifier((public.enregistrer_regle_repas('participation', null, 300) ->> 'ok')::boolean, 'règle participation à 300 F');
+  perform pg_temp.connecter(employe);
+  reponse := public.reserver(menu_c);
+  perform pg_temp.verifier((reponse ->> 'ok')::boolean and pg_temp.solde(employe) = solde_avant - 1800, 'participation : l''employé paie 300 F');
+  perform pg_temp.verifier((select part_hotel from public.reservations where eleve_id = employe and menu_id = menu_c) = 900, 'participation : l''hôtel paie le reste');
+
+  perform pg_temp.connecter(admin);
+  perform pg_temp.verifier(((public.bilan_droits_repas(debut) ->> 'part_hotel')::integer) = 900, 'bilan du mois : part de l''hôtel');
+  perform public.enregistrer_regle_repas('payant', null, null);
+  perform pg_temp.connecter(null);
+end $$;
+
 select 'Tous les tests sont passés.' as resultat;
 
 rollback;

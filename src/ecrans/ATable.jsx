@@ -10,6 +10,7 @@ import { ajouterJours, dateDuJour, formaterJourCourt, formaterNumeroJour, prenom
 import { useTempsReel } from '../lib/useTempsReel'
 import { MINUTES_RAPPEL_URGENT, jourRate, minutesAvantLimite } from '../lib/rappels'
 import RappelReservation from '../composants/RappelReservation'
+import LigneDroitRepas from '../composants/LigneDroitRepas'
 import CarteStatut from '../composants/CarteStatut'
 import SuggestionPourToi from '../composants/SuggestionPourToi'
 import CartePlat from '../composants/CartePlat'
@@ -173,6 +174,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
       </div>
 
       <RappelReservation jourManque={jourManque} onVoirMenu={onVoirMenu} />
+      <LigneDroitRepas droit={profil.droit} />
 
       {!jourAffiche && (
         <Vide

@@ -1,7 +1,6 @@
 // Carte d'un plat dans le carrousel de « À table » : photo, nom, pastille (réservé, allergène ou « Pour toi »), combien l'ont choisi, prix et bouton +.
-import { prixPourProfil } from '../lib/menus'
+import { libellePrix } from '../lib/menus'
 import { problemeDuPlat } from '../lib/allergenes'
-import { formaterMontant } from '../lib/formatage'
 import { formaterChoix } from '../lib/choixDuJour'
 import Icone from './Icone'
 import { t } from '../lib/langue'
@@ -24,7 +23,7 @@ export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir })
         {etat !== 'reserve' && probleme && <span className="pastille-mini pastille-mini-danger"><Icone nom="alerte" />{probleme}</span>}
         {etat !== 'reserve' && !probleme && <span className="pastille-mini pastille-mini-ok"><Icone nom="bouclier" />{t('Pour toi')}</span>}
         <span className="carte-plat-bas">
-          <span className="carte-plat-prix">{formaterMontant(prixPourProfil(menu, profil))}</span>
+          <span className="carte-plat-prix">{libellePrix(menu, profil)}</span>
           <span className="carte-plat-plus" aria-hidden="true">{etat === 'reserve' ? <Icone nom="recu" /> : <Icone nom="plus" />}</span>
         </span>
       </span>

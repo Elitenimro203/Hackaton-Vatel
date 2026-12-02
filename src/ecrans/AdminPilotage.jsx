@@ -23,6 +23,7 @@ import BlocReplie from '../composants/BlocReplie'
 import AdminSoldes from './AdminSoldes'
 import AdminInscriptions from './AdminInscriptions'
 import AdminComptabilite from './AdminComptabilite'
+import AdminReglesRepas from './AdminReglesRepas'
 import Icone from '../composants/Icone'
 import { t } from '../lib/langue'
 import '../pilotage.css'
@@ -56,7 +57,7 @@ function LigneEvolution({ evolution, aujourdhui }) {
 // Trois vues pour ne pas tout empiler : le tableau de bord d'abord, la gestion à part
 const VUES = [
   { id: 'tableau', libelle: 'Aperçu', titre: 'Du goût. Moins de pertes.', aide: `Chaque réservation compte. Voici l’impact ${RESTAURANT_PERSONNEL ? 'du restaurant' : 'de la cantine'} ce mois-ci.` },
-  { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Choisissez qui peut s’inscrire. Les parents rechargent eux-mêmes ; ici, seulement les espèces et les corrections.' },
+  { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Choisissez qui peut s’inscrire et qui paie le repas du personnel. Les parents rechargent eux-mêmes ; ici, seulement les espèces et les corrections.' },
   { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport pour la direction, en PDF ; le détail et la comptabilité, prêts pour Excel.' },
 ]
 
@@ -305,6 +306,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
         <>
           {/* Le quotidien d'abord (qui peut s'inscrire), le crédit exceptionnel ensuite */}
           <AdminInscriptions afficherToast={afficherToast} />
+          <AdminReglesRepas afficherToast={afficherToast} />
           <AdminSoldes afficherToast={afficherToast} />
         </>
       )}

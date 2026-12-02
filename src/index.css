@@ -7650,3 +7650,78 @@ body:has(.barre-commande) .toast {
     display: none;
   }
 }
+
+/* ===== 40. Droits repas : ligne « repas offerts » de l'employé, règles du repas (admin) ===== */
+.rappel-ligne-droit {
+  border-color: var(--feuille);
+  background: var(--feuille-fond);
+  color: var(--creme);
+}
+
+.rappel-ligne-droit strong,
+.rappel-ligne-droit .icone {
+  color: var(--feuille);
+}
+
+.regles-repas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.regle-repas {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--trait);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.regle-repas[aria-checked='true'] {
+  border-color: var(--safran);
+  background: var(--safran-fond);
+}
+
+.regle-repas-rond {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 2px solid var(--creme-3);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.regle-repas[aria-checked='true'] .regle-repas-rond {
+  border-color: var(--safran);
+  box-shadow: inset 0 0 0 4px var(--carte), inset 0 0 0 12px var(--safran);
+}
+
+.regle-repas-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.regle-repas-texte strong {
+  font-size: 16px;
+}
+
+.bilan-droits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .bilan-droits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

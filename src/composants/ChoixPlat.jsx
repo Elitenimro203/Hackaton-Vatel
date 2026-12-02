@@ -1,7 +1,6 @@
 // Un plat au choix du jour, en ligne compacte : vignette, nom, ce qui ne va pas au profil, prix (ou « Fermé », grisé) ; toucher ouvre la fiche.
-import { prixPourProfil } from '../lib/menus'
+import { libellePrix } from '../lib/menus'
 import { problemeDuPlat } from '../lib/allergenes'
-import { formaterMontant } from '../lib/formatage'
 import Icone from './Icone'
 import { t } from '../lib/langue'
 
@@ -26,7 +25,7 @@ export default function ChoixPlat({ menu, profil, etat = 'libre', onOuvrir }) {
       {etat === 'ferme' ? (
         <span className="badge badge-neutre">{t('Fermé')}</span>
       ) : (
-        <span className="prix texte-safran">{formaterMontant(prixPourProfil(menu, profil))}</span>
+        <span className="prix texte-safran">{libellePrix(menu, profil)}</span>
       )}
     </button>
   )
