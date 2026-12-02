@@ -1,19 +1,21 @@
-// Onglet admin « Stocks » (charte 11.1) : résumé des courses, une carte par ingrédient à commander, les autres sur une ligne, livraisons repliées, en temps réel.
+// Onglet admin « Stocks » : bon de commande rangé par fournisseur, réserve de chaque produit, dernières livraisons ; mène aux écrans livraison, inventaire et fournisseurs. Temps réel.
 import { useCallback, useEffect, useState } from 'react'
-import { chargerBesoins, chargerDernieresLivraisons } from '../../lib/stocks'
-import { ajouterJours, dateDuJour, formaterDate, formaterDateHeure, formaterQuantite } from '../../lib/formatage'
+import { chargerBesoins, chargerFournisseurs, chargerLivraisons, chargerProduits, preparerBonDeCommande } from '../../lib/stocks'
+import { ajouterJours, dateDuJour, formaterDate, formaterMontant, formaterQuantite } from '../../lib/formatage'
 import { useTempsReel } from '../../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../../lib/memoireEcrans'
-import CarteIngredient from '../../composants/CarteIngredient'
-import LigneIngredient from '../../composants/LigneIngredient'
+import LigneIngredient, { EnteteReserve } from '../../composants/LigneIngredient'
 import BlocReplie from '../../composants/BlocReplie'
-import FenetreLivraison from '../../composants/FenetreLivraison'
+import FenetreProduit from '../../composants/FenetreProduit'
 import Vide from '../../composants/Vide'
 import Icone from '../../composants/Icone'
+import StocksLivraison from './StocksLivraison'
+import StocksInventaire from './StocksInventaire'
+import StocksFournisseurs from './StocksFournisseurs'
 import '../../stocks.css'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
-const CLE_MEMOIRE = 'admin-stocks'
+const CLE_MEMOIRE = 'admin-stocks-v2'
 
 // « d'aujourd'hui », « de demain » ou « du lundi 23 novembre » : pour finir la phrase « …les réservations ___ »
 function libelleDuJour(jour) {
@@ -24,18 +26,32 @@ function libelleDuJour(jour) {
 }
 
 export default function Stocks({ afficherToast }) {
-  const [besoins, setBesoins] = useState(() => lireMemoire(CLE_MEMOIRE)?.besoins ?? [])
-  const [livraisons, setLivraisons] = useState(() => lireMemoire(CLE_MEMOIRE)?.livraisons ?? [])
-  const [chargement, setChargement] = useState(() => !lireMemoire(CLE_MEMOIRE))
+  const memoire = lireMemoire(CLE_MEMOIRE)
+  const [donnees, setDonnees] = useState(() => memoire ?? { besoins: [], produits: [], fournisseurs: [], livraisons: [] })
+  const [chargement, setChargement] = useState(() => !memoire)
   const [erreur, setErreur] = useState(null)
-  const [ingredientLivraison, setIngredientLivraison] = useState(null)
+  // vue : 'reserve' (l'onglet), 'livraison', 'inventaire' ou 'fournisseurs'
+  const [vue, setVue] = useState('reserve')
+  const [departLivraison, setDepartLivraison] = useState(null)
+  const [fenetreProduit, setFenetreProduit] = useState(null)
 
   const charger = useCallback(async () => {
-    const [resultatBesoins, resultatLivraisons] = await Promise.all([chargerBesoins(), chargerDernieresLivraisons()])
-    if (!resultatBesoins.erreur) ecrireMemoire(CLE_MEMOIRE, { besoins: resultatBesoins.besoins, livraisons: resultatLivraisons.livraisons })
-    setBesoins(resultatBesoins.besoins)
-    setLivraisons(resultatLivraisons.livraisons)
-    setErreur(resultatBesoins.erreur)
+    const [besoins, produits, fournisseurs, livraisons] = await Promise.all([
+      chargerBesoins(),
+      chargerProduits(),
+      chargerFournisseurs(),
+      chargerLivraisons(),
+    ])
+    const premiereErreur = besoins.erreur || produits.erreur || fournisseurs.erreur || livraisons.erreur
+    const nouvelles = {
+      besoins: besoins.besoins,
+      produits: produits.produits,
+      fournisseurs: fournisseurs.fournisseurs,
+      livraisons: livraisons.livraisons,
+    }
+    if (!premiereErreur) ecrireMemoire(CLE_MEMOIRE, nouvelles)
+    setDonnees(nouvelles)
+    setErreur(premiereErreur)
     setChargement(false)
   }, [])
 
@@ -47,28 +63,89 @@ export default function Stocks({ afficherToast }) {
   useTempsReel('ingredients', charger)
   useTempsReel('reservations', charger)
 
+  const { besoins, produits, fournisseurs, livraisons } = donnees
   const jour = besoins[0]?.jour || dateDuJour()
   const repas = Math.max(0, ...besoins.map((ligne) => ligne.repas))
   const libelleJour = libelleDuJour(jour)
-  const acommander = besoins.filter((ligne) => ligne.statut !== 'ok')
-  const enStock = besoins.filter((ligne) => ligne.statut === 'ok')
+  const commandes = preparerBonDeCommande(besoins, produits, fournisseurs)
+  const produitsParId = new Map(produits.map((produit) => [produit.id, produit]))
 
-  function apresLivraison() {
-    setIngredientLivraison(null)
+  // Coût d'une commande au dernier prix payé de chaque produit (0 si aucun prix connu)
+  function coutEstime(lignes) {
+    return lignes.reduce((total, ligne) => total + ligne.aCommander * (produitsParId.get(ligne.ingredient_id)?.prix_unitaire || 0), 0)
+  }
+
+  function ouvrirLivraison(depart = null) {
+    setDepartLivraison(depart)
+    setVue('livraison')
+  }
+
+  function revenir() {
+    setVue('reserve')
     charger()
+  }
+
+  async function apresProduit() {
+    setFenetreProduit(null)
+    await charger()
+  }
+
+  if (vue === 'livraison') {
+    return (
+      <StocksLivraison
+        produits={produits}
+        fournisseurs={fournisseurs}
+        depart={departLivraison}
+        afficherToast={afficherToast}
+        onRetour={() => setVue('reserve')}
+        onEnregistre={revenir}
+        onDonneesChangees={charger}
+      />
+    )
+  }
+  if (vue === 'inventaire') {
+    return <StocksInventaire produits={produits} afficherToast={afficherToast} onRetour={() => setVue('reserve')} onEnregistre={revenir} />
+  }
+  if (vue === 'fournisseurs') {
+    return (
+      <StocksFournisseurs
+        fournisseurs={fournisseurs}
+        produits={produits}
+        livraisons={livraisons}
+        afficherToast={afficherToast}
+        onRetour={() => setVue('reserve')}
+        onDonneesChangees={charger}
+      />
+    )
   }
 
   return (
     <section className="pile pilotage">
-      <div>
-        <h1 className="admin-titre">
-          {!chargement && acommander.length > 0 ? 'Quelques courses à prévoir.' : 'Rien ne manque demain.'}
-        </h1>
-        <p className="aide">
-          {repas > 0
-            ? `Calculé à partir des ${repas} réservation${repas > 1 ? 's' : ''} ${libelleJour}.`
-            : `Aucune réservation ${libelleJour} pour l’instant : seuls les seuils d’alerte comptent.`}
-        </p>
+      <div className="stocks-entete">
+        <div>
+          <h1 className="admin-titre">
+            {!chargement && commandes.length > 0 ? 'Quelques commandes à passer.' : 'Rien ne manque demain.'}
+          </h1>
+          <p className="aide">
+            {repas > 0
+              ? `Calculé à partir des ${repas} réservation${repas > 1 ? 's' : ''} ${libelleJour} et des recettes.`
+              : `Aucune réservation ${libelleJour} pour l’instant : seuls les seuils d’alerte comptent.`}
+          </p>
+        </div>
+        <div className="stocks-actions">
+          <button type="button" className="btn btn-secondaire btn-petit" onClick={() => setFenetreProduit({ produit: null })}>
+            <Icone nom="plus" /> Nouveau produit
+          </button>
+          <button type="button" className="btn btn-secondaire btn-petit" onClick={() => setVue('inventaire')} disabled={produits.length === 0}>
+            Inventaire
+          </button>
+          <button type="button" className="btn btn-secondaire btn-petit" onClick={() => setVue('fournisseurs')}>
+            Fournisseurs
+          </button>
+          <button type="button" className="btn" onClick={() => ouvrirLivraison()} disabled={produits.length === 0}>
+            Saisir une livraison
+          </button>
+        </div>
       </div>
 
       {chargement && (
@@ -84,63 +161,111 @@ export default function Stocks({ afficherToast }) {
           <Icone nom="alerte" />
           <div>
             <strong>Impossible de charger les stocks</strong>
-            <p>{erreur} Vérifiez que supabase/patch_stocks.sql a bien été lancé.</p>
+            <p>{erreur} Vérifiez que supabase/patchs/patch_stocks_fournisseurs.sql a bien été lancé.</p>
           </div>
         </div>
       )}
 
-      {!chargement && !erreur && besoins.length === 0 && (
+      {!chargement && !erreur && produits.length === 0 && (
         <Vide
           icone="stocks"
-          titre="Aucun ingrédient pour l’instant"
-          texte="Lancez supabase/donnees_stocks.sql pour ajouter les 10 ingrédients de démonstration."
+          titre="Aucun produit pour l’instant"
+          texte="Créez vos produits avec la quantité que vous avez en réserve aujourd’hui : ce sera votre premier inventaire."
+          libelleBouton="Créer le premier produit"
+          onAction={() => setFenetreProduit({ produit: null })}
         />
       )}
 
-      {!chargement && !erreur && besoins.length > 0 && (
+      {!chargement && !erreur && produits.length > 0 && (
         <>
-          {acommander.length > 0 ? (
-            <section className="carte-vedette carte-courses" aria-labelledby="titre-courses">
-              <span className="surtitre texte-alerte">À commander</span>
-              <h2 id="titre-courses" className="titre-courses">
-                {acommander.length} ingrédient{acommander.length > 1 ? 's' : ''} à commander
-              </h2>
-              <p className="aide">{acommander.map((ligne) => ligne.nom).join(' · ')}</p>
+          {commandes.length > 0 ? (
+            <section className="pile-serree" aria-labelledby="titre-commandes">
+              <div className="titre-section">
+                <h2 id="titre-commandes">À commander</h2>
+                <span className="mention">{commandes.length} fournisseur{commandes.length > 1 ? 's' : ''}</span>
+              </div>
+              <ul className="stocks-grille">
+                {commandes.map(({ fournisseur, lignes }) => (
+                  <li key={fournisseur?.id ?? 'aucun'} className="carte carte-commande">
+                    <div className="espace-entre">
+                      <h3 className="ingredient-nom">{fournisseur ? fournisseur.nom : 'Sans fournisseur'}</h3>
+                      {lignes.some((ligne) => ligne.statut === 'rupture') && <span className="badge badge-erreur">Pour demain</span>}
+                    </div>
+                    {fournisseur?.passage && <span className="mention">{fournisseur.passage}</span>}
+                    {!fournisseur && <p className="aide">Touchez un produit plus bas pour lui donner un fournisseur habituel.</p>}
+                    <ul className="liste-courses">
+                      {lignes.map((ligne) => (
+                        <li key={ligne.ingredient_id} className="ligne-course">
+                          <span>
+                            <strong>{ligne.nom}</strong>
+                            <span className="mention"> · reste {formaterQuantite(ligne.quantite, ligne.unite)}</span>
+                          </span>
+                          <strong className={ligne.statut === 'rupture' ? 'texte-alerte' : 'texte-safran'}>
+                            {formaterQuantite(ligne.aCommander, ligne.unite)}
+                          </strong>
+                        </li>
+                      ))}
+                    </ul>
+                    {coutEstime(lignes) > 0 && (
+                      <p className="commande-estimation">
+                        <span className="mention">Estimation au dernier prix</span>
+                        <strong>{formaterMontant(coutEstime(lignes), 'FCFA')}</strong>
+                      </p>
+                    )}
+                    <div className="commande-actions">
+                      {fournisseur?.telephone && (
+                        <a className="btn btn-secondaire" href={`tel:${fournisseur.telephone.replace(/\s/g, '')}`}>
+                          <Icone nom="telephone" /> Appeler
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-secondaire"
+                        onClick={() =>
+                          ouvrirLivraison({
+                            fournisseurId: fournisseur?.id ?? null,
+                            lignes: lignes.map((ligne) => ({ ingredient_id: ligne.ingredient_id, quantite: ligne.aCommander })),
+                          })
+                        }
+                      >
+                        <Icone nom="plus" /> Livraison reçue
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </section>
           ) : (
             <section className="carte-vedette carte-courses carte-courses-ok">
               <span className="surtitre texte-feuille">Tout est prêt</span>
-              <h2 className="titre-courses"><Icone nom="coche-ronde" className="icone-feuille" /> Aucun ingrédient à commander</h2>
-              <p className="aide">Les stocks couvrent toutes les réservations {libelleJour}.</p>
+              <h2 className="titre-courses"><Icone nom="coche-ronde" className="icone-feuille" /> Rien à commander</h2>
+              <p className="aide">La réserve couvre les réservations {libelleJour} et reste au-dessus des seuils.</p>
             </section>
           )}
 
-          {acommander.length > 0 && (
-            <ul className="stocks-grille">
-              {acommander.map((ligne) => (
-                <CarteIngredient
+          <section className="pile-serree" aria-labelledby="titre-reserve">
+            <div className="titre-section">
+              <h2 id="titre-reserve">En réserve</h2>
+              <span className="mention">{produits.length} produit{produits.length > 1 ? 's' : ''}</span>
+            </div>
+            <ul className="carte liste-ingredients liste-reserve">
+              <EnteteReserve />
+              {besoins.map((ligne) => (
+                <LigneIngredient
                   key={ligne.ingredient_id}
                   ingredient={ligne}
-                  libelleJour={libelleJour}
-                  onLivraison={setIngredientLivraison}
+                  nomFournisseur={fournisseurs.find((fournisseur) => fournisseur.id === produitsParId.get(ligne.ingredient_id)?.fournisseur_id)?.nom}
+                  onModifier={() => setFenetreProduit({ produit: produitsParId.get(ligne.ingredient_id) })}
+                  onLivraison={() =>
+                    ouvrirLivraison({
+                      fournisseurId: produitsParId.get(ligne.ingredient_id)?.fournisseur_id ?? null,
+                      lignes: [{ ingredient_id: ligne.ingredient_id, quantite: ligne.manque > 0 ? Math.ceil(ligne.manque) : '' }],
+                    })
+                  }
                 />
               ))}
             </ul>
-          )}
-
-          {enStock.length > 0 && (
-            <section className="pile-serree" aria-labelledby="titre-en-stock">
-              <div className="titre-section">
-                <h2 id="titre-en-stock">En stock</h2>
-                <span className="mention">{enStock.length} ingrédient{enStock.length > 1 ? 's' : ''}</span>
-              </div>
-              <ul className="carte liste-ingredients">
-                {enStock.map((ligne) => (
-                  <LigneIngredient key={ligne.ingredient_id} ingredient={ligne} onLivraison={setIngredientLivraison} />
-                ))}
-              </ul>
-            </section>
-          )}
+          </section>
 
           <BlocReplie
             carte
@@ -148,18 +273,18 @@ export default function Stocks({ afficherToast }) {
             resume={livraisons.length === 0 ? 'Aucune pour l’instant' : `${livraisons.length} enregistrée${livraisons.length > 1 ? 's' : ''}`}
           >
             {livraisons.length === 0 ? (
-              <p className="aide">Touchez « + » sur un ingrédient quand une livraison arrive.</p>
+              <p className="aide">Touchez « Saisir une livraison » quand un fournisseur passe.</p>
             ) : (
               <ul className="liste-livraisons">
-                {livraisons.map((livraison) => (
+                {livraisons.slice(0, 8).map((livraison) => (
                   <li key={livraison.id} className="ligne-livraison">
                     <span>
-                      <strong>{livraison.ingredients?.nom}</strong>
-                      <span className="mention"> · {formaterDateHeure(livraison.cree_le)}</span>
+                      <strong>{livraison.fournisseurs?.nom || 'Sans fournisseur'}</strong>
+                      <span className="mention">
+                        {' '}· {formaterDate(livraison.recue_le)} · {livraison.mouvements_stock.map((ligne) => ligne.ingredients?.nom).filter(Boolean).join(', ')}
+                      </span>
                     </span>
-                    <strong className="texte-safran">
-                      +{formaterQuantite(livraison.quantite, livraison.ingredients?.unite)}
-                    </strong>
+                    {livraison.montant ? <strong className="texte-safran">{formaterMontant(livraison.montant, 'FCFA')}</strong> : null}
                   </li>
                 ))}
               </ul>
@@ -168,12 +293,13 @@ export default function Stocks({ afficherToast }) {
         </>
       )}
 
-      {ingredientLivraison && (
-        <FenetreLivraison
-          ingredient={ingredientLivraison}
+      {fenetreProduit && (
+        <FenetreProduit
+          produit={fenetreProduit.produit}
+          fournisseurs={fournisseurs}
           afficherToast={afficherToast}
-          onEnregistre={apresLivraison}
-          onFermer={() => setIngredientLivraison(null)}
+          onEnregistre={apresProduit}
+          onFermer={() => setFenetreProduit(null)}
         />
       )}
     </section>
