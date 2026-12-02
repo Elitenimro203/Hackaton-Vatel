@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { ALLERGENES } from '../lib/allergenes'
 import { CONTENUS } from '../lib/regimes'
 import { formaterDate } from '../lib/formatage'
-import { enregistrerMenu, preparerMenu, PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
+import { enregistrerMenu, LONGUEUR_MAX_DESCRIPTION, preparerMenu, PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
 import { chargerFournisseurs, chargerIngredients, chargerRecette, enregistrerRecette, preparerRecette } from '../lib/stocks'
 import SectionRecette from './SectionRecette'
 import FenetreProduit from './FenetreProduit'
@@ -19,6 +19,7 @@ function champsDepuisMenu(menu, jour, formule) {
     jour: menu?.jour || jour,
     entree: source?.entree || '',
     plat: menu?.plat || '',
+    description: menu?.description || '',
     dessert: source?.dessert || '',
     boisson: source?.boisson || '',
     allergenes: menu?.allergenes || [],
@@ -168,6 +169,19 @@ export default function FormulaireMenu({
           onChange={(e) => changerChamp('plat', e.target.value)}
           required
         />
+      </div>
+
+      <div className="champ">
+        <label htmlFor="menu-description">Description (facultatif)</label>
+        <textarea
+          id="menu-description"
+          rows={2}
+          maxLength={LONGUEUR_MAX_DESCRIPTION}
+          placeholder="Poisson braisé au feu de bois, attiéké vapeur, tomates et piment frais."
+          value={champs.description}
+          onChange={(e) => changerChamp('description', e.target.value)}
+        />
+        <span className="mention">Une phrase qui donne envie, affichée sur la fiche du plat · {champs.description.length} / {LONGUEUR_MAX_DESCRIPTION}</span>
       </div>
 
       <div className="champ">

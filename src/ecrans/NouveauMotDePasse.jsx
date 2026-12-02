@@ -5,6 +5,7 @@ import ChampMotDePasse from '../composants/ChampMotDePasse'
 import Icone from '../composants/Icone'
 import { NOM_ETABLISSEMENT } from '../lib/etablissement'
 import { t } from '../lib/langue'
+import Logo from '../composants/Logo'
 
 export default function NouveauMotDePasse({ afficherToast, onTermine }) {
   const [motDePasse, setMotDePasse] = useState('')
@@ -33,10 +34,7 @@ export default function NouveauMotDePasse({ afficherToast, onTermine }) {
   return (
     <main className="page">
       <header className="entete">
-        <div className="logo">
-          Canti<em>Juste</em>
-          <span className="surtitre">{NOM_ETABLISSEMENT}</span>
-        </div>
+        <Logo surtitre={NOM_ETABLISSEMENT} />
       </header>
 
       <section className="carte-connexion carte-connexion-seule">

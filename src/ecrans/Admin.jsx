@@ -5,6 +5,7 @@ import { dateDuJour, formaterDateAvecAnnee } from '../lib/formatage'
 import BarreOnglets from '../composants/BarreOnglets'
 import Icone from '../composants/Icone'
 import { NOM_ETABLISSEMENT, RESTAURANT_PERSONNEL, SERVICE, serviceEnCours } from '../lib/etablissement'
+import Logo from '../composants/Logo'
 import { t } from '../lib/langue'
 
 // Chaque onglet est chargé quand on l'ouvre (les graphiques ne pèsent que sur Pilotage, File et Insights)
@@ -45,10 +46,7 @@ export default function Admin({ afficherToast }) {
   return (
     <div className="admin">
       <aside className="barre-laterale">
-        <div className="logo">
-          Canti<em>Juste</em>
-          <span className="surtitre">{t(RESTAURANT_PERSONNEL ? 'L’atelier du restaurant' : 'L’atelier de la cantine')}</span>
-        </div>
+        <Logo surtitre={t(RESTAURANT_PERSONNEL ? 'L’atelier du restaurant' : 'L’atelier de la cantine')} />
         <nav className="menu-lateral" aria-label="Navigation admin">
           {ONGLETS.map((onglet) => (
             <button

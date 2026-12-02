@@ -1,4 +1,4 @@
-// Page d'accueil avant connexion : photo et accroche, carte de connexion (ou mot de passe oublié), comptes de démo et choix école / restaurant du personnel (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
+// Page d'accueil avant connexion : photo (propre au thème) et accroche, carte de connexion (ou mot de passe oublié), comptes de démo, choix école / restaurant du personnel et habillage aux couleurs du client (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
 import { useEffect, useState } from 'react'
 import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } from '../lib/authentification'
 import FormulaireConnexion from '../composants/FormulaireConnexion'
@@ -7,9 +7,11 @@ import Icone from '../composants/Icone'
 import ChoixLangue from '../composants/ChoixLangue'
 import FenetreConfidentialite from '../composants/FenetreConfidentialite'
 import FenetreSecurite from '../composants/FenetreSecurite'
-import { MODE_DEMO, NOM_ETABLISSEMENT, RESTAURANT_PERSONNEL, changerVitrineDemo } from '../lib/etablissement'
+import { MODE_DEMO, NOM_ETABLISSEMENT, PHOTO_ACCUEIL, RESTAURANT_PERSONNEL, THEME, changerVitrineDemo } from '../lib/etablissement'
 import { VERSION_APPLI } from '../lib/version'
 import { t } from '../lib/langue'
+import Logo from '../composants/Logo'
+import HabillageDemo from '../composants/HabillageDemo'
 
 const ATOUTS = [
   { icone: 'pousse', texte: 'Moins de gaspillage' },
@@ -60,12 +62,15 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
     <main className="page page-connexion">
       <section className="hero hero-connexion">
         <ChoixLangue compact />
-        <img className="hero-photo" src="/photos/accueil.jpg" alt={t('Poisson braisé, attiéké et sauce pimentée')} />
-        <div className="logo">
-          Canti<em>Juste</em>
-          <span className="surtitre">{NOM_ETABLISSEMENT}</span>
-        </div>
-        <h1 className="hero-accroche">{t('Le bon repas, pour la bonne personne, en bonne quantité.')}</h1>
+        <img
+          className="hero-photo"
+          src={PHOTO_ACCUEIL}
+          alt={THEME === 'appetit' ? t('Poisson braisé, attiéké et sauce pimentée') : t('La salle du restaurant')}
+        />
+        <Logo surtitre={NOM_ETABLISSEMENT} />
+        <h1 className="hero-accroche">
+          {t('Le bon repas,')} <em>{t('pour la bonne personne,')}</em> {t('en bonne quantité.')}
+        </h1>
       </section>
 
       <div className="connexion-colonne">
@@ -124,6 +129,7 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
                 </button>
               ))}
             </div>
+            <HabillageDemo occupe={occupe} />
           </section>
         )}
 

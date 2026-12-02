@@ -7,6 +7,7 @@ import Icone from '../composants/Icone'
 import ChampMotDePasse from '../composants/ChampMotDePasse'
 import { t } from '../lib/langue'
 import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import Logo from '../composants/Logo'
 
 const PROFILS = [
   { valeur: 'eleve', titre: 'Élève', prix: 1000 },
@@ -60,9 +61,7 @@ export default function Inscription({ onRetour, afficherToast }) {
         <button type="button" className="btn-retour" onClick={onRetour} aria-label={t('Retour à la connexion')}>
           <Icone nom="retour" />
         </button>
-        <div className="logo">
-          Canti<em>Juste</em>
-        </div>
+        <Logo />
       </header>
 
       <div>

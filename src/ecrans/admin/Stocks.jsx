@@ -1,7 +1,7 @@
 // Onglet admin « Stocks » : bon de commande rangé par fournisseur, réserve de chaque produit, dernières livraisons ; mène aux écrans livraison, inventaire et fournisseurs. Temps réel.
 import { useCallback, useEffect, useState } from 'react'
-import { chargerBesoins, chargerFournisseurs, chargerLivraisons, chargerProduits, preparerBonDeCommande } from '../../lib/stocks'
-import { ajouterJours, dateDuJour, formaterDate, formaterMontant, formaterQuantite } from '../../lib/formatage'
+import { chargerBesoins, chargerFournisseurs, chargerLivraisons, chargerProduits, depensesDuMois, preparerBonDeCommande } from '../../lib/stocks'
+import { ajouterJours, dateDuJour, formaterDate, formaterMontant, formaterNombre, formaterQuantite } from '../../lib/formatage'
 import { useTempsReel } from '../../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../../lib/memoireEcrans'
 import LigneIngredient, { EnteteReserve } from '../../composants/LigneIngredient'
@@ -12,6 +12,7 @@ import Icone from '../../composants/Icone'
 import StocksLivraison from './StocksLivraison'
 import StocksInventaire from './StocksInventaire'
 import StocksFournisseurs from './StocksFournisseurs'
+import '../../pilotage.css'
 import '../../stocks.css'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
@@ -74,6 +75,11 @@ export default function Stocks({ afficherToast }) {
   function coutEstime(lignes) {
     return lignes.reduce((total, ligne) => total + ligne.aCommander * (produitsParId.get(ligne.ingredient_id)?.prix_unitaire || 0), 0)
   }
+
+  // La rangée de chiffres, comme Pilotage, File et Insights : commande estimée, produits à surveiller, dépensé ce mois
+  const commandeEstimee = commandes.reduce((total, { lignes }) => total + coutEstime(lignes), 0)
+  const aSurveiller = besoins.filter((ligne) => ligne.statut !== 'ok').length
+  const depenseMois = [...depensesDuMois(livraisons, dateDuJour().slice(0, 7)).values()].reduce((total, montant) => total + montant, 0)
 
   function ouvrirLivraison(depart = null) {
     setDepartLivraison(depart)
@@ -178,6 +184,35 @@ export default function Stocks({ afficherToast }) {
 
       {!chargement && !erreur && produits.length > 0 && (
         <>
+          <section className="pilotage-chiffres" aria-label="Les chiffres des stocks">
+            <div className="carte-vedette pilotage-vedette">
+              <span className="surtitre">Commande estimée</span>
+              <span className="chiffre-vedette">
+                {formaterNombre(commandeEstimee)}
+                <small>FCFA</small>
+              </span>
+              <p className="mention">
+                {commandes.length > 0
+                  ? `${commandes.length} fournisseur${commandes.length > 1 ? 's' : ''} à appeler, au dernier prix payé`
+                  : 'Rien à commander : la réserve couvre les repas prévus'}
+              </p>
+            </div>
+            <div className="chiffre pilotage-chiffre">
+              <span className="chiffre-nombre">
+                {aSurveiller}
+                <span className="chiffre-unite">/ {produits.length}</span>
+              </span>
+              <span className="chiffre-libelle">Produits à surveiller</span>
+            </div>
+            <div className="chiffre pilotage-chiffre">
+              <span className="chiffre-nombre">
+                {formaterNombre(depenseMois)}
+                <span className="chiffre-unite">FCFA</span>
+              </span>
+              <span className="chiffre-libelle">Livraisons facturées ce mois</span>
+            </div>
+          </section>
+
           {commandes.length > 0 ? (
             <section className="pile-serree" aria-labelledby="titre-commandes">
               <div className="titre-section">
