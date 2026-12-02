@@ -9157,6 +9157,187 @@ body:has(.barre-commande) .toast {
   opacity: 0.4;
 }
 
+/* Maison et Palace · Menus de la direction sur ordinateur : la semaine en sommaire (5 onglets texte, jour choisi souligné d'or),
+   puis le jour choisi sur toute la largeur, ses plats en grandes cartes ; le formulaire s'ouvre dessous */
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .panneau-edition {
+    position: static;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .semaine-grille {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour-bouton {
+    gap: 6px;
+    padding: 14px 4px 16px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--creme-2);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour.actif .carte-jour-bouton {
+    border-bottom-color: var(--safran);
+    color: var(--creme);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour-bouton:hover .nom-plat {
+    color: var(--safran);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour-bouton .photo {
+    display: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour-bouton .surtitre {
+    color: var(--safran);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour .nom-plat {
+    overflow: hidden;
+    font-size: 19px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .carte-jour-bouton > .mention:last-child {
+    margin-top: 0;
+    font-size: 12px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .menus-admin .btn-copier-semaine {
+    align-self: flex-end;
+    min-height: 0;
+    padding-right: 0;
+  }
+
+  /* Le jour choisi : titre et compte des plats, puis les plats en 4 colonnes */
+  :root:is([data-theme="maison"], [data-theme="palace"]) #panneau-jour {
+    gap: 24px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) #panneau-jour .panneau-titre {
+    font-size: 34px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plats-du-jour {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 0 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour.actif {
+    border-bottom-color: var(--safran);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour .choix-plat-vignette {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--rayon);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour .choix-plat-vignette img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour .choix-plat-texte {
+    flex: 1;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour .choix-plat-nom {
+    font-size: 22px;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour .btn.btn-petit {
+    align-self: flex-start;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--safran);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .plat-du-jour .btn.btn-petit:hover {
+    color: var(--creme);
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) #panneau-jour > .btn-secondaire {
+    align-self: flex-start;
+  }
+}
+
+/* Maison et Palace · barre latérale de la direction : liens fins, lien actif marqué d'un filet or, déconnexion en simple lien */
+:root:is([data-theme="maison"], [data-theme="palace"]) .lien-lateral {
+  min-height: 44px;
+  border-radius: var(--rayon-bouton);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+:root[data-theme="palace"] .lien-lateral {
+  border-radius: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .lien-lateral.actif {
+  background: var(--piment-fond);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .barre-laterale-pied .btn {
+  justify-content: flex-start;
+  width: auto;
+  min-height: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--creme-3);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .barre-laterale-pied .btn:hover {
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) #panneau-jour {
+  box-shadow: none;
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
