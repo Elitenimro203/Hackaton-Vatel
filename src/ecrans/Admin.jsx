@@ -153,7 +153,7 @@ export default function Admin({ afficherToast }) {
 
           {ongletActif === 'menus' && <AdminMenus afficherToast={afficherToast} />}
 
-          {ongletActif === 'file' && <FileAttente />}
+          {ongletActif === 'file' && <FileAttente afficherToast={afficherToast} />}
 
           {ongletActif === 'stocks' && <Stocks afficherToast={afficherToast} />}
 

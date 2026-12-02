@@ -10794,3 +10794,81 @@ body:has(.barre-commande) .toast {
     top: 100px;
   }
 }
+
+/* ===== 78. Appétit v2 · File : histogramme des créneaux, attente au pic, réglage des postes ===== */
+.histogramme-creneaux {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 16px;
+}
+
+.histogramme-capacite {
+  stroke: var(--piment-clair);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+
+.histogramme-capacite-texte,
+.histogramme-valeur-pleine {
+  fill: var(--piment-clair);
+}
+
+.histogramme-capacite-texte {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.histogramme-barre {
+  fill: var(--safran);
+}
+
+.histogramme-barre-pleine {
+  fill: var(--piment);
+}
+
+.histogramme-valeur {
+  fill: var(--creme);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.histogramme-heure {
+  fill: var(--creme-3);
+  font-size: 13px;
+}
+
+.file-v2-reglages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compteur-v2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.compteur-v2 .btn-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.compteur-v2 strong {
+  min-width: 24px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.file-v2-conseil {
+  padding: 12px 14px;
+  border-radius: var(--rayon);
+  background: var(--feuille-fond);
+  color: var(--creme-2);
+}
+
+.file-v2-conseil strong {
+  color: var(--feuille);
+}

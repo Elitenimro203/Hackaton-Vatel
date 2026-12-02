@@ -19,3 +19,9 @@ export async function chargerAffluence(jour) {
     erreur: erreur ? traduireErreur(erreur) : null,
   }
 }
+
+// Admin : nombre de postes de service ouverts à midi (la règle RLS ne laisse écrire que l'admin). Renvoie null si c'est fait, sinon le message d'erreur
+export async function enregistrerGuichets(guichets) {
+  const { error } = await supabase.from('reglages_file').update({ guichets }).eq('id', 1)
+  return error ? traduireErreur(error) : null
+}

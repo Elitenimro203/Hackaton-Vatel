@@ -1,6 +1,8 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Convives attendus par créneau, capacité {capacite}": "Guests expected per slot, capacity {capacite}",
+  "capacité · {capacite}": "capacity · {capacite}",
   "Avancement par plat": "Progress by dish",
   "Avancement": "Progress",
   "Pas retirés": "Not collected",
