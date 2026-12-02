@@ -1,6 +1,20 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Avancement par plat": "Progress by dish",
+  "Avancement": "Progress",
+  "Pas retirés": "Not collected",
+  "Reste": "Left",
+  "{servies} remis sur {portions}": "{servies} served out of {portions}",
+  "assiettes remises sur {total}": "plates served out of {total}",
+  "En direct": "Live",
+  "Prochains passages": "Next arrivals",
+  "Pas venus": "No-shows",
+  "Tout le monde est venu.": "Everyone came.",
+  "créneau {heure}": "slot {heure}",
+  "Allergie": "Allergy",
+  "Masquer la liste": "Hide the list",
+  "Toute la liste · {nombre} {convives}": "Full list · {nombre} {convives}",
   "Direction": "Management",
   "Le mois, d’un coup d’œil.": "The month at a glance.",
   "Recette, repas servis et gaspillage : tout se met à jour à chaque passage au comptoir.": "Revenue, meals served and waste: everything updates at each counter scan.",
