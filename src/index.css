@@ -10872,3 +10872,77 @@ body:has(.barre-commande) .toast {
 .file-v2-conseil strong {
   color: var(--feuille);
 }
+
+/* ===== 79. Appétit v2 · Insights : 3 chiffres, thèmes en barres, ce qu'ils disent ===== */
+.insights-cartes-v2 {
+  display: grid;
+  gap: 12px;
+}
+
+.insights-grille-v2 {
+  display: grid;
+  gap: 16px;
+}
+
+.insights-themes-liste,
+.insights-verbatims-liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insights-themes-liste {
+  gap: 6px;
+}
+
+.insights-theme-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.insights-theme-ligne:hover strong {
+  color: var(--safran);
+}
+
+.insights-verbatims-liste li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.insights-verbatims-liste q {
+  font-size: 18px;
+  quotes: '« ' ' »';
+}
+
+.insights-verbatims-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .insights-cartes-v2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .insights-grille-v2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
