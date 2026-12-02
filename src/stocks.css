@@ -1,4 +1,4 @@
-/* Styles de l'onglet admin « Stocks » (charte 11.1) et de la section Recette des menus : importé par ecrans/admin/Stocks.jsx. */
+/* Styles de l'onglet admin « Stocks » (bon de commande, réserve, livraison, inventaire, fournisseurs) et de la section Recette des menus. */
 
 /* Liste de courses : carte vedette avec un contour rouge brique */
 .carte-courses {
@@ -108,4 +108,338 @@
 
 .ligne-recette .champ {
   min-width: 0;
+}
+
+/* ---------- Stocks complets : en-tête, actions, écrans livraison / inventaire / fournisseurs ---------- */
+
+/* En-tête de l'onglet : titre, puis les actions (le bouton principal en pleine largeur sur téléphone, à la suite sur ordinateur) */
+.stocks-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stocks-actions,
+.rangee-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stocks-actions .btn:not(.btn-secondaire) {
+  flex: 1 1 100%;
+}
+
+@media (min-width: 1024px) {
+  .stocks-actions .btn:not(.btn-secondaire) {
+    flex: 0 0 auto;
+    margin-left: 8px;
+  }
+}
+
+/* allergies.css aligne .pile-serree à gauche : les cartes du bon de commande prennent toute la largeur */
+.pile-serree > .stocks-grille {
+  align-self: stretch;
+}
+
+/* Choix à trois options (kg, L, pièce) */
+.segment-trois {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Deux champs côte à côte, même sur téléphone */
+.grille-deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grille-deux .champ {
+  min-width: 0;
+}
+
+/* Nom d'un produit de la réserve : un bouton qui ressemble à du texte */
+.ligne-ingredient-nom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--creme);
+  font-family: var(--police);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ligne-ingredient-nom:hover {
+  color: var(--safran);
+}
+
+/* Bon de commande et fournisseurs : une carte par fournisseur */
+.carte-commande,
+.carte-fournisseur {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px;
+}
+
+.carte-commande .btn {
+  align-self: flex-start;
+}
+
+.lien-telephone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.fournisseur-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait);
+}
+
+/* Écrans livraison et inventaire : formulaire puis aperçu (côte à côte sur ordinateur) */
+.stocks-ecran {
+  max-width: 1280px;
+}
+
+.stocks-colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .stocks-colonnes {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .stocks-colonnes-large {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+
+/* Une ligne de livraison : produit sur toute la largeur, puis quantité, prix et retrait */
+.ligne-livree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.ligne-livree-produit {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 700px) {
+  .ligne-livree {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .ligne-livree-produit {
+    grid-column: auto;
+  }
+}
+
+.ligne-livree .champ {
+  min-width: 0;
+}
+
+/* Inventaire : un tableau (Produit, Prévu, Compté, Écart, Motif) ; les champs prennent le style de .champ, posé sur le tableau.
+   Sur téléphone : nom et prévu, puis le compté et l'écart, puis le motif s'il y a un écart. */
+.tableau-inventaire {
+  gap: 0;
+  padding: 8px 16px;
+}
+
+.liste-inventaire {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ligne-inventaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'nom prevu'
+    'compte ecart'
+    'motif motif';
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--trait);
+}
+
+.liste-inventaire > .ligne-inventaire:first-child {
+  border-top: 0;
+}
+
+.ligne-inventaire-entete {
+  display: none;
+}
+
+.ligne-inventaire-nom { grid-area: nom; overflow-wrap: anywhere; }
+.ligne-inventaire-prevu { grid-area: prevu; text-align: right; }
+.ligne-inventaire .champ-unite { grid-area: compte; }
+.ligne-inventaire-ecart-valeur { grid-area: ecart; }
+.ligne-inventaire-motif,
+.ligne-inventaire-motif-vide { grid-area: motif; }
+
+.ligne-inventaire-motif-vide {
+  display: none;
+}
+
+.ligne-inventaire input,
+.ligne-inventaire select {
+  min-height: 48px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Champ chiffré suivi de son unité (« 41 kg ») */
+.champ-unite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.champ-unite input {
+  text-align: right;
+}
+
+.ligne-inventaire-ecart-valeur {
+  justify-self: end;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+  .ligne-inventaire,
+  .ligne-inventaire-entete {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
+    grid-template-areas: 'nom prevu compte ecart motif';
+  }
+
+  .ligne-inventaire-entete {
+    display: grid;
+    padding: 8px 0 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--trait);
+    color: var(--creme-3);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ligne-inventaire-entete span:nth-child(2),
+  .ligne-inventaire-entete span:nth-child(4) {
+    text-align: right;
+  }
+
+  .ligne-inventaire-motif-vide {
+    display: block;
+  }
+}
+
+/* Bon de commande : estimation au dernier prix, puis « Appeler » et « Livraison reçue » côte à côte */
+.commande-estimation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait);
+}
+
+.commande-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.commande-actions .btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Réserve : nom et réserve sur téléphone ; tableau Produit · Réserve · Besoin · Fournisseur sur ordinateur */
+.ligne-reserve-entete,
+.ligne-reserve-besoin,
+.ligne-reserve-fournisseur {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .pilotage .liste-ingredients.liste-reserve {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 24px;
+  }
+
+  .pilotage .liste-reserve .ligne-ingredient {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+    gap: 24px;
+  }
+
+  .ligne-reserve-entete {
+    display: grid;
+    min-height: 48px;
+    color: var(--creme-3);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ligne-reserve-entete span:nth-child(2),
+  .ligne-reserve-entete span:nth-child(3) {
+    text-align: right;
+  }
+
+  .ligne-reserve-entete span:last-child {
+    width: 44px;
+  }
+
+  .ligne-reserve-besoin {
+    display: block;
+    text-align: right;
+  }
+
+  .ligne-reserve-fournisseur {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .liste-reserve .ligne-ingredient-nom {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }

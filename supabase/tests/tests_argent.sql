@@ -422,6 +422,57 @@ begin
   );
 end $$;
 
+-- ---------------------------------------------------------------------
+-- STOCKS : produit, fournisseur, livraison, inventaire
+-- ---------------------------------------------------------------------
+do $$
+declare
+  admin uuid := 'a0000000-0000-0000-0000-000000000001';
+  eleve uuid := (select id from public.profiles where role = 'eleve' limit 1);
+  resultat jsonb;
+  fournisseur bigint;
+  produit bigint;
+begin
+  perform pg_temp.connecter(eleve);
+  resultat := public.creer_produit('Gombo', 'kg', 3, 8, null);
+  perform pg_temp.verifier(not (resultat ->> 'ok')::boolean, 'un élève ne crée pas de produit');
+
+  perform pg_temp.connecter(admin);
+  resultat := public.enregistrer_fournisseur(null, 'Marché test', '07 00 00 00 00', 'Lundi');
+  fournisseur := (resultat ->> 'id')::bigint;
+  perform pg_temp.verifier((resultat ->> 'ok')::boolean, 'fournisseur créé');
+  resultat := public.enregistrer_fournisseur(null, 'marché TEST', null, null);
+  perform pg_temp.verifier(not (resultat ->> 'ok')::boolean, 'pas de fournisseur en double');
+
+  resultat := public.creer_produit('Gombo test', 'kg', 3, 8, fournisseur);
+  produit := (resultat ->> 'id')::bigint;
+  perform pg_temp.verifier((resultat ->> 'ok')::boolean, 'produit créé avec sa réserve');
+  perform pg_temp.verifier((select quantite from public.ingredients where id = produit) = 8, 'réserve de départ enregistrée');
+  perform pg_temp.verifier(exists (select 1 from public.mouvements_stock where ingredient_id = produit and motif = 'Premier inventaire'), 'premier inventaire tracé');
+  perform pg_temp.verifier(not (public.creer_produit('Gombo test', 'kg', 1, 1, null) ->> 'ok')::boolean, 'pas de produit en double');
+  perform pg_temp.verifier(not (public.creer_produit('Sel', 'sac', 1, 1, null) ->> 'ok')::boolean, 'unité refusée');
+
+  resultat := public.enregistrer_livraison(fournisseur, jsonb_build_array(jsonb_build_object('ingredient_id', produit, 'quantite', 12, 'prix_unitaire', 900)), 10800);
+  perform pg_temp.verifier((resultat ->> 'ok')::boolean, 'livraison enregistrée');
+  perform pg_temp.verifier((select quantite = 20 and prix_unitaire = 900 from public.ingredients where id = produit), 'stock monté et prix retenu');
+  perform pg_temp.verifier(
+    not (public.enregistrer_livraison(fournisseur, jsonb_build_array(jsonb_build_object('ingredient_id', produit, 'quantite', -3)), null) ->> 'ok')::boolean,
+    'quantité livrée négative refusée'
+  );
+
+  perform pg_temp.verifier(
+    not (public.enregistrer_inventaire(jsonb_build_array(jsonb_build_object('ingredient_id', produit, 'compte', 18))) ->> 'ok')::boolean,
+    'écart sans motif refusé'
+  );
+  resultat := public.enregistrer_inventaire(jsonb_build_array(jsonb_build_object('ingredient_id', produit, 'compte', 18, 'motif', 'Perte')));
+  perform pg_temp.verifier((resultat ->> 'ok')::boolean and (resultat ->> 'valeur')::integer = -1800, 'inventaire : écart chiffré à −1 800');
+  perform pg_temp.verifier((select quantite from public.ingredients where id = produit) = 18, 'stock corrigé par l''inventaire');
+
+  perform pg_temp.connecter(eleve);
+  perform pg_temp.verifier(not exists (select 1 from public.fournisseurs), 'un élève ne voit pas les fournisseurs');
+  perform pg_temp.connecter(null);
+end $$;
+
 select 'Tous les tests sont passés.' as resultat;
 
 rollback;
