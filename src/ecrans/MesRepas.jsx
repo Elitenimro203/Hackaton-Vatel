@@ -11,7 +11,7 @@ import {
 import { chargerMesMouvements } from '../lib/mouvements'
 import { chargerMesAvis } from '../lib/avis'
 import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
-import { dateDuJour, formaterDate, formaterMontant, prenomAffiche } from '../lib/formatage'
+import { dateDuJour, formaterDate, formaterDateCourte, formaterMontant, prenomAffiche } from '../lib/formatage'
 import { useTempsReel } from '../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../lib/memoireEcrans'
 import TicketCompact from '../composants/TicketCompact'
@@ -24,9 +24,12 @@ import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
 import { t } from '../lib/langue'
-import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import { RESTAURANT_PERSONNEL, THEME } from '../lib/etablissement'
 
 const MOUVEMENTS_VISIBLES = 3
+
+// Maison et Palace gardent le solde sur une ligne sous le titre ; Appétit le laisse dans l'en-tête (maquette v2)
+const SOLDE_EN_LIGNE = THEME !== 'appetit'
 
 function estAVenir(reservation, aujourdhui) {
   return reservation.statut === 'reservee' && reservation.menus.jour >= aujourdhui
@@ -78,7 +81,8 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
     .filter((reservation) => reservation.statut === 'servie')
     .sort((a, b) => b.menus.jour.localeCompare(a.menus.jour))
   const historique = reservations.filter((reservation) => !estAVenir(reservation, aujourdhui) && reservation.statut !== 'servie')
-  const aNoter = servis.filter((reservation) => !avis[reservation.menu_id]).length
+  const repasANoter = servis.filter((reservation) => !avis[reservation.menu_id])
+  const aNoter = repasANoter.length
 
   // absence = true : après la veille 18 h, on prévient la cantine et on récupère la moitié
   function ouvrirAnnulation(reservation, absence) {
@@ -115,8 +119,16 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
   return (
     <section className="pile mes-repas">
       <div className="pile mes-repas-cote">
-        <h1>{t('Mes repas')}</h1>
+        <div className="mes-repas-titre">
+          <h1>{t('Mes repas')}</h1>
+          {!SOLDE_EN_LIGNE && (
+            <button type="button" className="btn-recharger" onClick={onRecharger}>
+              {t('+ Recharger')}
+            </button>
+          )}
+        </div>
 
+        {SOLDE_EN_LIGNE && (
         <div className="solde-ligne">
           <Icone nom="portefeuille" className="icone-safran" />
           <p className="solde-ligne-texte">
@@ -128,17 +140,14 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
             {t('Recharger')}
           </button>
         </div>
+        )}
 
         <div className="segment" role="tablist" aria-label={t('Mes repas')}>
           <button type="button" role="tab" aria-selected={vue === 'tickets'} className={vue === 'tickets' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('tickets')}>
-            <Icone nom="recu" />
-            {t('À venir')}
-            {tickets.length > 0 && <span className="segment-pastille">{tickets.length}</span>}
+            {tickets.length > 0 ? t('À venir · {nombre}', { nombre: tickets.length }) : t('À venir')}
           </button>
           <button type="button" role="tab" aria-selected={vue === 'passes'} className={vue === 'passes' ? 'segment-option actif' : 'segment-option'} onClick={() => setVue('passes')}>
-            <Icone nom="horloge" />
-            {t('Passés')}
-            {aNoter > 0 && <span className="segment-pastille" aria-label={t('{nombre} à noter', { nombre: aNoter })}>{aNoter}</span>}
+            {aNoter > 0 ? t('Passés · {nombre} à noter', { nombre: aNoter }) : t('Passés')}
           </button>
         </div>
       </div>
@@ -192,6 +201,14 @@ export default function MesRepas({ profil, afficherToast, onVoirMenu, onRecharge
               )}
             </div>
           ))}
+
+          {/* Le dernier repas servi pas encore noté : on le note sans changer de vue */}
+          {!chargement && repasANoter.length > 0 && (
+            <div className="pile-serree mes-repas-a-noter">
+              <span className="surtitre">{t('{jour} · à noter', { jour: formaterDateCourte(repasANoter[0].menus.jour) })}</span>
+              <NoterRepas reservation={repasANoter[0]} avisExistant={null} onEnvoye={charger} afficherToast={afficherToast} />
+            </div>
+          )}
         </div>
 
         <div className={vue === 'passes' ? 'pile mes-repas-vue' : 'pile mes-repas-vue mes-repas-masque'}>

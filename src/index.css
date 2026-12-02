@@ -8133,8 +8133,8 @@ body:has(.barre-commande) .toast {
   filter: none;
 }
 
-/* Jours de la semaine : pilules hautes (Maison) ou carrés (Palace), chiffre en sans */
-:root[data-theme] .puce-jour {
+/* Maison et Palace · jours de la semaine : pilules hautes (Maison) ou carrés (Palace), chiffre en sans */
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour {
   min-width: 58px;
   padding: 10px 10px 8px;
   background: transparent;
@@ -8145,31 +8145,31 @@ body:has(.barre-commande) .toast {
   border-radius: 0;
 }
 
-:root[data-theme] .puce-jour-nom {
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour-nom {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
-:root[data-theme] .puce-jour-numero {
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour-numero {
   font-weight: 500;
 }
 
-:root[data-theme] .puce-jour.actif {
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour.actif {
   border-color: var(--piment);
   background: var(--piment-fond);
   color: var(--safran);
 }
 
-:root[data-theme] .a-table-bonjour {
+:root:is([data-theme="maison"], [data-theme="palace"]) .a-table-bonjour {
   font-style: normal;
   font-weight: 400;
   font-size: 32px;
   line-height: 1.08;
 }
 
-:root[data-theme] .puce-jour-point {
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-jour-point {
   top: auto;
   right: auto;
   bottom: 5px;
@@ -8322,8 +8322,8 @@ body:has(.barre-commande) .toast {
   fill: #142038;
 }
 
-/* Bouton Recharger : contour or en pilule (Maison) ou carré (Palace) */
-:root[data-theme] .btn-recharger {
+/* Maison et Palace · bouton Recharger : contour or en pilule (Maison) ou carré (Palace) */
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-recharger {
   border: 1px solid var(--piment);
   background: transparent;
   color: var(--safran);
@@ -8332,12 +8332,12 @@ body:has(.barre-commande) .toast {
   text-transform: uppercase;
 }
 
-:root[data-theme] .btn-recharger:hover {
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-recharger:hover {
   background: var(--piment-fond);
 }
 
-/* Semaine : jours en pilules ou carrés, plats en lignes fines */
-:root[data-theme] .jour {
+/* Maison et Palace · Semaine : jours en pilules ou carrés, plats en lignes fines */
+:root:is([data-theme="maison"], [data-theme="palace"]) .jour {
   border: 1px solid var(--trait);
   border-radius: var(--rayon-bouton);
   background: transparent;
@@ -8348,27 +8348,27 @@ body:has(.barre-commande) .toast {
   border-color: rgba(239, 232, 218, 0.14);
 }
 
-:root[data-theme] :is(.jour.actif, .jour[aria-pressed='true']) {
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.jour.actif, .jour[aria-pressed='true']) {
   border-color: var(--piment);
   background: var(--piment-fond);
   color: var(--safran);
 }
 
-:root[data-theme] :is(.jour.actif, .jour[aria-pressed='true']) .jour-nom {
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.jour.actif, .jour[aria-pressed='true']) .jour-nom {
   color: var(--safran);
 }
 
-:root[data-theme] .jour-nom {
+:root:is([data-theme="maison"], [data-theme="palace"]) .jour-nom {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.18em;
 }
 
-:root[data-theme] .jour-numero {
+:root:is([data-theme="maison"], [data-theme="palace"]) .jour-numero {
   font-weight: 500;
 }
 
-:root[data-theme] .choix-plat {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat {
   min-height: 0;
   padding: 14px 0;
   border: 0;
@@ -8377,52 +8377,52 @@ body:has(.barre-commande) .toast {
   background: transparent;
 }
 
-:root[data-theme] .choix-plat-reserve {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-reserve {
   padding: 14px;
   border: 1px solid var(--piment);
   border-radius: var(--rayon);
   background: var(--piment-fond);
 }
 
-:root[data-theme] .choix-plat-eteint {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-eteint {
   filter: none;
   opacity: 0.55;
 }
 
-:root[data-theme] .choix-plat-vignette {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-vignette {
   width: 68px;
   height: 68px;
   border-radius: calc(var(--rayon) * 0.8);
 }
 
-:root[data-theme] .choix-plat {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat {
   grid-template-columns: 68px minmax(0, 1fr) auto;
 }
 
-:root[data-theme] .choix-plat-nom {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat-nom {
   font-family: var(--police-plat);
   font-style: normal;
   font-weight: var(--graisse-plat);
   font-size: 20px;
 }
 
-:root[data-theme] .choix-plat .prix {
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-plat .prix {
   color: var(--creme);
 }
 
-:root[data-theme] .navigation-semaine .btn-icone {
+:root:is([data-theme="maison"], [data-theme="palace"]) .navigation-semaine .btn-icone {
   border: 1px solid var(--trait);
   border-radius: var(--rayon-bouton);
   background: transparent;
 }
 
-:root[data-theme] .navigation-semaine-titre {
+:root:is([data-theme="maison"], [data-theme="palace"]) .navigation-semaine-titre {
   font-weight: 500;
   color: var(--creme-2);
 }
 
-/* Recharge : solde en une ligne, grand montant or, puces en contour, opérateurs monogrammes, numéro souligné */
-:root[data-theme] .recharge-mm .carte-beneficiaire {
+/* Maison et Palace · Recharge : solde en une ligne, grand montant or, puces en contour, opérateurs monogrammes, numéro souligné */
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .carte-beneficiaire {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -8436,30 +8436,30 @@ body:has(.barre-commande) .toast {
   outline: 0;
 }
 
-:root[data-theme] .recharge-mm .carte-beneficiaire .mention {
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .carte-beneficiaire .mention {
   display: none;
 }
 
-:root[data-theme] .recharge-mm .nom-solde {
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .nom-solde {
   margin: 0;
   font-size: 22px;
   font-weight: 500;
 }
 
-:root[data-theme] .recharge-mm .solde-bas-texte {
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .solde-bas-texte {
   grid-column: 1 / -1;
   font-size: 13px;
   font-weight: 500;
 }
 
-:root[data-theme] .recharge-mm .libelle-groupe {
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .libelle-groupe {
   color: var(--safran);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.32em;
 }
 
-:root[data-theme] .montant-central {
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central {
   gap: 12px;
   padding: 26px 20px 22px;
   border: 1px solid var(--trait);
@@ -8467,7 +8467,7 @@ body:has(.barre-commande) .toast {
   background: var(--carte);
 }
 
-:root[data-theme] .montant-central-saisie input {
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central-saisie input {
   max-width: 7ch;
   color: var(--safran);
   font-size: 64px;
@@ -8475,19 +8475,19 @@ body:has(.barre-commande) .toast {
   line-height: 1;
 }
 
-:root[data-theme] .montant-central-unite {
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central-unite {
   color: var(--safran);
   font-family: var(--police-plat);
   font-size: 30px;
   font-weight: 400;
 }
 
-:root[data-theme] .montant-central-saisie:focus-within {
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central-saisie:focus-within {
   border-radius: 0;
   box-shadow: 0 1px 0 var(--piment);
 }
 
-:root[data-theme] .puce-montant {
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-montant {
   min-height: 44px;
   padding: 0 20px;
   border: 1px solid var(--trait);
@@ -8497,13 +8497,13 @@ body:has(.barre-commande) .toast {
   font-weight: 400;
 }
 
-:root[data-theme] .puce-montant.actif {
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-montant.actif {
   border-color: var(--piment);
   background: var(--piment-fond);
   color: var(--safran);
 }
 
-:root[data-theme] .ligne-operateur {
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur {
   min-height: 60px;
   padding: 10px 16px;
   border: 1px solid var(--trait);
@@ -8511,12 +8511,12 @@ body:has(.barre-commande) .toast {
   background: transparent;
 }
 
-:root[data-theme] .ligne-operateur:has(input:checked) {
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur:has(input:checked) {
   border-color: var(--piment);
   background: var(--piment-fond);
 }
 
-:root[data-theme] .pastille-operateur {
+:root:is([data-theme="maison"], [data-theme="palace"]) .pastille-operateur {
   width: 36px;
   height: 36px;
   border: 1px solid var(--filet-or);
@@ -8528,24 +8528,24 @@ body:has(.barre-commande) .toast {
   font-weight: 400;
 }
 
-:root[data-theme] .ligne-operateur-nom {
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur-nom {
   font-size: 16px;
   font-weight: 400;
 }
 
-:root[data-theme] .ligne-operateur-coche {
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur-coche {
   border-width: 1px;
   border-color: var(--creme-3);
   border-radius: var(--rayon-bouton);
 }
 
-:root[data-theme] .ligne-operateur:has(input:checked) .ligne-operateur-coche {
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur:has(input:checked) .ligne-operateur-coche {
   border-color: var(--piment);
   background: var(--piment);
   color: var(--sur-piment);
 }
 
-:root[data-theme] .recharge-mm .champ input {
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .champ input {
   padding: 10px 0;
   border: 0;
   border-bottom: 1px solid var(--trait);
@@ -8555,31 +8555,31 @@ body:has(.barre-commande) .toast {
   letter-spacing: 0.04em;
 }
 
-:root[data-theme] .recharge-mm .champ input:focus {
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .champ input:focus {
   border-bottom-color: var(--piment);
   box-shadow: none;
 }
 
-/* C'est réservé : sceau à coche or, photo en fond voilé (Maison), ticket à filet or sans dentelure, code en grand chiffre or */
-:root[data-theme] .grains {
+/* Maison et Palace · C’est réservé : sceau à coche or, photo en fond voilé (Maison), ticket à filet or sans dentelure, code en grand chiffre or */
+:root:is([data-theme="maison"], [data-theme="palace"]) .grains {
   display: none;
 }
 
-:root[data-theme] .confirmation-photo {
+:root:is([data-theme="maison"], [data-theme="palace"]) .confirmation-photo {
   height: 260px;
   margin-bottom: 40px;
 }
 
-:root[data-theme] .confirmation-photo img {
+:root:is([data-theme="maison"], [data-theme="palace"]) .confirmation-photo img {
   filter: none;
   opacity: 0.34;
 }
 
-:root[data-theme] .confirmation-photo::after {
+:root:is([data-theme="maison"], [data-theme="palace"]) .confirmation-photo::after {
   background: linear-gradient(180deg, var(--braise-transparent) 0%, var(--braise) 100%);
 }
 
-:root[data-theme] .rond-coche {
+:root:is([data-theme="maison"], [data-theme="palace"]) .rond-coche {
   bottom: -29px;
   width: 58px;
   height: 58px;
@@ -8595,7 +8595,7 @@ body:has(.barre-commande) .toast {
   outline-offset: -6px;
 }
 
-:root[data-theme] .rond-coche .coche {
+:root:is([data-theme="maison"], [data-theme="palace"]) .rond-coche .coche {
   width: 22px;
   height: 22px;
   stroke-width: 1.6;
@@ -10022,3 +10022,197 @@ body:has(.barre-commande) .toast {
   display: none;
 }
 
+
+/* ===== 71. Menu de la semaine (maquette Appétit v2) : la semaine entre deux filets, jours en pilules, une ligne utile par plat ===== */
+.choix-plat-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--feuille);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="appetit"] .navigation-semaine {
+  padding: 6px 0;
+  border-top: 1px solid var(--trait);
+  border-bottom: 1px solid var(--trait);
+}
+
+:root[data-theme="appetit"] .navigation-semaine .btn-icone {
+  border: 0;
+  background: transparent;
+  color: var(--creme-2);
+}
+
+:root[data-theme="appetit"] .navigation-semaine-titre {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+:root[data-theme="appetit"] .jours {
+  gap: 6px;
+}
+
+:root[data-theme="appetit"] .jour {
+  min-height: 58px;
+  padding: 6px 2px;
+  border-radius: 999px;
+}
+
+:root[data-theme="appetit"] .jour::after {
+  display: none;
+}
+
+:root[data-theme="appetit"] .jour-nom {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+
+:root[data-theme="appetit"] .jour-ferme.actif {
+  opacity: 1;
+}
+
+:root[data-theme="appetit"] .jour-numero {
+  font-size: 17px;
+}
+
+:root[data-theme="appetit"] .jour-ferme:not(.actif) .jour-numero {
+  color: var(--creme-3);
+}
+
+:root[data-theme="appetit"] .formule-jour-texte {
+  color: var(--creme-2);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+:root[data-theme="appetit"] .liste-choix {
+  gap: 0;
+}
+
+:root[data-theme="appetit"] .choix-plat {
+  min-height: 0;
+  padding: 14px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: transparent;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+}
+
+:root[data-theme="appetit"] .choix-plat:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme="appetit"] .choix-plat-vignette {
+  width: 56px;
+  height: 56px;
+}
+
+:root[data-theme="appetit"] .choix-plat-reserve {
+  padding: 12px;
+  border-bottom: 0;
+  border-radius: var(--rayon);
+  background: var(--feuille-fond);
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+}
+
+:root[data-theme="appetit"] .choix-plat-reserve .choix-plat-vignette {
+  width: 64px;
+  height: 64px;
+}
+
+:root[data-theme="appetit"] .choix-plat-eteint {
+  filter: none;
+}
+
+:root[data-theme="appetit"] .choix-plat-eteint img {
+  opacity: 0.6;
+}
+
+:root[data-theme="appetit"] .choix-plat-eteint .choix-plat-nom {
+  color: var(--creme-2);
+}
+
+/* ===== 72. Mes repas (maquette Appétit v2) : titre et « + Recharger » sur une ligne, ticket crème entier, repas à noter dessous ===== */
+.mes-repas-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mes-repas-titre .btn-recharger {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--carte-2);
+  color: var(--creme);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ticket-compact-separation {
+  margin: 4px -16px 12px;
+  border-top: 2px dashed var(--trait);
+}
+
+:root[data-theme="appetit"] .ticket-compact {
+  gap: 6px;
+  padding: 18px 20px 20px;
+  border: 0;
+  background: var(--ticket);
+  color: var(--ticket-texte);
+}
+
+:root[data-theme="appetit"] .ticket-compact .carte-statut-surtitre {
+  color: var(--ticket-texte);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+:root[data-theme="appetit"] .ticket-compact-heure {
+  color: var(--ticket-texte);
+  font-size: 26px;
+}
+
+:root[data-theme="appetit"] .ticket-compact .suivi-etape {
+  color: var(--ticket-texte);
+}
+
+:root[data-theme="appetit"] .ticket-compact-separation {
+  margin: 4px -20px 12px;
+  border-top-color: var(--ticket-trait);
+}
+
+:root[data-theme="appetit"] .ticket-compact-code {
+  padding: 0;
+  background: transparent;
+}
+
+:root[data-theme="appetit"] .ticket-compact-numero {
+  font-family: var(--police-plat);
+  font-size: 36px;
+  font-weight: var(--graisse-plat);
+  color: var(--ticket-texte);
+}
+
+@media (min-width: 1024px) {
+  .page-large .mes-repas-a-noter {
+    display: none;
+  }
+}
+
+:root[data-theme="appetit"] .ticket-compact .ticket-libelle {
+  color: var(--ticket-texte);
+  opacity: 0.7;
+}
