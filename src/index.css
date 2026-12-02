@@ -8593,6 +8593,129 @@ body:has(.barre-commande) .toast {
   box-shadow: none;
 }
 
+/* Maison et Palace · C'est réservé : sceau à coche or, photo en fond voilé (Maison), ticket à filet or sans dentelure, code en grand chiffre or */
+:root:is([data-theme="maison"], [data-theme="palace"]) .grains {
+  display: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .confirmation-photo {
+  height: 260px;
+  margin-bottom: 40px;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .confirmation-photo img {
+  filter: none;
+  opacity: 0.34;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .confirmation-photo::after {
+  background: linear-gradient(180deg, var(--braise-transparent) 0%, var(--braise) 100%);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .rond-coche {
+  bottom: -29px;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  border: 1px solid var(--piment);
+  background: var(--braise);
+  color: var(--safran);
+  box-shadow: none;
+}
+
+:root[data-theme="maison"] .rond-coche {
+  outline: 1px solid var(--filet-or);
+  outline-offset: -6px;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .rond-coche .coche {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+/* Palace : pas de photo derrière la coche, la page reste nette et claire */
+:root[data-theme="palace"] .confirmation-photo {
+  height: 64px;
+  margin-bottom: 36px;
+}
+
+:root[data-theme="palace"] .confirmation-photo img,
+:root[data-theme="palace"] .confirmation-photo::after {
+  display: none;
+}
+
+:root[data-theme="palace"] .rond-coche {
+  border-color: var(--filet-or);
+  border-radius: 50%;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket {
+  border: 1px solid var(--filet-or);
+  border-radius: var(--rayon-grand);
+  outline: 0;
+  box-shadow: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket::before,
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket::after {
+  content: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-separation {
+  border-top: 1px dashed var(--ticket-trait);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-separation::before,
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-separation::after {
+  border: 1px solid transparent;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-separation::before {
+  border-right-color: var(--filet-or);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-separation::after {
+  border-left-color: var(--filet-or);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-libelle {
+  color: var(--safran);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  opacity: 1;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-gauche .ticket-plat {
+  font-size: 23px;
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-secours {
+  color: var(--creme-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-valeur {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-droite .ticket-valeur {
+  color: var(--safran);
+  font-family: var(--police-plat);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+:root[data-theme="palace"] .qr-cadre {
+  border-radius: 0;
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
