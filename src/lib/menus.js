@@ -4,6 +4,7 @@ import { traduireErreur } from './authentification'
 import { ALLERGENES } from './allergenes'
 import { CONTENUS } from './regimes'
 import { MOTS } from './etablissement'
+import { formaterMontant } from './formatage'
 import { t } from './langue'
 
 const COLONNES_MENU =
@@ -58,9 +59,26 @@ export function decrireFormule(menu) {
   return [menu?.entree, menu?.dessert, menu?.boisson].filter(Boolean).join(' · ')
 }
 
-// Prix payé par la personne connectée : prix élève ou prix employé
+// Prix payé par la personne connectée : prix élève, ou pour un employé selon la règle du repas (la base fait foi à la réservation)
 export function prixPourProfil(menu, profil) {
-  return profil.type_usager === 'employe' ? menu.prix_employe : menu.prix
+  if (profil.type_usager !== 'employe') return menu.prix
+  const droit = profil.droit
+  if (droit?.regle === 'offert') return 0
+  if (droit?.regle === 'participation') return Math.min(droit.part_employe, menu.prix_employe)
+  if (droit?.regle === 'plafonne' && droit.offerts_restants > 0) return 0
+  return menu.prix_employe
+}
+
+// Formule participation : ce que l'établissement paie pour ce plat (null sinon)
+export function partEtablissement(menu, profil) {
+  if (profil.type_usager !== 'employe' || profil.droit?.regle !== 'participation') return null
+  return Math.max(menu.prix_employe - prixPourProfil(menu, profil), 0)
+}
+
+// « Offert » quand le repas ne coûte rien, sinon « 1 000 F »
+export function libellePrix(menu, profil) {
+  const prix = prixPourProfil(menu, profil)
+  return prix === 0 ? t('Offert') : formaterMontant(prix)
 }
 
 function estPrixValide(prix) {

@@ -1,6 +1,6 @@
 // Fiche d'un plat : photo, puis une feuille arrondie (nom, verdict allergies juste sous le nom, créneau) et la barre « prix · Je réserve » collée en bas (reserver()).
 import { useCallback, useEffect, useState } from 'react'
-import { listerAccompagnements, prixPourProfil } from '../lib/menus'
+import { libellePrix, listerAccompagnements, partEtablissement, prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
 import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil, trouverAllergene } from '../lib/allergenes'
 import { libelleRegime, listerAutresAllergies, raisonRegimeDuMenu, regimeEstPersonnel, soupconAutreAllergie } from '../lib/regimes'
@@ -113,6 +113,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
     if (alerteAllergie) afficherToast(t('C’est réservé. Ton parent a été prévenu.'))
     else if (alternative) afficherToast(t('C’est réservé : {plat}.', { plat: menu.plat_alternatif }))
     else if (creneauChoisi) afficherToast(t('C’est réservé ! Passe à {heure}.', { heure: formaterCreneau(creneauChoisi) }))
+    else if (prix === 0) afficherToast(t('C’est réservé ! Ce repas t’est offert.'))
     else afficherToast(t('C’est réservé ! {montant} débités de ton solde.', { montant: formaterMontant(prix) }))
     onReserve(menuReserve(menu, alternative))
   }
@@ -135,6 +136,8 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
   function detailBarre() {
     if (fermee) return t('On réserve au plus tard la veille à 18 h.')
     if (soldeInsuffisant) return t('Ton solde : {montant}', { montant: formaterMontant(profil.solde) })
+    const partHotel = partEtablissement(menu, profil)
+    if (partHotel > 0) return t('Ta part · l’établissement paie {montant}', { montant: formaterMontant(partHotel) })
     if (creneauChoisi) return t('Passage à {heure}', { heure: formaterCreneau(creneauChoisi) })
     return t('Reste {montant} sur ton solde', { montant: formaterMontant(profil.solde - prix) })
   }
@@ -160,7 +163,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         <div className="fiche-titre">
           <h1 className="nom-plat-fiche">{menu.plat}</h1>
           {/* Le prix est déjà dans la barre du bas ; ici seulement quand la barre ne l'affiche pas */}
-          {(fermee || soldeInsuffisant) && <span className="prix prix-vedette">{formaterMontant(prix)}</span>}
+          {(fermee || soldeInsuffisant) && <span className="prix prix-vedette">{libellePrix(menu, profil)}</span>}
         </div>
 
         {/* Le verdict du profil juste sous le nom : c'est la première chose à lire, surtout pour un plat à risque */}
@@ -262,7 +265,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
       </div>
 
       <BarreCommande
-        prix={fermee || soldeInsuffisant ? null : formaterMontant(prix)}
+        prix={fermee || soldeInsuffisant ? null : libellePrix(menu, profil)}
         detail={detailBarre()}
         libelle={texteBouton()}
         desactive={envoiEnCours || verificationEnCours || fermee || soldeInsuffisant}

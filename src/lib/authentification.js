@@ -136,5 +136,11 @@ export async function chargerProfil(idUtilisateur) {
     .select('id, email, nom, role, type_usager, solde, allergies, regime, autre_allergie')
     .eq('id', idUtilisateur)
     .maybeSingle()
-  return { profil: avecNomPropre(data), erreur: error ? traduireErreur(error) : null }
+  const profil = avecNomPropre(data)
+  // Employé : la règle du repas de l'établissement (offert, plafonné, participation) fixe ce qu'il paie
+  if (profil?.type_usager === 'employe') {
+    const droit = await supabase.rpc('mon_droit_repas')
+    profil.droit = droit.error ? null : droit.data
+  }
+  return { profil, erreur: error ? traduireErreur(error) : null }
 }

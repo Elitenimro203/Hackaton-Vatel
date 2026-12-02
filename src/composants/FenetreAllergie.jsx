@@ -34,12 +34,12 @@ export default function FenetreAllergie({ menu, profil, risques, prix, envoiEnCo
               <div className="carte-alternative-texte">
                 <span className="surtitre texte-feuille">{t('Sans {allergenes}', { allergenes: listerSansAllergenes(risques) })}</span>
                 <p className="nom-plat nom-plat-alternative">{menu.plat_alternatif}</p>
-                <span className="prix texte-safran">{formaterMontant(prix)}</span>
+                <span className="prix texte-safran">{prix === 0 ? t('Offert') : formaterMontant(prix)}</span>
               </div>
             </div>
             <button type="button" className="btn" onClick={onReserverAlternative} disabled={envoiEnCours}>
               {envoiEnCours ? t('Réservation…') : t('Réserver sans {allergenes}', { allergenes: listerSansAllergenes(risques) })}
-              <span className="btn-prix">{formaterMontant(prix)}</span>
+              <span className="btn-prix">{prix === 0 ? t('Offert') : formaterMontant(prix)}</span>
             </button>
           </>
         ) : (

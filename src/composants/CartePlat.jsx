@@ -1,7 +1,7 @@
 // Carte d'un plat dans le carrousel de « À table » : photo, nom, pastille (réservé, allergène ou « Pour toi »), combien l'ont choisi, prix et bouton +.
-import { prixPourProfil } from '../lib/menus'
-import { problemeDuPlat } from '../lib/allergenes'
+import { libellePrix, partEtablissement } from '../lib/menus'
 import { formaterMontant } from '../lib/formatage'
+import { problemeDuPlat } from '../lib/allergenes'
 import { formaterChoix } from '../lib/choixDuJour'
 import Icone from './Icone'
 import { t } from '../lib/langue'
@@ -14,6 +14,7 @@ const ACTION_EN_TEXTE = THEME !== 'appetit'
 export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir }) {
   const probleme = problemeDuPlat(menu, profil)
   const choix = formaterChoix(nombreChoix)
+  const partHotel = partEtablissement(menu, profil)
   const classes = ['carte-plat', etat === 'reserve' && 'carte-plat-reserve', etat === 'autre' && 'carte-plat-eteinte'].filter(Boolean).join(' ')
 
   return (
@@ -29,7 +30,10 @@ export default function CartePlat({ menu, profil, etat, nombreChoix, onOuvrir })
         {etat !== 'reserve' && probleme && <span className="pastille-mini pastille-mini-danger"><Icone nom="alerte" />{probleme}</span>}
         {etat !== 'reserve' && !probleme && <span className="pastille-mini pastille-mini-ok"><Icone nom="bouclier" />{t('Pour toi')}</span>}
         <span className="carte-plat-bas">
-          <span className="carte-plat-prix">{formaterMontant(prixPourProfil(menu, profil))}</span>
+          <span className="carte-plat-prix-bloc">
+            <span className="carte-plat-prix">{libellePrix(menu, profil)}</span>
+            {partHotel > 0 && <span className="mention">{t('établissement : {montant}', { montant: formaterMontant(partHotel) })}</span>}
+          </span>
           {ACTION_EN_TEXTE ? (
             etat !== 'autre' && (
               <span className="carte-plat-action">

@@ -10,6 +10,7 @@ import { ajouterJours, dateDuJour, formaterDate, formaterJourCourt, formaterMont
 import { useTempsReel } from '../lib/useTempsReel'
 import { MINUTES_RAPPEL_URGENT, jourRate, minutesAvantLimite } from '../lib/rappels'
 import RappelReservation from '../composants/RappelReservation'
+import LigneDroitRepas from '../composants/LigneDroitRepas'
 import CarteStatut from '../composants/CarteStatut'
 import SuggestionPourToi from '../composants/SuggestionPourToi'
 import CartePlat from '../composants/CartePlat'
@@ -170,11 +171,11 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
         <header className="a-table-titre">
           <span className="surtitre">{formaterDate(jourAffiche)} · {t('Déjeuner')}</span>
           <h1>{t('La carte du jour')}</h1>
-          {(accompagnements || prixUnique) && (
+          {(accompagnements || prixUnique !== null) && (
             <p className="aide">
               {accompagnements && t('Avec chaque assiette : {liste}', { liste: accompagnements })}
-              {accompagnements && prixUnique && ' · '}
-              {prixUnique && <span className="a-table-prix">{formaterMontant(prixUnique)}</span>}
+              {accompagnements && prixUnique !== null && ' · '}
+              {prixUnique !== null && <span className="a-table-prix">{prixUnique === 0 ? t('Offert') : formaterMontant(prixUnique)}</span>}
             </p>
           )}
         </header>
@@ -195,6 +196,7 @@ export default function ATable({ profil, onOuvrirPlat, onVoirMenu, onVoirReserva
       </div>
 
       <RappelReservation jourManque={jourManque} onVoirMenu={onVoirMenu} />
+      <LigneDroitRepas droit={profil.droit} />
 
       {!jourAffiche && (
         <Vide

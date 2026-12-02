@@ -1,6 +1,19 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Offert": "Free",
+  "établissement : {montant}": "employer: {montant}",
+  "Ta part · l’établissement paie {montant}": "Your share · your employer pays {montant}",
+  "Repas pris en charge par l’établissement": "Meal covered by the employer",
+  "C’est réservé ! Ce repas t’est offert.": "Booked! This meal is on the house.",
+  "Tes repas sont offerts.": "Your meals are free.",
+  "Choisis ton plat, il ne te coûte rien.": "Pick your dish, it costs you nothing.",
+  "Ta part :": "Your share:",
+  "par repas, l’établissement paie le reste.": "per meal, your employer pays the rest.",
+  "{nombre} repas offerts": "{nombre} free meals",
+  "restants ce mois-ci, sur {total}.": "left this month, out of {total}.",
+  "Tes {total} repas offerts du mois sont pris.": "Your {total} free meals this month are used.",
+  "Les suivants se paient sur ton solde.": "Next ones are paid from your balance.",
   "Réserver": "Book",
   "Déjeuner": "Lunch",
   "La carte du jour": "Today’s menu",

@@ -53,6 +53,8 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
   }
 
   function confirmerReservation(menu) {
+    // Un repas offert ne change pas le solde : on relit le profil pour les repas offerts restants
+    if (profil.droit) onProfilModifie()
     changerEcran(() => {
       setPlatOuvert(null)
       setPlatReserve(menu)
