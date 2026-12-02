@@ -5,6 +5,7 @@ import BandeauSoldeBas from '../composants/BandeauSoldeBas'
 import CarteCantine from '../composants/CarteCantine'
 import CarteProfilAlimentaire from '../composants/CarteProfilAlimentaire'
 import InvitationParent from '../composants/InvitationParent'
+import ProfilApercu from '../composants/ProfilApercu'
 import ATable from './ATable'
 import MenuSemaine from './MenuSemaine'
 import FichePlat from './FichePlat'
@@ -17,6 +18,9 @@ import { formaterMontant } from '../lib/formatage'
 import { changerEcran } from '../lib/transitions'
 import { t } from '../lib/langue'
 import { THEME } from '../lib/etablissement'
+
+// Profil d'après la maquette Appétit v2 : carte seule, passeport court et réglages en lignes (Maison et Palace gardent le leur)
+const PROFIL_V2 = THEME === 'appetit'
 
 const ONGLETS = [
   { id: 'table', icone: 'a-table', libelle: 'À table' },
@@ -162,14 +166,20 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
           <div className="pile">
             <span className="surtitre">{t('Ta carte cantine')}</span>
             <h1>{t('Ta carte, toujours sur toi.')}</h1>
-            <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
-            <CarteCantine profil={profil} />
+            {!PROFIL_V2 && (
+              <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
+            )}
+            <CarteCantine profil={profil} sansVolet={PROFIL_V2} />
           </div>
 
-          <div className="pile">
-            <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
-            <InvitationParent profil={profil} afficherToast={afficherToast} />
-          </div>
+          {PROFIL_V2 ? (
+            <ProfilApercu profil={profil} afficherToast={afficherToast} onProfilModifie={onProfilModifie} />
+          ) : (
+            <div className="pile">
+              <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
+              <InvitationParent profil={profil} afficherToast={afficherToast} />
+            </div>
+          )}
         </section>
       )}
 
