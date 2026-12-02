@@ -82,7 +82,8 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
   useTempsReel('reservations', charger, `eleve_id=eq.${profil.id}`)
 
   const plats = platsDuJour(menus, jourChoisi)
-  const idReserve = reservations.find((resa) => plats.some((menu) => menu.id === resa.menu_id))?.menu_id ?? null
+  const reservationDuJour = reservations.find((resa) => plats.some((menu) => menu.id === resa.menu_id))
+  const idReserve = reservationDuJour?.menu_id ?? null
   const fermee = reservationFermee(jourChoisi)
   const formule = decrireFormule(plats[0])
 
@@ -102,16 +103,10 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
     else onOuvrirPlat(menu)
   }
 
-  function phraseDuJour() {
-    if (idReserve) return t('Ton repas est réservé. Annule-le dans Mes repas pour changer de plat.')
-    if (fermee) return t('Réservations fermées pour ce jour (la veille à 18 h).')
-    return t('{nombre} plats au choix. Réserve la veille à 18 h au plus tard.', { nombre: plats.length })
-  }
-
   return (
     <section className="pile">
       <h1>{t('À chaque jour, son bonheur.')}</h1>
-      <NavigationSemaine lundi={lundi} onChanger={changerSemaine} classeTitre="texte-safran" />
+      <NavigationSemaine lundi={lundi} onChanger={changerSemaine} />
 
       <div className="jours" role="group" aria-label={t('Jours de la semaine')}>
         {joursSemaine.map((jour) => (
@@ -161,21 +156,23 @@ export default function MenuSemaine({ profil, onOuvrirPlat, onVoirReservations }
         <>
           <div className="formule-jour">
             <span className="surtitre">{formaterDate(jourChoisi)}</span>
-            {formule && <p className="formule-jour-texte">Entrée, dessert et boisson : {formule}</p>}
-            <p className="aide">{phraseDuJour()}</p>
+            {formule && <p className="formule-jour-texte">{formule}</p>}
+            {fermee && !idReserve && <p className="aide">{t('Réservations fermées pour ce jour (la veille à 18 h).')}</p>}
           </div>
 
           <div className="liste-choix cascade">
             {trierPourLeProfil(plats, profil, idReserve).map((menu) => (
-              <ChoixPlat key={menu.id} menu={menu} profil={profil} etat={etatDuPlat(menu, idReserve, fermee)} onOuvrir={ouvrir} />
+              <ChoixPlat
+                key={menu.id}
+                menu={menu}
+                profil={profil}
+                etat={etatDuPlat(menu, idReserve, fermee)}
+                creneau={menu.id === idReserve ? reservationDuJour.creneau : null}
+                onOuvrir={ouvrir}
+              />
             ))}
           </div>
 
-          {idReserve && (
-            <button type="button" className="btn" onClick={onVoirReservations}>
-              {t('Voir mon ticket')}
-            </button>
-          )}
         </>
       )}
     </section>

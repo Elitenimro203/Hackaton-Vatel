@@ -15,7 +15,9 @@ import {
   verifierMontantRecharge,
 } from '../lib/recharges'
 import { demarrerPaiementReel, lirePaiementSimule } from '../lib/paiements'
-import { formaterMontant, formaterNombre, libelleTypeUsager } from '../lib/formatage'
+import { formaterMontant, formaterNombre, initiales, libelleTypeUsager } from '../lib/formatage'
+import { PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
+import { THEME } from '../lib/etablissement'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import '../recharge.css'
@@ -27,6 +29,9 @@ const CLASSES_OPERATEUR = {
   'Orange Money': 'operateur-orange',
   'MTN MoMo': 'operateur-mtn',
 }
+
+// Appétit (maquette v2) : écran court, le solde dit en une phrase (ou la carte de l'enfant chez le parent)
+const RECHARGE_COMPACTE = THEME === 'appetit'
 
 function attendre(millisecondes) {
   return new Promise((resoudre) => setTimeout(resoudre, millisecondes))
@@ -48,6 +53,8 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   const montant = Number(montantSaisi)
   const erreurMontant = montantSaisi ? verifierMontantRecharge(montant) : t('Tape un montant en chiffres, sans virgule.')
   const montantAffiche = montantSaisi ? formaterNombre(montant) : ''
+  const prixRepas = beneficiaire.type_usager === 'employe' ? PRIX_EMPLOYE_PAR_DEFAUT : PRIX_ELEVE_PAR_DEFAUT
+  const repasDuSolde = Math.floor(beneficiaire.solde / prixRepas)
 
   useEffect(() => {
     let actif = true
@@ -102,26 +109,57 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
   return (
     <section className="pile recharge-mm">
       <div className="pile recharge-cote">
-        {onRetour && (
-          <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
-            <span className="avec-icone">
-              <Icone nom="retour" />
-              {t('Mes repas')}
-            </span>
-          </button>
+        {RECHARGE_COMPACTE ? (
+          <div className="recharge-entete">
+            {onRetour && (
+              <button type="button" className="btn-icone" onClick={onRetour} aria-label={t('Retour à Mes repas')}>
+                <Icone nom="retour" />
+              </button>
+            )}
+            <span className="surtitre">{pourParent ? t('Recharger') : t('Recharge Mobile Money')}</span>
+            {paiementSimule ? (
+              <span className="badge badge-neutre">{t('Simulation')}</span>
+            ) : (
+              <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
+            )}
+          </div>
+        ) : (
+          <>
+            {onRetour && (
+              <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
+                <span className="avec-icone">
+                  <Icone nom="retour" />
+                  {t('Mes repas')}
+                </span>
+              </button>
+            )}
+            <div className="espace-entre">
+              <span className="surtitre">{t('Recharge Mobile Money')}</span>
+              {paiementSimule ? (
+                <span className="badge badge-neutre"><Icone nom="fiole" />{t('Simulation')}</span>
+              ) : (
+                <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
+              )}
+            </div>
+          </>
         )}
-
-        <div className="espace-entre">
-          <span className="surtitre">{t('Recharge Mobile Money')}</span>
-          {paiementSimule ? (
-            <span className="badge badge-neutre"><Icone nom="fiole" />{t('Simulation')}</span>
-          ) : (
-            <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
-          )}
-        </div>
         <h1>{titre}</h1>
         {aide && <p className="aide">{aide}</p>}
-
+        {RECHARGE_COMPACTE && !pourParent && (
+          <p className="recharge-solde">
+            {t('Solde actuel :')} <strong>{formaterMontant(beneficiaire.solde)}</strong> · {t('{nombre} repas', { nombre: repasDuSolde })}
+          </p>
+        )}
+        {RECHARGE_COMPACTE && pourParent && (
+          <div className="carte recharge-enfant">
+            <span className="entete-avatar" aria-hidden="true">{initiales(beneficiaire.nom)}</span>
+            <div>
+              <strong>{beneficiaire.nom || prenom}</strong>
+              <span className="mention">{t('Solde : {solde} · {nombre} repas', { solde: formaterMontant(beneficiaire.solde), nombre: repasDuSolde })}</span>
+            </div>
+          </div>
+        )}
+        {!RECHARGE_COMPACTE && (
         <div className="carte-beneficiaire">
           <span className="surtitre">
             {pourParent ? t('Solde actuel') : t('Ton solde')} · {libelleTypeUsager(beneficiaire.type_usager)}
@@ -132,14 +170,14 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
             <p className="solde-bas-texte">{pourParent ? t('Solde bas : rechargez avant demain') : t('Solde bas : recharge avant demain')}</p>
           )}
         </div>
-
+        )}
         {selecteur}
         {complement && <div className="recharge-complement">{complement}</div>}
       </div>
 
       <form className="pile" onSubmit={payer}>
         <div className={montantSaisi && erreurMontant ? 'montant-central montant-central-erreur' : 'montant-central'}>
-          <label htmlFor="montant-recharge" className="libelle-groupe">{t('Montant de la recharge')}</label>
+          <label htmlFor="montant-recharge" className="libelle-groupe">{RECHARGE_COMPACTE ? t('Montant') : t('Montant de la recharge')}</label>
           <div className="montant-central-saisie">
             <input
               id="montant-recharge"
@@ -158,7 +196,9 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
           <span className="champ-message" id="aide-montant">
             {montantSaisi && erreurMontant
               ? erreurMontant
-              : t('De {min} à {max} par recharge.', { min: formaterMontant(MONTANT_MIN_RECHARGE), max: formaterMontant(MONTANT_MAX_RECHARGE) })}
+              : RECHARGE_COMPACTE
+                ? t('soit {nombre} repas de plus', { nombre: Math.floor(montant / prixRepas) })
+                : t('De {min} à {max} par recharge.', { min: formaterMontant(MONTANT_MIN_RECHARGE), max: formaterMontant(MONTANT_MAX_RECHARGE) })}
           </span>
           <div className="puces-montant" role="group" aria-label={t('Montants rapides')}>
             {MONTANTS_RAPIDES.map((valeur) => (
@@ -221,11 +261,19 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
         </div>
 
         <button type="submit" className="btn btn-centre" disabled={paiementEnCours}>
-          {paiementEnCours ? t('Paiement…') : erreurMontant ? t('Payer') : t('Payer · {montant}', { montant: formaterMontant(montant) })}
+          {paiementEnCours
+            ? t('Paiement…')
+            : erreurMontant
+              ? t('Payer')
+              : RECHARGE_COMPACTE && pourParent
+                ? t('Payer {montant} pour {prenom}', { montant: formaterMontant(montant), prenom })
+                : t('Payer · {montant}', { montant: formaterMontant(montant) })}
         </button>
+        {!(RECHARGE_COMPACTE && paiementSimule) && (
         <p className="mention centre mention-paiement">
           {paiementSimule ? t('Simulation de paiement · Aucun débit réel') : t('Paiement sécurisé par CinetPay · Le solde est crédité après confirmation')}
         </p>
+        )}
       </form>
 
       {paiementEnCours && (

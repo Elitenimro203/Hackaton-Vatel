@@ -11,8 +11,8 @@ export default function EnTete({ profil, afficherToast }) {
   const [compteOuvert, setCompteOuvert] = useState(false)
   const prenom = prenomAffiche(profil?.nom)
   const fermer = useCallback(() => setCompteOuvert(false), [])
-  // Maison et Palace : l'élève voit son solde en haut, comme sur les maquettes
-  const afficherSolde = THEME !== 'appetit' && profil?.role === 'eleve' && profil.solde != null
+  // L'élève voit son solde en haut, comme sur les maquettes
+  const afficherSolde = profil?.role === 'eleve' && profil.solde != null
 
   return (
     <header className="entete">

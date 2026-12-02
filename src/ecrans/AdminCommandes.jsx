@@ -14,7 +14,8 @@ import ChiffreAnime from '../composants/ChiffreAnime'
 import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import '../commandes.css'
-import { MOTS } from '../lib/etablissement'
+import { MOTS, THEME } from '../lib/etablissement'
+import ServiceDirect from '../composants/ServiceDirect'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
 const CLE_MEMOIRE = 'admin-service'
@@ -27,6 +28,10 @@ const TEXTES_PHASE = {
   pendant: { titre: 'Service en cours.', phrase: 'Comptoir ouvert jusqu’à 14 h.', libelleTotal: 'repas à servir' },
   apres: { titre: 'Service terminé.', phrase: 'Le bilan du jour, ticket par ticket.', libelleTotal: 'repas réservés' },
 }
+
+// Appétit (maquette v2) : avancement plat par plat et prochains passages côte à côte ; le guichet et la liste s'ouvrent à la demande
+const SERVICE_V2 = THEME === 'appetit'
+const TITRES_V2 = { avant: 'Le service se prépare.', pendant: 'Le service, en direct.', apres: 'Service terminé.' }
 
 export default function AdminCommandes({ afficherToast, onVoirMenus }) {
   const aujourdhui = dateDuJour()
@@ -42,6 +47,8 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
   const [codeEnCours, setCodeEnCours] = useState(null)
   const [lendemain, setLendemain] = useState(enMemoire?.lendemain ?? null)
   const [maintenant, setMaintenant] = useState(() => new Date())
+  const [guichetOuvert, setGuichetOuvert] = useState(false)
+  const [listeOuverte, setListeOuverte] = useState(false)
   const estAujourdhui = jour === aujourdhui
   const phase = estAujourdhui ? phaseDuService(maintenant) : 'avant'
   const textes = TEXTES_PHASE[phase]
@@ -124,6 +131,94 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
   const plats = repartirParPlat(commandes)
   // Aucune réservation : une seule carte claire au lieu de trois zéros, d'un guichet vide et de deux blocs vides
   const aucuneReservation = !chargement && !erreur && total === 0
+
+  if (SERVICE_V2) {
+    return (
+      <section className="pile">
+        <header className="pilotage-entete-v2">
+          <div>
+            <span className="surtitre">{formaterDate(jour)} · {HORAIRE_SERVICE}</span>
+            <h1 className="admin-titre">{estAujourdhui ? TITRES_V2[phase] : 'Le prochain service.'}</h1>
+            <p className="aide">{phase === 'apres' ? 'Le bilan du jour, plat par plat, et qui n’est pas venu.' : 'Ce qui reste à remettre, plat par plat, et qui arrive au comptoir.'}</p>
+          </div>
+          {phase !== 'apres' && !aucuneReservation && (
+            <button type="button" className="btn" onClick={() => setGuichetOuvert(!guichetOuvert)} aria-expanded={guichetOuvert}>
+              {guichetOuvert ? 'Fermer le comptoir' : 'Ouvrir le comptoir'}
+            </button>
+          )}
+        </header>
+
+        {guichetOuvert && phase !== 'apres' && !aucuneReservation && (
+          <GuichetRetrait
+            resultat={resultat}
+            numeroResultat={numeroResultat}
+            enCours={Boolean(codeEnCours)}
+            onServir={(code) => servir(code)}
+            onScan={servirParJeton}
+          />
+        )}
+
+        {chargement && (
+          <div className="chargement" aria-label="Chargement des commandes…">
+            <div className="squelette squelette-ligne" />
+            <div className="squelette" />
+          </div>
+        )}
+
+        {!chargement && erreur && (
+          <div className="alerte alerte-erreur" role="alert">
+            <Icone nom="alerte" />
+            <div>
+              <strong>Impossible de charger les commandes</strong>
+              <p>{erreur}</p>
+            </div>
+          </div>
+        )}
+
+        {aucuneReservation && (
+          <div className="carte">
+            <Vide
+              icone="a-table"
+              titre={`Aucune réservation pour le ${formaterDate(jour)} pour l’instant`}
+              texte={`Les ${MOTS.convives} réservent jusqu’à la veille 18 h. Vérifiez que le menu est en ligne.`}
+              libelleBouton="Voir les menus"
+              onAction={onVoirMenus}
+            />
+          </div>
+        )}
+
+        {!chargement && !erreur && !aucuneReservation && (
+          <>
+            <ServiceDirect
+              plats={plats}
+              commandes={commandes}
+              allergies={allergies}
+              termine={phase === 'apres'}
+              enDirect={estAujourdhui && phase === 'pendant'}
+              listeOuverte={listeOuverte}
+              onVoirListe={() => setListeOuverte(!listeOuverte)}
+            />
+            {allergies.length > 0 && <CarteAllergiesDuJour lignes={allergies} jour={jour} estAujourdhui={estAujourdhui} />}
+            {lendemain && lendemain.jour !== jour && (
+              <p className="rappel-ligne premiere-majuscule">
+                <Icone nom="calendrier" />
+                <span>{formaterDate(lendemain.jour)} : <strong>{lendemain.total} repas réservé{lendemain.total > 1 ? 's' : ''}</strong>. Fermé la veille à 18&nbsp;h.</span>
+              </p>
+            )}
+            {listeOuverte && (
+              <ListeConvives
+                commandes={commandes}
+                peutServir={estAujourdhui}
+                codeEnCours={codeEnCours}
+                onServir={(code) => servir(code, true)}
+                onVoirMenus={onVoirMenus}
+              />
+            )}
+          </>
+        )}
+      </section>
+    )
+  }
 
   return (
     <section className="pile">

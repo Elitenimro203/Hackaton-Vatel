@@ -17,7 +17,11 @@ import Vide from '../../composants/Vide'
 import Icone from '../../composants/Icone'
 import '../../pilotage.css'
 import '../../insights.css'
-import { MOTS } from '../../lib/etablissement'
+import { MOTS, THEME } from '../../lib/etablissement'
+import InsightsApercu from '../../composants/InsightsApercu'
+
+// Appétit (maquette v2) : « Ce qu'ils pensent vraiment. », l'analyse lancée depuis l'en-tête, thèmes et extraits côte à côte
+const INSIGHTS_V2 = THEME === 'appetit'
 
 // Le résumé de l'IA est gardé pour la session : même chiffres, même texte, pas de nouvel appel
 function lireResumeGarde(cle) {
@@ -155,6 +159,18 @@ export default function Insights({ afficherToast }) {
 
   return (
     <section className="pile pilotage insights">
+      {INSIGHTS_V2 ? (
+        <header className="pilotage-entete-v2">
+          <div>
+            <span className="surtitre">Avis des {MOTS.convives} · {periode.libelle}</span>
+            <h1 className="admin-titre">Ce qu’ils pensent vraiment.</h1>
+            <p className="aide">L’IA lit les avis et les range par thème. Vous corrigez une catégorie d’un clic si elle se trompe.</p>
+          </div>
+          <button type="button" className="btn" onClick={analyser} disabled={progres !== null || chargement}>
+            {progres ? `Analyse… ${progres.fait} / ${progres.total}` : 'Analyser les nouveaux avis'}
+          </button>
+        </header>
+      ) : (
       <div>
         <h1 className="admin-titre">Ce que disent les {MOTS.convives}.</h1>
         <p className="aide">
@@ -166,6 +182,7 @@ export default function Insights({ afficherToast }) {
           </p>
         )}
       </div>
+      )}
 
       <div className="insights-periodes" role="group" aria-label="Période analysée">
         {PERIODES.map((option) => (
@@ -210,7 +227,32 @@ export default function Insights({ afficherToast }) {
         </div>
       )}
 
-      {!chargement && !erreur && stats && (
+      {INSIGHTS_V2 && !chargement && !erreur && stats && (
+        <>
+          <InsightsApercu
+            stats={stats}
+            themesTries={themesTries}
+            onOuvrirTheme={setThemeOuvert}
+            onImporter={() => setImportOuvert(true)}
+            onExporter={exporter}
+            exportEnCours={exportEnCours}
+          />
+          <ResumeSemaine resume={resume.resume} actions={resume.actions} source={resume.source} enCours={resume.enCours} />
+          <div className="insights-bas">
+            <PortionGaspillage plats={stats.portion} />
+            <FileRevue
+              codages={revue.codages}
+              total={revue.total}
+              themes={listeThemes}
+              accord={stats.accord_ia_humain}
+              afficherToast={afficherToast}
+              onTranche={charger}
+            />
+          </div>
+        </>
+      )}
+
+      {!INSIGHTS_V2 && !chargement && !erreur && stats && (
         <>
           <div className="pilotage-chiffres">
             <VedetteInsights

@@ -28,7 +28,7 @@ test('un élève réserve un plat compatible avec ses allergies, puis l’annule
 
   // Un plat marqué « Pour toi » : aucun de ses allergènes ne touche le profil
   await page.locator('.carte-plat').filter({ hasText: 'Pour toi' }).first().click()
-  await expect(page.getByText('Bon pour toi : profil vérifié')).toBeVisible()
+  await expect(page.locator('.fiche-infos').getByRole('button', { name: 'Vérifié' })).toBeVisible()
   await page.getByRole('button', { name: /Je réserve/ }).click()
 
   // Ticket : un code de retrait à 4 chiffres
@@ -47,7 +47,10 @@ test('un élève réserve un plat compatible avec ses allergies, puis l’annule
 test('le comptoir tape le code d’un ticket du jour et remet le repas', async ({ page }) => {
   await entrerAvecLeCompteDemo(page, 'Comptoir')
 
-  await page.getByRole('button', { name: 'Taper le code' }).click()
+  // Sans caméra, le comptoir ouvre directement sur le clavier ; sinon on y passe
+  const versClavier = page.getByRole('button', { name: /Taper les 4 chiffres/ })
+  if (await versClavier.isVisible()) await versClavier.click()
+  await expect(page.locator('.touche').first()).toBeVisible()
   for (const chiffre of CODE_COMPTOIR) {
     await page.locator('.touche').filter({ hasText: new RegExp(`^${chiffre}$`) }).click()
   }
@@ -60,7 +63,7 @@ test('le comptoir tape le code d’un ticket du jour et remet le repas', async (
 
   // Le même code ne sert pas deux fois
   await page.getByRole('button', { name: /Code suivant|Suivant/ }).click()
-  await page.getByRole('button', { name: 'Taper le code' }).click()
+  await expect(page.locator('.touche').first()).toBeVisible()
   for (const chiffre of CODE_COMPTOIR) {
     await page.locator('.touche').filter({ hasText: new RegExp(`^${chiffre}$`) }).click()
   }
@@ -74,7 +77,7 @@ test('un parent recharge le solde de son enfant par Mobile Money (simulé)', asy
   await page.getByRole('group', { name: 'Montants rapides' }).getByRole('button').first().click()
   await page.getByText('Wave', { exact: true }).click()
   await page.getByLabel('Numéro Wave').fill('0708091011')
-  await page.getByRole('button', { name: /^Payer · / }).click()
+  await page.getByRole('button', { name: /^Payer / }).click()
 
   await expect(page.getByText('Recharge réussie')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('heading', { name: /peut manger tranquille/ })).toBeVisible()

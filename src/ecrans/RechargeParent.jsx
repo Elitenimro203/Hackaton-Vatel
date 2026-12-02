@@ -11,6 +11,7 @@ import Icone from '../composants/Icone'
 import BlocReplie from '../composants/BlocReplie'
 import '../recharge.css'
 import { t } from '../lib/langue'
+import { THEME } from '../lib/etablissement'
 
 export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEnfants }) {
   const [enfants, setEnfants] = useState([])
@@ -140,7 +141,7 @@ export default function RechargeParent({ idEnfantChoisi, afficherToast, onVoirEn
       key={enfant.id}
       beneficiaire={enfant}
       pourParent
-      titre={`Recharger ${(enfant.nom || 'votre enfant').trim().split(' ')[0]}`}
+      titre={THEME === 'appetit' ? t('Sa carte, en deux touchers.') : `Recharger ${(enfant.nom || 'votre enfant').trim().split(' ')[0]}`}
       selecteur={selecteur}
       complement={derniersMouvements}
       afficherToast={afficherToast}
