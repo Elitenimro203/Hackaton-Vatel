@@ -1,6 +1,12 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "Service": "Service",
+  "Allergènes": "Allergens",
+  "Aucun": "None",
+  "À vérifier": "To check",
+  "Analyse…": "Checking…",
+  "Vérifié": "Checked",
   "Chargement…": "Loading…",
   "Profil introuvable pour ce compte.": "No profile found for this account.",
   "Impossible de charger ton profil": "We couldn’t load your profile",

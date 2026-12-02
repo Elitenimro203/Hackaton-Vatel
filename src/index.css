@@ -8770,6 +8770,93 @@ body:has(.barre-commande) .toast {
   text-wrap: balance;
 }
 
+/* Maison et Palace · fiche du plat : le nom, la description, puis service · allergènes · vérification sur 3 colonnes ; créneaux sans étiquettes */
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-feuille > .phrase-gourmande {
+  order: -1;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-feuille > .fiche-titre {
+  order: -2;
+}
+
+.fiche-infos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--filet-or);
+  border-bottom: 1px solid var(--trait);
+}
+
+.fiche-infos > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 10px;
+}
+
+.fiche-infos > div:first-child {
+  padding-left: 0;
+}
+
+.fiche-infos > div + div {
+  border-left: 1px solid var(--trait);
+}
+
+.fiche-infos dt {
+  color: var(--safran);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.fiche-infos dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fiche-infos .btn-lien {
+  min-height: 0;
+  padding: 0;
+  color: var(--creme);
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.fiche-infos .icone {
+  width: 14px;
+  height: 14px;
+  color: var(--feuille);
+}
+
+.fiche-infos .texte-alerte .icone {
+  color: var(--alerte);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-attente,
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-badge,
+:root:is([data-theme="maison"], [data-theme="palace"]) .choix-creneau .espace-entre .mention {
+  display: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-case {
+  height: 48px;
+}
+
+/* Sur téléphone, la photo du plat monte jusqu'en haut : l'en-tête s'efface, le retour et le solde sont sur la photo */
+@media (max-width: 1023px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) body:has(.fiche) .entete {
+    display: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page > .fiche {
+    margin-top: 0;
+  }
+}
+
 /* Maison et Palace · en-tête sur une ligne : monogramme et nom à gauche, solde de l'élève à droite */
 :root:is([data-theme="maison"], [data-theme="palace"]) .entete-compte .icone {
   width: 15px;

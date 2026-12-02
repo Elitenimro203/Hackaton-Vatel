@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
-import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil } from '../lib/allergenes'
+import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil, trouverAllergene } from '../lib/allergenes'
 import { libelleRegime, listerAutresAllergies, raisonRegimeDuMenu, regimeEstPersonnel, soupconAutreAllergie } from '../lib/regimes'
 import { chargerAllergiesLibresDuPlat } from '../lib/allergies'
 import { chargerAffluence } from '../lib/affluence'
@@ -16,7 +16,10 @@ import BarreCommande from '../composants/BarreCommande'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import { t } from '../lib/langue'
-import { RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import { RESTAURANT_PERSONNEL, THEME } from '../lib/etablissement'
+
+// Maison et Palace : service, allergènes et vérification du profil sur une rangée de 3 colonnes, comme sur les maquettes
+const INFOS_EN_COLONNES = THEME !== 'appetit'
 
 const DUREE_VERIFICATION = 900
 
@@ -171,7 +174,7 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
           </div>
         )}
 
-        {!verificationEnCours && risques.length === 0 && !raisonRegime && (
+        {!verificationEnCours && risques.length === 0 && !raisonRegime && !INFOS_EN_COLONNES && (
           <div className="verdict verdict-ok" role="status">
             <Icone nom="bouclier" />
             <p className="verdict-texte">{resumeProfil ? t('Bon pour toi : profil vérifié') : t('Aucune allergie déclarée')}</p>
@@ -207,12 +210,36 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
         )}
 
         <p className="phrase-gourmande">{decrireAccompagnements(menu)}</p>
-        <div className="rangee-pastilles">
-          <span className="pastille-mini"><Icone nom="horloge" />{HORAIRE_SERVICE}</span>
-          <span className="pastille-mini"><Icone nom="flamme" />{t('Fait ce matin')}</span>
-        </div>
-
-      <BadgesAllergenes allergenes={menu.allergenes} allergiesProfil={allergies} />
+        {INFOS_EN_COLONNES ? (
+          <dl className="fiche-infos">
+            <div>
+              <dt>{t('Service')}</dt>
+              <dd>{HORAIRE_SERVICE}</dd>
+            </div>
+            <div>
+              <dt>{t('Allergènes')}</dt>
+              <dd>{menu.allergenes?.length ? menu.allergenes.map((valeur) => trouverAllergene(valeur).libelle).join(', ') : t('Aucun')}</dd>
+            </div>
+            <div>
+              <dt>{t('Pour toi')}</dt>
+              <dd>
+                {verificationEnCours ? t('Analyse…') : risques.length > 0 || raisonRegime ? (
+                  <span className="avec-icone texte-alerte"><Icone nom="alerte" />{t('À vérifier')}</span>
+                ) : (
+                  <button type="button" className="btn-lien avec-icone" onClick={onModifierProfil}><Icone nom="bouclier" />{t('Vérifié')}</button>
+                )}
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <>
+            <div className="rangee-pastilles">
+              <span className="pastille-mini"><Icone nom="horloge" />{HORAIRE_SERVICE}</span>
+              <span className="pastille-mini"><Icone nom="flamme" />{t('Fait ce matin')}</span>
+            </div>
+            <BadgesAllergenes allergenes={menu.allergenes} allergiesProfil={allergies} />
+          </>
+        )}
 
       {soldeInsuffisant && !fermee && (
         <div className="alerte alerte-attention" role="alert">
