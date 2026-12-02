@@ -1,4 +1,4 @@
-// Page d'accueil avant connexion : photo (propre au thème) et accroche, carte de connexion (ou mot de passe oublié), comptes de démo, choix école / restaurant du personnel et habillage aux couleurs du client (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
+// Page d'accueil avant connexion : photo (propre au thème) et accroche, carte de connexion (ou mot de passe oublié), comptes de démo, puis sur demande le choix école / restaurant du personnel et l'habillage aux couleurs du client (mode démo seulement) et 3 atouts ; photo à gauche et formulaire à droite sur ordinateur.
 import { useEffect, useState } from 'react'
 import { COMPTES_DEMO, MOT_DE_PASSE_DEMO, lienRecuperationExpire, seConnecter } from '../lib/authentification'
 import FormulaireConnexion from '../composants/FormulaireConnexion'
@@ -45,6 +45,8 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
   const [roleDemoEnCours, setRoleDemoEnCours] = useState(null)
   const [politiqueOuverte, setPolitiqueOuverte] = useState(false)
   const [securiteOuverte, setSecuriteOuverte] = useState(false)
+  // Le choix de vitrine et l'habillage client restent repliés : l'accueil montre d'abord la promesse et les 4 comptes
+  const [optionsDemo, setOptionsDemo] = useState(false)
 
   // Lien « mot de passe oublié » trop vieux ou déjà utilisé : on le dit et on propose d'en redemander un
   useEffect(() => {
@@ -134,25 +136,33 @@ export default function Accueil({ onCreerCompte, afficherToast }) {
                 </button>
               ))}
             </div>
-            <div className="segment segment-vitrine" role="radiogroup" aria-label={t('Type de restaurant de la démo')}>
-              {VITRINES_DEMO.map((vitrine) => {
-                const choisie = (vitrine.id === 'personnel') === RESTAURANT_PERSONNEL
-                return (
-                  <button
-                    key={vitrine.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={choisie}
-                    className={choisie ? 'segment-option actif' : 'segment-option'}
-                    onClick={() => !choisie && changerVitrineDemo(vitrine.id)}
-                    disabled={occupe}
-                  >
-                    {t(vitrine.libelle)}
-                  </button>
-                )
-              })}
-            </div>
-            <HabillageDemo occupe={occupe} />
+            {optionsDemo ? (
+              <div className="pile demo-options">
+                <div className="segment segment-vitrine" role="radiogroup" aria-label={t('Type de restaurant de la démo')}>
+                  {VITRINES_DEMO.map((vitrine) => {
+                    const choisie = (vitrine.id === 'personnel') === RESTAURANT_PERSONNEL
+                    return (
+                      <button
+                        key={vitrine.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={choisie}
+                        className={choisie ? 'segment-option actif' : 'segment-option'}
+                        onClick={() => !choisie && changerVitrineDemo(vitrine.id)}
+                        disabled={occupe}
+                      >
+                        {t(vitrine.libelle)}
+                      </button>
+                    )
+                  })}
+                </div>
+                <HabillageDemo occupe={occupe} />
+              </div>
+            ) : (
+              <button type="button" className="btn-lien demo-options-lien" onClick={() => setOptionsDemo(true)}>
+                {t('Autre vitrine ou couleurs du client')}
+              </button>
+            )}
           </section>
         )}
 

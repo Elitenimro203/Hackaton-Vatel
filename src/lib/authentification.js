@@ -10,7 +10,7 @@ export const COMPTES_DEMO = [
   { role: 'eleve', libelle: 'Élève', email: 'eleve.demo@cantijuste.ci' },
   { role: 'parent', libelle: 'Parent', email: 'parent.demo@cantijuste.ci' },
   { role: 'cantine', libelle: 'Comptoir', email: 'cantine.demo@cantijuste.ci' },
-  { role: 'admin', libelle: 'Admin', email: 'admin.demo@cantijuste.ci' },
+  { role: 'admin', libelle: 'Direction', email: 'admin.demo@cantijuste.ci' },
 ]
 
 const LONGUEUR_MINI_MOT_DE_PASSE = 8

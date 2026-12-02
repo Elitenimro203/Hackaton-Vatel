@@ -84,6 +84,14 @@ export default function Comptoir({ afficherToast }) {
     setMode('clavier')
   }, [])
 
+  // Caméra autorisée entre-temps (ou branchée) : on retente le scan ; sinon la raison reste affichée
+  function reessayerScan() {
+    const raison = raisonScanIndisponible()
+    setRaisonSansScan(raison)
+    if (raison) afficherToast(t(raison), 'erreur')
+    else setMode('scanner')
+  }
+
   async function remettre() {
     setEnCours(true)
     const reponse = await servirRepas(ticket.code_retrait)
@@ -176,7 +184,13 @@ export default function Comptoir({ afficherToast }) {
                 {t('Revenir au scan du QR')}
               </button>
             ) : (
-              <p className="mention">{t(raisonSansScan)}</p>
+              <div className="pile-serree">
+                <p className="mention">{t(raisonSansScan)}</p>
+                <button type="button" className="btn btn-secondaire" onClick={reessayerScan}>
+                  <Icone nom="qr" />
+                  {t('Réessayer le scan du QR')}
+                </button>
+              </div>
             )
           )}
         </div>

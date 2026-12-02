@@ -29,6 +29,8 @@ export const ANGLAIS = {
   "Masquer la liste": "Hide the list",
   "Toute la liste · {nombre} {convives}": "Full list · {nombre} {convives}",
   "Direction": "Management",
+  "Réessayer le scan du QR": "Try scanning the QR again",
+  "Autre vitrine ou couleurs du client": "Another showcase or client colours",
   "Le mois, d’un coup d’œil.": "The month at a glance.",
   "Recette, repas servis et gaspillage : tout se met à jour à chaque passage au comptoir.": "Revenue, meals served and waste: everything updates at each counter scan.",
   "toute la cantine": "the whole canteen",

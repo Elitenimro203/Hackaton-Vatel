@@ -11135,3 +11135,59 @@ body:has(.barre-commande) .toast {
 .confirmation-v2 .aide strong {
   color: var(--creme);
 }
+
+/* ===== 83. Accueil allégé : options de démo repliées, atouts alignés à gauche, plus d'air (maquette Appétit v2) ===== */
+.demo-options-lien {
+  align-self: center;
+  font-size: 13px;
+}
+
+.demo-options {
+  margin-top: 8px;
+}
+
+:root[data-theme="appetit"] .vitrine-accueil {
+  gap: 28px;
+}
+
+:root[data-theme="appetit"] .vitrine-accueil .atouts-ligne {
+  gap: 16px;
+  padding-top: 0;
+}
+
+:root[data-theme="appetit"] .vitrine-accueil .atout-mini {
+  align-items: flex-start;
+  text-align: left;
+}
+
+:root[data-theme="appetit"] .connexion-colonne > .demo-rapide {
+  margin-top: 28px;
+}
+
+:root[data-theme="appetit"] .demo-rapide.pile-serree {
+  gap: 12px;
+}
+
+/* ===== 84. Mes repas · frise du ticket (maquette Appétit v2) : une barre par étape, vert fait, safran en cours, gris à venir, le mot juste dessous ===== */
+:root[data-theme="appetit"] .ticket-compact .suivi-repas {
+  column-gap: 6px;
+}
+
+:root[data-theme="appetit"] .ticket-compact .suivi-etape {
+  padding-top: 8px;
+  border-top: 4px solid var(--ticket-trait);
+  color: color-mix(in srgb, var(--ticket-texte) 65%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root[data-theme="appetit"] .ticket-compact .suivi-etape.faite {
+  border-top-color: var(--feuille);
+}
+
+:root[data-theme="appetit"] .ticket-compact .suivi-etape.actif {
+  border-top-color: var(--safran);
+  color: color-mix(in srgb, var(--safran) 55%, var(--ticket-texte));
+  font-weight: 800;
+}
