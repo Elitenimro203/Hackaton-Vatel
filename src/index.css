@@ -11114,3 +11114,23 @@ body:has(.barre-commande) .toast {
 .lien-semaines-passees {
   align-self: center;
 }
+
+/* ===== 82. Appétit v2 · C'est réservé : la coche, le solde restant, le ticket compact ===== */
+.confirmation-v2 {
+  padding-top: 32px;
+  background: radial-gradient(closest-side at 50% 18%, var(--feuille-fond), transparent);
+}
+
+.confirmation-v2 .rond-coche {
+  position: static;
+  margin: 24px auto 4px;
+}
+
+.confirmation-v2 h1 {
+  font-size: clamp(36px, 10vw, 44px);
+  text-align: center;
+}
+
+.confirmation-v2 .aide strong {
+  color: var(--creme);
+}

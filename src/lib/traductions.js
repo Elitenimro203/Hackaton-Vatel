@@ -1,6 +1,9 @@
 // Textes anglais de l'interface élève, parent et connexion : la clé est le texte français exact passé à t().
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
+  "C’est réservé.": "Booked.",
+  "Il te reste": "You have",
+  ", soit {nombre} repas.": ", that's {nombre} meals.",
   "{plat} écarté : remplacé à cause de son allergie": "{plat} skipped: replaced because of their allergy",
   "Sa semaine, assiette par assiette.": "Their week, plate by plate.",
   "repas pris": "meals taken",
