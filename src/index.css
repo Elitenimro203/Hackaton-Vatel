@@ -8730,6 +8730,18 @@ body:has(.barre-commande) .toast {
   }
 }
 
+:root[data-theme="palace"] :is(.ticket-compact-code, .ticket-compact) {
+  border-radius: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ticket-compact-numero {
+  color: var(--safran);
+  font-family: var(--police-plat);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
