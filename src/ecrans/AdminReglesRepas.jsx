@@ -3,12 +3,23 @@ import { useEffect, useState } from 'react'
 import { REGLES_REPAS, chargerBilanDroits, chargerRegleRepas, enregistrerRegleRepas } from '../lib/droitsRepas'
 import { formaterMontant, formaterNombre } from '../lib/formatage'
 
-// Ce que la règle change au comptoir, en une phrase
-function effetDeLaRegle(regle, offerts, part) {
-  if (regle === 'offert') return 'Chaque repas d’un employé apparaît « Offert ». Son solde ne bouge pas.'
-  if (regle === 'plafonne') return `Les ${offerts || '…'} premiers repas du mois sont offerts. Les suivants se paient au prix employé.`
-  if (regle === 'participation') return `L’employé paie ${part ? formaterMontant(Number(part)) : '…'} par repas, jamais plus que le prix employé du plat.`
-  return 'L’employé paie le prix employé de chaque plat sur son solde.'
+// Ce que la règle donne au comptoir : [situation, ce qui s'affiche, ton du badge]
+function casAuComptoir(regle, offerts, part) {
+  const partAffichee = part ? formaterMontant(Number(part)) : '…'
+  if (regle === 'offert') return [['Chaque repas d’un employé', 'Offert', 'succes']]
+  if (regle === 'plafonne') {
+    return [
+      [`Du 1er au ${offerts || '…'}e repas du mois`, 'Offert', 'succes'],
+      ['Les repas suivants', 'Prix employé sur le solde', 'attention'],
+    ]
+  }
+  if (regle === 'participation') {
+    return [
+      ['Chaque repas', `${partAffichee} sur le solde`, 'attention'],
+      ['Le reste du prix employé', 'Payé par l’établissement', 'succes'],
+    ]
+  }
+  return [['Chaque repas', 'Prix employé sur le solde', 'attention']]
 }
 
 export default function AdminReglesRepas({ afficherToast }) {
@@ -90,7 +101,15 @@ export default function AdminReglesRepas({ afficherToast }) {
             </div>
           )}
 
-          <p className="alerte alerte-info">{effetDeLaRegle(regle, offerts, part)}</p>
+          <div className="regle-comptoir">
+            <span className="surtitre">Au comptoir, avec cette règle</span>
+            {casAuComptoir(regle, offerts, part).map(([situation, affichage, ton]) => (
+              <div key={situation} className="regle-comptoir-ligne">
+                <span>{situation}</span>
+                <span className={`badge badge-${ton}`}>{affichage}</span>
+              </div>
+            ))}
+          </div>
 
           <button type="button" className="btn" onClick={enregistrer} disabled={envoiEnCours}>
             {envoiEnCours ? 'Enregistrement…' : 'Enregistrer la règle'}

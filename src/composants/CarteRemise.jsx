@@ -41,8 +41,17 @@ export default function CarteRemise({ ticket, enCours, onRemettre, onAnnuler }) 
         </PhotoPlat>
         <h1 className="nom-plat remise-plat">{ticket.plat}</h1>
         <div className="espace-entre remise-paye">
-          <span className="mention">{t('Payé à la réservation')}</span>
-          <strong className="prix texte-safran">{formaterMontant(ticket.montant)}</strong>
+          {ticket.montant === 0 ? (
+            <>
+              <span className="mention">{t('Repas pris en charge par l’établissement')}</span>
+              <span className="badge badge-succes">{t('Offert')}</span>
+            </>
+          ) : (
+            <>
+              <span className="mention">{t('Payé à la réservation')}</span>
+              <strong className="prix texte-safran">{formaterMontant(ticket.montant)}</strong>
+            </>
+          )}
         </div>
       </article>
 

@@ -58,6 +58,12 @@ export function prixPourProfil(menu, profil) {
   return menu.prix_employe
 }
 
+// Formule participation : ce que l'établissement paie pour ce plat (null sinon)
+export function partEtablissement(menu, profil) {
+  if (profil.type_usager !== 'employe' || profil.droit?.regle !== 'participation') return null
+  return Math.max(menu.prix_employe - prixPourProfil(menu, profil), 0)
+}
+
 // « Offert » quand le repas ne coûte rien, sinon « 1 000 F »
 export function libellePrix(menu, profil) {
   const prix = prixPourProfil(menu, profil)

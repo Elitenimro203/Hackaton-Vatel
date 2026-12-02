@@ -2,6 +2,9 @@
 // Un texte absent reste en français. {nom} est remplacé par la valeur du même nom.
 export const ANGLAIS = {
   "Offert": "Free",
+  "établissement : {montant}": "employer: {montant}",
+  "Ta part · l’établissement paie {montant}": "Your share · your employer pays {montant}",
+  "Repas pris en charge par l’établissement": "Meal covered by the employer",
   "C’est réservé ! Ce repas t’est offert.": "Booked! This meal is on the house.",
   "Tes repas sont offerts.": "Your meals are free.",
   "Choisis ton plat, il ne te coûte rien.": "Pick your dish, it costs you nothing.",

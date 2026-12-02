@@ -1,6 +1,6 @@
 // Fiche d'un plat : photo, puis une feuille arrondie (nom, verdict allergies juste sous le nom, créneau) et la barre « prix · Je réserve » collée en bas (reserver()).
 import { useCallback, useEffect, useState } from 'react'
-import { libellePrix, prixPourProfil } from '../lib/menus'
+import { libellePrix, partEtablissement, prixPourProfil } from '../lib/menus'
 import { reservationFermee, reserverRepas } from '../lib/reservations'
 import { allergenesARisque, alternativeCompatible, nommerAllergenes, resumerProfil } from '../lib/allergenes'
 import { libelleRegime, listerAutresAllergies, raisonRegimeDuMenu, regimeEstPersonnel, soupconAutreAllergie } from '../lib/regimes'
@@ -136,6 +136,8 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
   function detailBarre() {
     if (fermee) return t('On réserve au plus tard la veille à 18 h.')
     if (soldeInsuffisant) return t('Ton solde : {montant}', { montant: formaterMontant(profil.solde) })
+    const partHotel = partEtablissement(menu, profil)
+    if (partHotel > 0) return t('Ta part · l’établissement paie {montant}', { montant: formaterMontant(partHotel) })
     if (creneauChoisi) return t('Passage à {heure}', { heure: formaterCreneau(creneauChoisi) })
     return t('Reste {montant} sur ton solde', { montant: formaterMontant(profil.solde - prix) })
   }
