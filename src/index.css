@@ -52,78 +52,95 @@
   --rebond: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Thème « Maison » (hôtel, club, résidence) : noir profond, ivoire et or, serif fine, angles plus calmes.
+/* Thème « Maison » (hôtel, club, résidence) : noir charbon, ivoire et or, serif fine, formes arrondies.
    Mêmes noms de variables : tout le reste du fichier s'adapte sans changement. */
 :root[data-theme="maison"] {
-  --braise: #0E0D0B;
-  --braise-voile: rgba(14, 13, 11, 0.6);
-  --braise-transparent: rgba(14, 13, 11, 0);
-  --carte: #181613;
-  --carte-2: #24211C;
-  --creme: #F3EDE2;
+  --braise: #0D0C0A;
+  --braise-voile: rgba(13, 12, 10, 0.6);
+  --braise-transparent: rgba(13, 12, 10, 0);
+  --carte: #16140F;
+  --carte-2: #1F1C16;
+  --creme: #EFE8DA;
   --creme-2: #C9C0B1;
-  --creme-3: #8E8678;
-  --trait: rgba(243, 237, 226, 0.09);
-  --reflet: rgba(243, 237, 226, 0.28);
+  --creme-3: #A39A8B;
+  --trait: rgba(200, 165, 94, 0.18);
+  --reflet: rgba(239, 232, 218, 0.28);
 
-  --piment: #B8955A;
-  --piment-clair: #D4B67E;
-  --piment-halo: rgba(184, 149, 90, 0.28);
-  --piment-fond: rgba(184, 149, 90, 0.12);
-  --safran: #E2CC9C;
-  --safran-fond: rgba(226, 204, 156, 0.12);
-  --feuille: #7DBE98;
-  --feuille-fond: rgba(125, 190, 152, 0.12);
+  --piment: #C8A55E;
+  --piment-clair: #D6B672;
+  --piment-halo: rgba(200, 165, 94, 0.22);
+  --piment-fond: rgba(200, 165, 94, 0.12);
+  --safran: #E2C88F;
+  --safran-fond: rgba(226, 200, 143, 0.12);
+  --feuille: #8FC4A2;
+  --feuille-fond: rgba(143, 196, 162, 0.12);
+  --alerte: #E8A39A;
+  --alerte-fond: rgba(232, 163, 154, 0.1);
+  --alerte-bord: rgba(232, 163, 154, 0.5);
 
-  --ticket: #F3EDE2;
-  --ticket-texte: #0E0D0B;
-  --ticket-trait: rgba(14, 13, 11, 0.2);
+  --ticket: #16140F;
+  --ticket-texte: #EFE8DA;
+  --ticket-trait: rgba(200, 165, 94, 0.35);
 
+  --police: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --police-plat: 'Cormorant Garamond', Georgia, serif;
-  --graisse-plat: 600;
-  --sur-piment: #14120F;
+  --graisse-plat: 500;
+  --sur-piment: #0D0C0A;
+  --filet-or: rgba(200, 165, 94, 0.55);
 
-  --rayon: 14px;
-  --rayon-grand: 18px;
-  --rayon-fenetre: 24px;
+  --rayon: 20px;
+  --rayon-grand: 22px;
+  --rayon-fenetre: 26px;
+  --rayon-bouton: 999px;
 }
 
-/* « Maison » en clair : fond ivoire, cartes blanches, même or (assombri pour rester lisible sur fond clair) */
-:root[data-theme="maison"][data-clarte="clair"] {
+/* Thème « Palace » (palace, grand hôtel) : ivoire, encre marine et or, Playfair et Jost, angles droits et double filet or */
+:root[data-theme="palace"] {
   color-scheme: light;
 
-  --braise: #F7F3EC;
-  --braise-voile: rgba(247, 243, 236, 0.45);
-  --braise-transparent: rgba(247, 243, 236, 0);
-  --carte: #FFFFFF;
-  --carte-2: #EFE8DC;
-  --creme: #1C1915;
-  --creme-2: #4A443B;
-  --creme-3: #7A7165;
-  --trait: rgba(28, 25, 21, 0.1);
+  --braise: #F6F1E7;
+  --braise-voile: rgba(246, 241, 231, 0.7);
+  --braise-transparent: rgba(246, 241, 231, 0);
+  --carte: #FBF8F2;
+  --carte-2: #EFE8DA;
+  --creme: #142038;
+  --creme-2: #3A4459;
+  --creme-3: #5B6378;
+  --trait: rgba(20, 32, 56, 0.12);
   --reflet: rgba(255, 255, 255, 0.6);
 
-  --piment: #9A7638;
-  --piment-clair: #B8955A;
-  --piment-halo: rgba(154, 118, 56, 0.22);
-  --piment-fond: rgba(154, 118, 56, 0.1);
-  --safran: #8A672B;
-  --safran-fond: rgba(138, 103, 43, 0.1);
-  --feuille: #2E7D55;
-  --feuille-fond: rgba(46, 125, 85, 0.1);
-  --alerte: #C0392B;
-  --alerte-fond: rgba(192, 57, 43, 0.08);
-  --alerte-bord: rgba(192, 57, 43, 0.4);
+  --piment: #142038;
+  --piment-clair: #22325A;
+  --piment-halo: rgba(20, 32, 56, 0.2);
+  --piment-fond: rgba(20, 32, 56, 0.07);
+  --safran: #7A5E2F;
+  --safran-fond: rgba(168, 132, 74, 0.12);
+  --feuille: #2F6B4F;
+  --feuille-fond: rgba(47, 107, 79, 0.1);
+  --alerte: #A3362A;
+  --alerte-fond: rgba(163, 54, 42, 0.07);
+  --alerte-bord: rgba(163, 54, 42, 0.4);
 
-  --ticket: #FFFFFF;
-  --ticket-texte: #1C1915;
-  --ticket-trait: rgba(28, 25, 21, 0.18);
-  --ombre: rgba(28, 25, 21, 0.1);
-  --sur-piment: #FFFFFF;
+  --ticket: #FBF8F2;
+  --ticket-texte: #142038;
+  --ticket-trait: rgba(20, 32, 56, 0.22);
+  --ombre: rgba(20, 32, 56, 0.14);
+
+  --police: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --police-plat: 'Playfair Display', Georgia, serif;
+  --graisse-plat: 400;
+  --sur-piment: #F6F1E7;
+  --filet-or: rgba(168, 132, 74, 0.5);
+
+  --rayon: 0px;
+  --rayon-grand: 0px;
+  --rayon-fenetre: 0px;
+  --rayon-bouton: 0px;
 }
 
 /* Chiffres alignés : la serif « Maison » dessine sinon des chiffres de hauteurs inégales */
-:root[data-theme="maison"] body {
+:root[data-theme="maison"] body,
+:root[data-theme="palace"] body {
   font-variant-numeric: lining-nums;
 }
 
@@ -7717,4 +7734,184 @@ body:has(.barre-commande) .toast {
   .rapport-bouton {
     display: none;
   }
+}
+
+/* =====================================================================
+   66. THÈMES « MAISON » ET « PALACE » (maquettes du 02/12)
+   Même disposition que les autres thèmes ; seul l'habillage change :
+   titres en serif droite avec un mot en italique or, petites capitales espacées,
+   boutons plats en capitales, chiffres alignés. Maison arrondit (pilules),
+   Palace garde des angles droits et un double filet or.
+   ===================================================================== */
+:root:is([data-theme="maison"], [data-theme="palace"]) h1 {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) h1 em {
+  font-style: italic;
+  color: var(--safran);
+}
+
+:root[data-theme="maison"] h1 {
+  font-size: clamp(36px, 11vw, 46px);
+}
+
+:root[data-theme="palace"] h1 {
+  font-size: clamp(30px, 9vw, 38px);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(h2, h3, .carte-titre, .carte-plat-nom) {
+  font-family: var(--police-plat);
+  font-weight: var(--graisse-plat);
+  letter-spacing: 0;
+}
+
+:root[data-theme="maison"] :is(h2, .carte-titre) {
+  font-size: 24px;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .surtitre {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.prix, .carte-plat-prix) {
+  font-family: var(--police-plat);
+  font-weight: var(--graisse-plat);
+  font-size: 20px;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .badge {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Boutons : plats, capitales espacées, sans reflet ni halo */
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn {
+  justify-content: center;
+  gap: 14px;
+  border-radius: var(--rayon-bouton);
+  background: var(--piment);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn::before,
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn::after {
+  content: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn:hover {
+  filter: none;
+  background: var(--piment-clair);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.btn-secondaire, .btn-discret, .btn-danger) {
+  letter-spacing: 0.2em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-secondaire {
+  background: transparent;
+  border: 1px solid var(--piment);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-secondaire:hover {
+  background: var(--piment-fond);
+  outline: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .btn-discret {
+  background: none;
+  border: 0;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* Cartes : filet or discret au lieu d'un aplat seul */
+:root:is([data-theme="maison"], [data-theme="palace"]) .carte {
+  border: 1px solid var(--trait);
+}
+
+:root[data-theme="palace"] .carte {
+  box-shadow: 0 30px 60px -40px var(--ombre);
+}
+
+/* Champs, pastilles, segments et onglets suivent la forme du thème */
+:root:is([data-theme="maison"], [data-theme="palace"]) .champ :is(input, select, textarea) {
+  border-radius: calc(var(--rayon) * 0.7);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .champ :is(label, .champ-libelle) {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.pastille-solde, .btn-recharger) {
+  border-radius: var(--rayon-bouton);
+  border-color: var(--filet-or);
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .segment {
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .segment-option {
+  border-radius: var(--rayon-bouton);
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .segment-option.actif {
+  background: var(--piment-fond);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .onglets {
+  border-top-color: var(--filet-or);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .onglet {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.onglet.actif, .onglet[aria-current='page']) {
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) :is(.onglet.actif, .onglet[aria-current='page']) .onglet-icone {
+  stroke-width: 1.6;
+  transform: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .onglet-icone {
+  stroke-width: 1.3;
+}
+
+/* Palace : angles droits partout et double filet or sur les cartes mises en avant */
+:root[data-theme="palace"] :is(.btn-retour, .badge, .onglet, .segment, .segment-option, .pastille-solde, .btn-recharger, .carte-plat, .carte-plat-photo, .fiche-photo, .fiche-feuille, .toast, .alerte, .vide) {
+  border-radius: 0;
+}
+
+:root[data-theme="palace"] :is(.carte-connexion, .carte-solde, .ticket) {
+  outline: 1px solid var(--filet-or);
+  outline-offset: -8px;
 }

@@ -58,16 +58,21 @@ export const MOTS = RESTAURANT_PERSONNEL
   ? { convive: 'collaborateur', convives: 'collaborateurs', Convive: 'Collaborateur', Convives: 'Collaborateurs' }
   : { convive: 'élève', convives: 'élèves', Convive: 'Élève', Convives: 'Élèves' }
 
-// Thème visuel : 'appetit' (sombre et chaleureux, pour une école) ou 'maison' (noir, ivoire et or, pour un hôtel ou un club).
-// Réglé par établissement (champ "theme") ou par VITE_THEME ; par défaut « Maison » au restaurant du personnel.
-const themeChoisi = ETABLISSEMENT.theme || import.meta.env.VITE_THEME || (RESTAURANT_PERSONNEL ? 'maison' : 'appetit')
+const CLE_HABILLAGE_DEMO = 'cantijuste-habillage-demo'
 
-export const THEME = themeChoisi === 'maison' ? 'maison' : 'appetit'
+// Thème visuel : 'appetit' (sombre et chaleureux, pour une école), 'maison' (noir, ivoire et or, formes arrondies)
+// ou 'palace' (ivoire, marine et or, angles droits). Réglé par établissement (champ "theme") ou par VITE_THEME ;
+// par défaut « Maison » au restaurant du personnel. L'ancien réglage « maison » + clarté « clair » donne « Palace ».
+const clarteDemandee = lireHabillageDemo().clarte || ETABLISSEMENT.clarte || import.meta.env.VITE_CLARTE
+const themeChoisi = ETABLISSEMENT.theme || import.meta.env.VITE_THEME || (RESTAURANT_PERSONNEL ? 'maison' : 'appetit')
+const THEMES = ['appetit', 'maison', 'palace']
+
+export const THEME =
+  themeChoisi === 'maison' && clarteDemandee === 'clair' ? 'palace' : THEMES.includes(themeChoisi) ? themeChoisi : 'appetit'
 
 // Marque blanche : nom, logo, couleur principale et clarté (sombre ou clair) propres à chaque client.
 // Réglés par établissement (champs "logo", "couleur", "clarte") ou par VITE_LOGO_ETABLISSEMENT, VITE_COULEUR_PRINCIPALE, VITE_CLARTE.
 // En démo, un habillage saisi à l'accueil (aux couleurs du prospect) passe devant, sur cet appareil seulement.
-const CLE_HABILLAGE_DEMO = 'cantijuste-habillage-demo'
 
 function lireHabillageDemo() {
   if (!MODE_DEMO) return {}
@@ -100,7 +105,6 @@ function premiereValeur(...valeurs) {
 
 const couleurChoisie = premiereValeur(HABILLAGE_DEMO.couleur, ETABLISSEMENT.couleur, import.meta.env.VITE_COULEUR_PRINCIPALE)
 const logoChoisi = premiereValeur(HABILLAGE_DEMO.logo, ETABLISSEMENT.logo, import.meta.env.VITE_LOGO_ETABLISSEMENT)
-const clarteChoisie = premiereValeur(HABILLAGE_DEMO.clarte, ETABLISSEMENT.clarte, import.meta.env.VITE_CLARTE)
 
 // Couleur des boutons principaux (#RRGGBB), vide pour garder celle du thème
 export const COULEUR_PRINCIPALE = COULEUR_VALIDE.test(couleurChoisie) ? couleurChoisie : ''
@@ -108,8 +112,8 @@ export const COULEUR_PRINCIPALE = COULEUR_VALIDE.test(couleurChoisie) ? couleurC
 // Adresse du logo du client (https://… ou /fichier dans public), vide pour le logo CantiJuste
 export const LOGO_ETABLISSEMENT = ADRESSE_IMAGE_VALIDE.test(logoChoisi) ? logoChoisi : ''
 
-// 'clair' ou 'sombre' (le thème « Appétit » de l'école reste toujours sombre)
-export const CLARTE = THEME === 'maison' && clarteChoisie === 'clair' ? 'clair' : 'sombre'
+// 'clair' pour Palace, 'sombre' pour Appétit et Maison
+export const CLARTE = THEME === 'palace' ? 'clair' : 'sombre'
 
 const NOM_DEMO_PERSONNEL = 'Restaurant du personnel'
 

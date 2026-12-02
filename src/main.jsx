@@ -17,7 +17,7 @@ function texteSurCouleur(couleur) {
 const racine = document.documentElement
 racine.dataset.theme = THEME
 racine.dataset.clarte = CLARTE
-const COULEURS_BARRE = { appetit: '#1A1310', maison: CLARTE === 'clair' ? '#F7F3EC' : '#0E0D0B' }
+const COULEURS_BARRE = { appetit: '#1A1310', maison: '#0D0C0A', palace: '#F6F1E7' }
 document.getElementById('couleur-theme').setAttribute('content', COULEURS_BARRE[THEME])
 if (COULEUR_PRINCIPALE) {
   racine.style.setProperty('--piment', COULEUR_PRINCIPALE)
