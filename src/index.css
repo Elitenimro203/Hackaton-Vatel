@@ -8221,3 +8221,119 @@ body:has(.barre-commande) .toast {
 :root[data-theme="palace"] .a-table-bonjour {
   font-size: 28px;
 }
+
+/* Fiche du plat en Maison et Palace : la photo se fond dans le fond, le nom se pose sur la fin de la photo,
+   pas de feuille arrondie ni de poignée, vérification en ligne fine, prix en serif or */
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-photo {
+  min-height: 46vh;
+  min-height: 46svh;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-photo::after {
+  background: linear-gradient(180deg, var(--braise-voile) 0%, var(--braise-transparent) 22%, var(--braise-transparent) 55%, var(--braise) 100%);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .plat-vedette-photo {
+  filter: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-feuille {
+  margin-top: -64px;
+  padding-top: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-theme="palace"] .fiche-feuille {
+  border-top: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .poignee {
+  display: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .nom-plat-fiche {
+  font-style: normal;
+  font-weight: var(--graisse-plat);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .verdict {
+  min-height: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--filet-or);
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .verdict-texte {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .barre-commande-prix {
+  font-family: var(--police-plat);
+  font-weight: var(--graisse-plat);
+  font-size: 26px;
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-case {
+  width: 78px;
+  height: 56px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+}
+
+:root[data-theme="maison"] .creneau-case {
+  border-color: rgba(239, 232, 218, 0.2);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau.actif .creneau-case {
+  border-color: var(--piment);
+  background: var(--piment-fond);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-heure {
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-attente {
+  font-size: 11px;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .creneau-badge {
+  padding: 0;
+  background: none;
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .phrase-creneau {
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .fiche-surtitre {
+  color: #EFE8DA;
+}
+
+:root[data-theme="palace"] .fiche-surtitre {
+  color: #F6F1E7;
+}
+
+/* Palace : une feuille ivoire posée sur la photo, bordée d'un filet or, comme sur la maquette */
+:root[data-theme="palace"] .fiche-photo::after {
+  background: linear-gradient(180deg, rgba(12, 20, 38, 0.45) 0%, rgba(12, 20, 38, 0) 26%);
+}
+
+:root[data-theme="palace"] .fiche-feuille {
+  margin-top: -32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--filet-or);
+  background: var(--braise);
+}
+
+:root[data-theme="palace"] :is(.entete-prenom, .creneau-case) {
+  border-radius: 0;
+}
