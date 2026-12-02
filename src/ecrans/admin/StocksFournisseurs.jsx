@@ -22,7 +22,7 @@ export default function StocksFournisseurs({ fournisseurs, produits, livraisons,
       <button type="button" className="lien-retour" onClick={onRetour}>
         <Icone nom="retour" /> Stocks
       </button>
-      <div className="espace-entre stocks-entete">
+      <div className="stocks-entete">
         <div>
           <span className="surtitre">Stocks · fournisseurs</span>
           <h1 className="admin-titre">Ceux qui vous livrent.</h1>
@@ -30,9 +30,11 @@ export default function StocksFournisseurs({ fournisseurs, produits, livraisons,
             {totalMois > 0 ? `${formaterMontant(totalMois, 'FCFA')} de factures ce mois-ci.` : 'Les montants des factures saisis à la livraison s’additionnent ici.'}
           </p>
         </div>
-        <button type="button" className="btn btn-secondaire" onClick={() => setFenetre({ fournisseur: null })}>
-          <Icone nom="plus" /> Nouveau fournisseur
-        </button>
+        <div className="stocks-actions">
+          <button type="button" className="btn btn-secondaire btn-petit" onClick={() => setFenetre({ fournisseur: null })}>
+            <Icone nom="plus" /> Nouveau fournisseur
+          </button>
+        </div>
       </div>
 
       {fournisseurs.length === 0 ? (

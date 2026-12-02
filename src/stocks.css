@@ -112,7 +112,7 @@
 
 /* ---------- Stocks complets : en-tête, actions, écrans livraison / inventaire / fournisseurs ---------- */
 
-/* En-tête de l'onglet : titre puis actions (une colonne sur téléphone, côte à côte sur ordinateur) */
+/* En-tête de l'onglet : titre, puis les actions (le bouton principal en pleine largeur sur téléphone, à la suite sur ordinateur) */
 .stocks-entete {
   display: flex;
   flex-direction: column;
@@ -132,15 +132,15 @@
 }
 
 @media (min-width: 1024px) {
-  .stocks-entete {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
   .stocks-actions .btn:not(.btn-secondaire) {
     flex: 0 0 auto;
+    margin-left: 8px;
   }
+}
+
+/* allergies.css aligne .pile-serree à gauche : les cartes du bon de commande prennent toute la largeur */
+.pile-serree > .stocks-grille {
+  align-self: stretch;
 }
 
 /* Choix à trois options (kg, L, pièce) */
@@ -162,9 +162,9 @@
 /* Nom d'un produit de la réserve : un bouton qui ressemble à du texte */
 .ligne-ingredient-nom {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   min-height: 44px;
   padding: 0;
   border: 0;
