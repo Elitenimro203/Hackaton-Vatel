@@ -27,7 +27,8 @@ import AdminReglesRepas from './AdminReglesRepas'
 import Icone from '../composants/Icone'
 import { t } from '../lib/langue'
 import '../pilotage.css'
-import { MOTS, RESTAURANT_PERSONNEL } from '../lib/etablissement'
+import { MOTS, RESTAURANT_PERSONNEL, THEME } from '../lib/etablissement'
+import PilotageApercu from '../composants/PilotageApercu'
 import RapportImprimable from '../composants/RapportImprimable'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
@@ -60,6 +61,9 @@ const VUES = [
   { id: 'comptes', libelle: 'Comptes', titre: 'Les comptes, en main.', aide: 'Choisissez qui peut s’inscrire et qui paie le repas du personnel. Les parents rechargent eux-mêmes ; ici, seulement les espèces et les corrections.' },
   { id: 'chiffres', libelle: 'Rapports', titre: 'Les chiffres du mois.', aide: 'Le rapport pour la direction, en PDF ; le détail et la comptabilité, prêts pour Excel.' },
 ]
+
+// Appétit (maquette v2) : « Le mois, d'un coup d'œil. », 4 chiffres en cartes et le rapport à exporter dès l'en-tête
+const APERCU_V2 = THEME === 'appetit'
 
 export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMenus }) {
   const aujourdhui = dateDuJour()
@@ -107,6 +111,20 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
 
   return (
     <section className="pile pilotage">
+      {APERCU_V2 && vue === 'tableau' ? (
+        <header className="pilotage-entete-v2">
+          <div>
+            <span className="surtitre">
+              {formaterMois(aujourdhui)} {aujourdhui.slice(0, 4)} · {t(RESTAURANT_PERSONNEL ? 'tout le restaurant' : 'toute la cantine')}
+            </span>
+            <h1 className="admin-titre">{t('Le mois, d’un coup d’œil.')}</h1>
+            <p className="aide">{t('Recette, repas servis et gaspillage : tout se met à jour à chaque passage au comptoir.')}</p>
+          </div>
+          <button type="button" className="btn" onClick={exporterRapport} disabled={exportEnCours}>
+            {exportEnCours ? t('Préparation…') : t('Exporter le rapport du mois')}
+          </button>
+        </header>
+      ) : (
       <div>
         <h1 className="admin-titre">{t(vueActive.titre)}</h1>
         <p className="aide">{t(vueActive.aide)}</p>
@@ -116,6 +134,7 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
           </p>
         )}
       </div>
+      )}
 
       <div className="segment segment-vues" role="tablist" aria-label={t('Vues du pilotage')}>
         {VUES.map((option) => (
@@ -155,7 +174,14 @@ export default function AdminPilotage({ afficherToast, onVoirCommandes, onVoirMe
         </div>
       )}
 
-      {vue === 'tableau' && !chargement && !tableau?.erreur && (
+      {APERCU_V2 && vue === 'tableau' && !chargement && !tableau?.erreur && (
+        <>
+          <PilotageApercu tableau={tableau} onVoirCommandes={onVoirCommandes} onVoirMenus={onVoirMenus} />
+          <PrevisionSemaine jours={tableau.prevision} />
+        </>
+      )}
+
+      {!APERCU_V2 && vue === 'tableau' && !chargement && !tableau?.erreur && (
         <>
           <section className="pile" aria-label={t('Les chiffres du mois')}>
             <div className="pilotage-chiffres">

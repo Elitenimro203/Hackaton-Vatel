@@ -10374,3 +10374,120 @@ body:has(.barre-commande) .toast {
     padding: 0 12px;
   }
 }
+
+/* ===== 75. Appétit v2 · Pilotage : en-tête avec export, 4 cartes chiffres, semaine, alerte et plats ===== */
+.pilotage-entete-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pilotage-cartes-v2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pilotage-carte-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pilotage-carte-v2 .surtitre {
+  color: var(--creme-2);
+}
+
+.chiffre-v2 {
+  font-family: var(--police-plat);
+  font-style: italic;
+  font-weight: var(--graisse-plat);
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.05;
+  color: var(--creme);
+  overflow-wrap: anywhere;
+}
+
+.chiffre-v2-safran { color: var(--safran); }
+.chiffre-v2-feuille { color: var(--feuille); }
+.chiffre-v2-piment { color: var(--piment-clair); }
+
+.pilotage-grille-v2 {
+  display: grid;
+  gap: 16px;
+}
+
+.pilotage-semaine-v2 .graphique-zone path.barres-reserves {
+  fill: var(--trait);
+}
+
+.pilotage-semaine-v2 .graphique-zone path.barres-servis {
+  fill: var(--safran);
+}
+
+.pilotage-semaine-v2 .pilule-legende:first-child .point {
+  background: var(--trait);
+}
+
+.pilotage-semaine-v2 .pilule-legende:last-child .point {
+  background: var(--safran);
+}
+
+.pilotage-surveiller-v2 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pilotage-surveiller-v2 .surtitre {
+  color: var(--piment-clair);
+}
+
+.pilotage-surveiller-calme .surtitre {
+  color: var(--feuille);
+}
+
+.pilotage-plats-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pilotage-plats-liste .nom-plat {
+  font-size: 17px;
+}
+
+.pilotage-plats-liste .jauge {
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .pilotage-entete-v2 {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .pilotage-cartes-v2 {
+    grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pilotage-carte-v2 {
+    padding: 24px 20px;
+  }
+
+  .pilotage-grille-v2 {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .pilotage-semaine-v2 .graphique-zone {
+    height: 340px;
+  }
+}
