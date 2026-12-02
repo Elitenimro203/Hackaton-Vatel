@@ -8454,6 +8454,145 @@ body:has(.barre-commande) .toast {
   color: var(--creme-2);
 }
 
+/* Maison et Palace · Recharge : solde en une ligne, grand montant or, puces en contour, opérateurs monogrammes, numéro souligné */
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .carte-beneficiaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: transparent;
+  outline: 0;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .carte-beneficiaire .mention {
+  display: none;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .nom-solde {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .solde-bas-texte {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .libelle-groupe {
+  color: var(--safran);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central {
+  gap: 12px;
+  padding: 26px 20px 22px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-grand);
+  background: var(--carte);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central-saisie input {
+  max-width: 7ch;
+  color: var(--safran);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central-unite {
+  color: var(--safran);
+  font-family: var(--police-plat);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .montant-central-saisie:focus-within {
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--piment);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-montant {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .puce-montant.actif {
+  border-color: var(--piment);
+  background: var(--piment-fond);
+  color: var(--safran);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur {
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: transparent;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur:has(input:checked) {
+  border-color: var(--piment);
+  background: var(--piment-fond);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .pastille-operateur {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--filet-or);
+  border-radius: var(--rayon-bouton);
+  background: transparent;
+  color: var(--safran);
+  font-family: var(--police-plat);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur-nom {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur-coche {
+  border-width: 1px;
+  border-color: var(--creme-3);
+  border-radius: var(--rayon-bouton);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .ligne-operateur:has(input:checked) .ligne-operateur-coche {
+  border-color: var(--piment);
+  background: var(--piment);
+  color: var(--sur-piment);
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .champ input {
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: transparent;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+:root:is([data-theme="maison"], [data-theme="palace"]) .recharge-mm .champ input:focus {
+  border-bottom-color: var(--piment);
+  box-shadow: none;
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
