@@ -4,7 +4,7 @@ import { chargerBesoins, chargerFournisseurs, chargerLivraisons, chargerProduits
 import { ajouterJours, dateDuJour, formaterDate, formaterMontant, formaterQuantite } from '../../lib/formatage'
 import { useTempsReel } from '../../lib/useTempsReel'
 import { ecrireMemoire, lireMemoire } from '../../lib/memoireEcrans'
-import LigneIngredient from '../../composants/LigneIngredient'
+import LigneIngredient, { EnteteReserve } from '../../composants/LigneIngredient'
 import BlocReplie from '../../composants/BlocReplie'
 import FenetreProduit from '../../composants/FenetreProduit'
 import Vide from '../../composants/Vide'
@@ -69,6 +69,11 @@ export default function Stocks({ afficherToast }) {
   const libelleJour = libelleDuJour(jour)
   const commandes = preparerBonDeCommande(besoins, produits, fournisseurs)
   const produitsParId = new Map(produits.map((produit) => [produit.id, produit]))
+
+  // Coût d'une commande au dernier prix payé de chaque produit (0 si aucun prix connu)
+  function coutEstime(lignes) {
+    return lignes.reduce((total, ligne) => total + ligne.aCommander * (produitsParId.get(ligne.ingredient_id)?.prix_unitaire || 0), 0)
+  }
 
   function ouvrirLivraison(depart = null) {
     setDepartLivraison(depart)
@@ -186,11 +191,7 @@ export default function Stocks({ afficherToast }) {
                       <h3 className="ingredient-nom">{fournisseur ? fournisseur.nom : 'Sans fournisseur'}</h3>
                       {lignes.some((ligne) => ligne.statut === 'rupture') && <span className="badge badge-erreur">Pour demain</span>}
                     </div>
-                    {fournisseur?.telephone && (
-                      <a className="lien-telephone" href={`tel:${fournisseur.telephone.replace(/\s/g, '')}`}>
-                        <Icone nom="telephone" /> {fournisseur.telephone}
-                      </a>
-                    )}
+                    {fournisseur?.passage && <span className="mention">{fournisseur.passage}</span>}
                     {!fournisseur && <p className="aide">Touchez un produit plus bas pour lui donner un fournisseur habituel.</p>}
                     <ul className="liste-courses">
                       {lignes.map((ligne) => (
@@ -205,18 +206,31 @@ export default function Stocks({ afficherToast }) {
                         </li>
                       ))}
                     </ul>
-                    <button
-                      type="button"
-                      className="btn btn-secondaire btn-petit"
-                      onClick={() =>
-                        ouvrirLivraison({
-                          fournisseurId: fournisseur?.id ?? null,
-                          lignes: lignes.map((ligne) => ({ ingredient_id: ligne.ingredient_id, quantite: ligne.aCommander })),
-                        })
-                      }
-                    >
-                      Livraison reçue
-                    </button>
+                    {coutEstime(lignes) > 0 && (
+                      <p className="commande-estimation">
+                        <span className="mention">Estimation au dernier prix</span>
+                        <strong>{formaterMontant(coutEstime(lignes), 'FCFA')}</strong>
+                      </p>
+                    )}
+                    <div className="commande-actions">
+                      {fournisseur?.telephone && (
+                        <a className="btn btn-secondaire" href={`tel:${fournisseur.telephone.replace(/\s/g, '')}`}>
+                          <Icone nom="telephone" /> Appeler
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-secondaire"
+                        onClick={() =>
+                          ouvrirLivraison({
+                            fournisseurId: fournisseur?.id ?? null,
+                            lignes: lignes.map((ligne) => ({ ingredient_id: ligne.ingredient_id, quantite: ligne.aCommander })),
+                          })
+                        }
+                      >
+                        <Icone nom="plus" /> Livraison reçue
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -234,11 +248,13 @@ export default function Stocks({ afficherToast }) {
               <h2 id="titre-reserve">En réserve</h2>
               <span className="mention">{produits.length} produit{produits.length > 1 ? 's' : ''}</span>
             </div>
-            <ul className="carte liste-ingredients">
+            <ul className="carte liste-ingredients liste-reserve">
+              <EnteteReserve />
               {besoins.map((ligne) => (
                 <LigneIngredient
                   key={ligne.ingredient_id}
                   ingredient={ligne}
+                  nomFournisseur={fournisseurs.find((fournisseur) => fournisseur.id === produitsParId.get(ligne.ingredient_id)?.fournisseur_id)?.nom}
                   onModifier={() => setFenetreProduit({ produit: produitsParId.get(ligne.ingredient_id) })}
                   onLivraison={() =>
                     ouvrirLivraison({

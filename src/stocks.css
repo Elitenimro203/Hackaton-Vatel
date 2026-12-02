@@ -263,65 +263,183 @@
   min-width: 0;
 }
 
-/* Inventaire : une ligne par produit, l'écart en couleur et son motif */
+/* Inventaire : un tableau (Produit, Prévu, Compté, Écart, Motif) ; les champs prennent le style de .champ, posé sur le tableau.
+   Sur téléphone : nom et prévu, puis le compté et l'écart, puis le motif s'il y a un écart. */
+.tableau-inventaire {
+  gap: 0;
+  padding: 8px 16px;
+}
+
 .liste-inventaire {
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: 4px 16px;
+  padding: 0;
   list-style: none;
 }
 
 .ligne-inventaire {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-areas:
+    'nom prevu'
+    'compte ecart'
+    'motif motif';
+  align-items: center;
   gap: 8px 12px;
-  padding: 14px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--trait);
 }
 
-.ligne-inventaire:first-child {
+.liste-inventaire > .ligne-inventaire:first-child {
   border-top: 0;
 }
 
-.ligne-inventaire-tete {
+.ligne-inventaire-entete {
+  display: none;
+}
+
+.ligne-inventaire-nom { grid-area: nom; overflow-wrap: anywhere; }
+.ligne-inventaire-prevu { grid-area: prevu; text-align: right; }
+.ligne-inventaire .champ-unite { grid-area: compte; }
+.ligne-inventaire-ecart-valeur { grid-area: ecart; }
+.ligne-inventaire-motif,
+.ligne-inventaire-motif-vide { grid-area: motif; }
+
+.ligne-inventaire-motif-vide {
+  display: none;
+}
+
+.ligne-inventaire input,
+.ligne-inventaire select {
+  min-height: 48px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Champ chiffré suivi de son unité (« 41 kg ») */
+.champ-unite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.champ-unite input {
+  text-align: right;
+}
+
+.ligne-inventaire-ecart-valeur {
+  justify-self: end;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+  .ligne-inventaire,
+  .ligne-inventaire-entete {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
+    grid-template-areas: 'nom prevu compte ecart motif';
+  }
+
+  .ligne-inventaire-entete {
+    display: grid;
+    padding: 8px 0 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--trait);
+    color: var(--creme-3);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ligne-inventaire-entete span:nth-child(2),
+  .ligne-inventaire-entete span:nth-child(4) {
+    text-align: right;
+  }
+
+  .ligne-inventaire-motif-vide {
+    display: block;
+  }
+}
+
+/* Bon de commande : estimation au dernier prix, puis « Appeler » et « Livraison reçue » côte à côte */
+.commande-estimation {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 12px;
-  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait);
 }
 
-.ligne-inventaire .champ {
-  min-width: 0;
-}
-
-.ligne-inventaire-ecart-valeur {
-  min-height: 52px;
+.commande-actions {
   display: flex;
-  align-items: center;
-  font-weight: 800;
-  white-space: nowrap;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
 }
 
-.ligne-inventaire-ecart .champ:last-child {
-  grid-column: 1 / -1;
+.commande-actions .btn {
+  width: 100%;
+  min-height: 48px;
 }
 
-@media (min-width: 700px) {
-  .ligne-inventaire {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 110px minmax(0, 1fr);
-  }
+/* Réserve : nom et réserve sur téléphone ; tableau Produit · Réserve · Besoin · Fournisseur sur ordinateur */
+.ligne-reserve-entete,
+.ligne-reserve-besoin,
+.ligne-reserve-fournisseur {
+  display: none;
+}
 
-  .ligne-inventaire-tete {
-    grid-column: auto;
+@media (min-width: 900px) {
+  .pilotage .liste-ingredients.liste-reserve {
+    display: flex;
     flex-direction: column;
-    align-self: center;
+    padding: 4px 24px;
   }
 
-  .ligne-inventaire-ecart .champ:last-child {
-    grid-column: auto;
+  .pilotage .liste-reserve .ligne-ingredient {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+    gap: 24px;
+  }
+
+  .ligne-reserve-entete {
+    display: grid;
+    min-height: 48px;
+    color: var(--creme-3);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ligne-reserve-entete span:nth-child(2),
+  .ligne-reserve-entete span:nth-child(3) {
+    text-align: right;
+  }
+
+  .ligne-reserve-entete span:last-child {
+    width: 44px;
+  }
+
+  .ligne-reserve-besoin {
+    display: block;
+    text-align: right;
+  }
+
+  .ligne-reserve-fournisseur {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .liste-reserve .ligne-ingredient-nom {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }

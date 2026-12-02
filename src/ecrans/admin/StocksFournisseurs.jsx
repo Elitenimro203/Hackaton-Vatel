@@ -54,8 +54,8 @@ export default function StocksFournisseurs({ fournisseurs, produits, livraisons,
               <li key={fournisseur.id} className="carte carte-fournisseur">
                 <div className="espace-entre">
                   <h2 className="ingredient-nom">{fournisseur.nom}</h2>
-                  <button type="button" className="btn-icone" onClick={() => setFenetre({ fournisseur })} aria-label={`Modifier ${fournisseur.nom}`}>
-                    <Icone nom="crayon" />
+                  <button type="button" className="btn btn-discret btn-petit" onClick={() => setFenetre({ fournisseur })} aria-label={`Modifier ${fournisseur.nom}`}>
+                    Modifier
                   </button>
                 </div>
                 {fournisseur.telephone && (
@@ -69,7 +69,11 @@ export default function StocksFournisseurs({ fournisseurs, produits, livraisons,
                   <span className="mention">
                     {siennes.length ? `Dernière livraison : ${formaterDate(siennes[0].recue_le)}` : 'Pas encore de livraison'}
                   </span>
-                  <strong className="texte-safran">{formaterMontant(depenses.get(fournisseur.id) || 0, 'FCFA')}</strong>
+                  {depenses.get(fournisseur.id) ? (
+                    <strong className="texte-safran">{formaterMontant(depenses.get(fournisseur.id), 'FCFA')} ce mois</strong>
+                  ) : (
+                    <span className="mention">Aucune facture ce mois</span>
+                  )}
                 </div>
               </li>
             )
