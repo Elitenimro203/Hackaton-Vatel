@@ -477,3 +477,11 @@
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
 }
+
+/* Téléphone : les boutons secondaires de l'en-tête remplissent leur rangée au lieu de laisser un bouton seul et court */
+@media (max-width: 1023px) {
+  .stocks-actions .btn-secondaire {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
