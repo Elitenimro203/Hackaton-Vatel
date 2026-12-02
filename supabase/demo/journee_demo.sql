@@ -5,7 +5,7 @@
 -- Ce qu'elle fait, sans jamais toucher à un vrai compte :
 --   1. menus : chaque jour ouvré des 3 prochaines semaines sans menu reprend ceux du même jour de la semaine d'avant ;
 --   2. 4 dernières semaines : un jour sans réservation reçoit son service (environ 200 convives démo, 95 % servis),
---      un jour réservé mais jamais pointé au comptoir est pointé avec la même règle ;
+--      un jour réservé mais jamais pointé au comptoir (moins de la moitié des tickets remis) est pointé avec la même règle ;
 --   3. aujourd'hui : environ 200 réservations à retirer au comptoir, et le ticket CJ · 0812 de l'élève démo ;
 --   4. jours suivants : une partie des réservations déjà faites (60 % demain, puis 35 %, 20 %, 10 %) ;
 --   5. quelques avis sur les repas servis la veille, pour qu'Insights ait toujours des avis récents à analyser.
@@ -51,13 +51,19 @@ begin
     end if;
   end loop;
 
-  -- 2. Les jours passés réservés mais jamais pointés : le comptoir démo a servi 95 % des repas
+  -- 2. Les jours passés réservés mais jamais pointés : le comptoir démo a servi 95 % des repas.
+  --    Un jour où le comptoir n'a pointé qu'une poignée de tickets (un essai pendant une démo) compte comme non pointé :
+  --    sinon un seul ticket remis suffit à laisser 99 % des repas « non retirés » sur le Pilotage.
   update public.reservations r
   set statut = 'servie',
       servie_le = (r.jour + time '11:50' + make_interval(mins => abs(hashtext('heure-' || r.id)) % 70)) at time zone 'Africa/Abidjan'
   where r.jour >= aujourdhui - 28 and r.jour < aujourdhui
     and r.statut = 'reservee'
-    and not public.service_pointe(r.jour)
+    and (
+      select count(*) filter (where x.statut = 'servie') * 2 < count(*)
+      from public.reservations x
+      where x.jour = r.jour and x.statut <> 'annulee'
+    )
     and abs(hashtext('absent-' || r.id)) % 100 >= 5;
 
   -- 2 bis, 3 et 4. Les réservations des convives démo, jour par jour (passé sans réservation, aujourd'hui, jours suivants)
