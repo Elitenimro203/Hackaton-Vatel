@@ -336,7 +336,6 @@ export const ANGLAIS = {
   "Retour au menu": "Back to the menu",
   "Ton solde": "Your balance",
   "Analyse de ton profil…": "Checking your profile…",
-  "Bon pour toi : profil vérifié": "Good for you: profile checked",
   "Aucune allergie déclarée": "No allergies declared",
   "Le nom du plat le laisse penser, demande à la cantine": "The dish name suggests so, ask the kitchen",
   "Le plat de remplacement te va : {plat}.": "The alternative suits you: {plat}.",

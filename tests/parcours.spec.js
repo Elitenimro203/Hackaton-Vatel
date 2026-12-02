@@ -28,7 +28,7 @@ test('un élève réserve un plat compatible avec ses allergies, puis l’annule
 
   // Un plat marqué « Pour toi » : aucun de ses allergènes ne touche le profil
   await page.locator('.carte-plat').filter({ hasText: 'Pour toi' }).first().click()
-  await expect(page.getByText('Bon pour toi : profil vérifié')).toBeVisible()
+  await expect(page.locator('.fiche-infos').getByRole('button', { name: 'Vérifié' })).toBeVisible()
   await page.getByRole('button', { name: /Je réserve/ }).click()
 
   // Ticket : un code de retrait à 4 chiffres
