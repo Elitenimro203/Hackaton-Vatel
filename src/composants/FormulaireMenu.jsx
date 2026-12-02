@@ -4,8 +4,9 @@ import { ALLERGENES } from '../lib/allergenes'
 import { CONTENUS } from '../lib/regimes'
 import { formaterDate } from '../lib/formatage'
 import { enregistrerMenu, LONGUEUR_MAX_DESCRIPTION, preparerMenu, PRIX_ELEVE_PAR_DEFAUT, PRIX_EMPLOYE_PAR_DEFAUT } from '../lib/menus'
-import { chargerIngredients, chargerRecette, enregistrerRecette, preparerRecette } from '../lib/stocks'
+import { chargerFournisseurs, chargerIngredients, chargerRecette, enregistrerRecette, preparerRecette } from '../lib/stocks'
 import SectionRecette from './SectionRecette'
+import FenetreProduit from './FenetreProduit'
 import Icone from './Icone'
 import BlocReplie from './BlocReplie'
 import '../allergies.css'
@@ -70,6 +71,8 @@ export default function FormulaireMenu({
   const [ingredients, setIngredients] = useState([])
   const [recette, setRecette] = useState([])
   const [recetteChargee, setRecetteChargee] = useState(false)
+  const [fournisseurs, setFournisseurs] = useState([])
+  const [nouveauProduit, setNouveauProduit] = useState(false)
   const estModification = Boolean(menu)
   const estRetire = Boolean(menu?.retire)
 
@@ -77,14 +80,23 @@ export default function FormulaireMenu({
   const idMenu = menu?.id
   useEffect(() => {
     async function chargerSectionRecette() {
-      const resultatIngredients = await chargerIngredients()
+      const [resultatIngredients, resultatFournisseurs] = await Promise.all([chargerIngredients(), chargerFournisseurs()])
       const resultatRecette = idMenu ? await chargerRecette(idMenu) : { lignes: [], erreur: null }
       setIngredients(resultatIngredients.ingredients)
+      setFournisseurs(resultatFournisseurs.fournisseurs)
       setRecette(resultatRecette.lignes)
       setRecetteChargee(!resultatIngredients.erreur && !resultatRecette.erreur)
     }
     chargerSectionRecette()
   }, [idMenu])
+
+  // Un produit créé depuis la recette rejoint aussitôt la liste et la recette du plat
+  async function apresNouveauProduit(idProduit) {
+    setNouveauProduit(false)
+    const resultat = await chargerIngredients()
+    setIngredients(resultat.ingredients)
+    setRecette((anciennes) => [...anciennes, { ingredient_id: idProduit, quantite: '' }])
+  }
 
   function changerChamp(nom, valeur) {
     setChamps((anciens) => ({ ...anciens, [nom]: valeur }))
@@ -133,6 +145,7 @@ export default function FormulaireMenu({
   }
 
   return (
+    <>
     <form id="panneau-menu" className="carte pile panneau-edition" onSubmit={envoyer} noValidate>
       <div className="pile">
         <h2 className="panneau-titre">{formaterDate(champs.jour || jour)}</h2>
@@ -325,9 +338,9 @@ export default function FormulaireMenu({
         />
       </BlocReplie>
 
-      {recetteChargee && ingredients.length > 0 && (
+      {recetteChargee && (
         <BlocReplie titre="Recette et stock" resume={recette.length === 0 ? 'Aucun ingrédient' : `${recette.length} ingrédient${recette.length > 1 ? 's' : ''}`}>
-          <SectionRecette lignes={recette} ingredients={ingredients} onChange={setRecette} />
+          <SectionRecette lignes={recette} ingredients={ingredients} onChange={setRecette} onNouveauProduit={() => setNouveauProduit(true)} />
         </BlocReplie>
       )}
 
@@ -372,5 +385,14 @@ export default function FormulaireMenu({
         </div>
       )}
     </form>
+    {nouveauProduit && (
+      <FenetreProduit
+        fournisseurs={fournisseurs}
+        afficherToast={afficherToast}
+        onEnregistre={apresNouveauProduit}
+        onFermer={() => setNouveauProduit(false)}
+      />
+    )}
+    </>
   )
 }
