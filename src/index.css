@@ -8716,6 +8716,20 @@ body:has(.barre-commande) .toast {
   border-radius: 0;
 }
 
+/* Maison et Palace sur ordinateur : la fiche passe en deux colonnes, la feuille ne remonte plus sur la photo */
+@media (min-width: 1024px) {
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .fiche > .fiche-feuille {
+    margin: 0;
+    padding: 8px 0 0;
+    border-top: 0;
+    background: none;
+  }
+
+  :root:is([data-theme="maison"], [data-theme="palace"]) .page-large .fiche > .fiche-photo {
+    min-height: 0;
+  }
+}
+
 /* Maison et Palace : l'italique est réservé aux mots mis en avant (em) et aux phrases d'ambiance */
 :root:is([data-theme="maison"], [data-theme="palace"]) body *:not(em, i, .phrase-creneau, .phrase-gourmande) {
   font-style: normal;
