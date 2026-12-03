@@ -11278,3 +11278,24 @@ li.profil-ligne-v2 {
 .profil-passeport-v2 .btn-lien {
   text-decoration: none;
 }
+
+/* ===== 86. Grands écrans à deux colonnes (Appétit) : le titre de page passe au-dessus des deux colonnes, dont les hauts s'alignent ===== */
+@media (min-width: 1024px) {
+  .page-large .profil-eleve-v2 > .profil-titre-v2,
+  .page-large .recharge-mm-v2 > .recharge-titre-v2 {
+    grid-column: 1 / -1;
+  }
+
+  .page-large .profil-eleve-v2 {
+    row-gap: 28px;
+  }
+
+  .page-large .profil-eleve-v2 > .carte-cantine-bloc {
+    position: sticky;
+    top: 100px;
+  }
+
+  .page-large .recharge-mm-v2 {
+    row-gap: 28px;
+  }
+}

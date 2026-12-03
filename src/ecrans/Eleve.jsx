@@ -162,25 +162,30 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
       )}
 
       {ongletActif === 'profil' && (
-        <section className="pile profil-eleve">
-          <div className="pile">
-            <span className="surtitre">{t('Ta carte cantine')}</span>
-            <h1>{t('Ta carte, toujours sur toi.')}</h1>
-            {!PROFIL_V2 && (
-              <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
-            )}
-            <CarteCantine profil={profil} sansVolet={PROFIL_V2} />
-          </div>
-
-          {PROFIL_V2 ? (
+        PROFIL_V2 ? (
+          <section className="pile profil-eleve profil-eleve-v2">
+            <header className="pile-serree profil-titre-v2">
+              <span className="surtitre">{t('Ta carte cantine')}</span>
+              <h1>{t('Ta carte, toujours sur toi.')}</h1>
+            </header>
+            <CarteCantine profil={profil} sansVolet />
             <ProfilApercu profil={profil} afficherToast={afficherToast} onProfilModifie={onProfilModifie} />
-          ) : (
+          </section>
+        ) : (
+          <section className="pile profil-eleve">
+            <div className="pile">
+              <span className="surtitre">{t('Ta carte cantine')}</span>
+              <h1>{t('Ta carte, toujours sur toi.')}</h1>
+              <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
+              <CarteCantine profil={profil} />
+            </div>
+
             <div className="pile">
               <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
               <InvitationParent profil={profil} afficherToast={afficherToast} />
             </div>
-          )}
-        </section>
+          </section>
+        )
       )}
 
       <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} />
