@@ -106,45 +106,53 @@ export default function RechargeMobileMoney({ beneficiaire, pourParent, titre, a
     onPayee({ montant, operateur, numero: formaterNumero(numero), nouveauSolde: resultat.nouveauSolde, prenom })
   }
 
-  return (
-    <section className="pile recharge-mm">
-      <div className="pile recharge-cote">
-        {RECHARGE_COMPACTE ? (
-          <div className="recharge-entete">
-            {onRetour && (
-              <button type="button" className="btn-icone" onClick={onRetour} aria-label={t('Retour à Mes repas')}>
+  // Surtitre, titre et aide : en Appétit ils passent au-dessus des deux colonnes sur grand écran
+  const enteteRecharge = (
+    <>
+      {RECHARGE_COMPACTE ? (
+        <div className="recharge-entete">
+          {onRetour && (
+            <button type="button" className="btn-icone" onClick={onRetour} aria-label={t('Retour à Mes repas')}>
+              <Icone nom="retour" />
+            </button>
+          )}
+          <span className="surtitre">{pourParent ? t('Recharger') : t('Recharge Mobile Money')}</span>
+          {paiementSimule ? (
+            <span className="badge badge-neutre">{t('Simulation')}</span>
+          ) : (
+            <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
+          )}
+        </div>
+      ) : (
+        <>
+          {onRetour && (
+            <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
+              <span className="avec-icone">
                 <Icone nom="retour" />
-              </button>
-            )}
-            <span className="surtitre">{pourParent ? t('Recharger') : t('Recharge Mobile Money')}</span>
+                {t('Mes repas')}
+              </span>
+            </button>
+          )}
+          <div className="espace-entre">
+            <span className="surtitre">{t('Recharge Mobile Money')}</span>
             {paiementSimule ? (
-              <span className="badge badge-neutre">{t('Simulation')}</span>
+              <span className="badge badge-neutre"><Icone nom="fiole" />{t('Simulation')}</span>
             ) : (
               <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
             )}
           </div>
-        ) : (
-          <>
-            {onRetour && (
-              <button type="button" className="btn btn-discret btn-petit lien-retour" onClick={onRetour}>
-                <span className="avec-icone">
-                  <Icone nom="retour" />
-                  {t('Mes repas')}
-                </span>
-              </button>
-            )}
-            <div className="espace-entre">
-              <span className="surtitre">{t('Recharge Mobile Money')}</span>
-              {paiementSimule ? (
-                <span className="badge badge-neutre"><Icone nom="fiole" />{t('Simulation')}</span>
-              ) : (
-                <span className="badge badge-succes"><Icone nom="cadenas" />{t('Paiement sécurisé')}</span>
-              )}
-            </div>
-          </>
-        )}
-        <h1>{titre}</h1>
-        {aide && <p className="aide">{aide}</p>}
+        </>
+      )}
+      <h1>{titre}</h1>
+      {aide && <p className="aide">{aide}</p>}
+    </>
+  )
+
+  return (
+    <section className={RECHARGE_COMPACTE ? 'pile recharge-mm recharge-mm-v2' : 'pile recharge-mm'}>
+      {RECHARGE_COMPACTE && <header className="pile recharge-titre-v2">{enteteRecharge}</header>}
+      <div className="pile recharge-cote">
+        {!RECHARGE_COMPACTE && enteteRecharge}
         {RECHARGE_COMPACTE && !pourParent && (
           <p className="recharge-solde">
             {t('Solde actuel :')} <strong>{formaterMontant(beneficiaire.solde)}</strong> · {t('{nombre} repas', { nombre: repasDuSolde })}

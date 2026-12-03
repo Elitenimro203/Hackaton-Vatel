@@ -5,6 +5,7 @@ import BandeauSoldeBas from '../composants/BandeauSoldeBas'
 import CarteCantine from '../composants/CarteCantine'
 import CarteProfilAlimentaire from '../composants/CarteProfilAlimentaire'
 import InvitationParent from '../composants/InvitationParent'
+import ProfilApercu from '../composants/ProfilApercu'
 import ATable from './ATable'
 import MenuSemaine from './MenuSemaine'
 import FichePlat from './FichePlat'
@@ -17,6 +18,9 @@ import { formaterMontant } from '../lib/formatage'
 import { changerEcran } from '../lib/transitions'
 import { t } from '../lib/langue'
 import { THEME } from '../lib/etablissement'
+
+// Profil d'après la maquette Appétit v2 : carte seule, passeport court et réglages en lignes (Maison et Palace gardent le leur)
+const PROFIL_V2 = THEME === 'appetit'
 
 const ONGLETS = [
   { id: 'table', icone: 'a-table', libelle: 'À table' },
@@ -158,19 +162,30 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
       )}
 
       {ongletActif === 'profil' && (
-        <section className="pile profil-eleve">
-          <div className="pile">
-            <span className="surtitre">{t('Ta carte cantine')}</span>
-            <h1>{t('Ta carte, toujours sur toi.')}</h1>
-            <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
-            <CarteCantine profil={profil} />
-          </div>
+        PROFIL_V2 ? (
+          <section className="pile profil-eleve profil-eleve-v2">
+            <header className="pile-serree profil-titre-v2">
+              <span className="surtitre">{t('Ta carte cantine')}</span>
+              <h1>{t('Ta carte, toujours sur toi.')}</h1>
+            </header>
+            <CarteCantine profil={profil} sansVolet />
+            <ProfilApercu profil={profil} afficherToast={afficherToast} onProfilModifie={onProfilModifie} />
+          </section>
+        ) : (
+          <section className="pile profil-eleve">
+            <div className="pile">
+              <span className="surtitre">{t('Ta carte cantine')}</span>
+              <h1>{t('Ta carte, toujours sur toi.')}</h1>
+              <p className="aide">{t('Montre-la au comptoir : la cuisine voit ton code du jour et tes allergies d’un seul coup d’œil.')}</p>
+              <CarteCantine profil={profil} />
+            </div>
 
-          <div className="pile">
-            <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
-            <InvitationParent profil={profil} afficherToast={afficherToast} />
-          </div>
-        </section>
+            <div className="pile">
+              <CarteProfilAlimentaire eleve={profil} afficherToast={afficherToast} onEnregistre={onProfilModifie} />
+              <InvitationParent profil={profil} afficherToast={afficherToast} />
+            </div>
+          </section>
+        )
       )}
 
       <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} />

@@ -7,7 +7,7 @@ import Icone from './Icone'
 import '../allergies.css'
 import { t } from '../lib/langue'
 
-function FenetreProfilAlimentaire({ eleve, afficherToast, onEnregistre, onFermer, pourParent }) {
+export function FenetreProfilAlimentaire({ eleve, afficherToast, onEnregistre, onFermer, pourParent }) {
   const prenom = eleve.nom.trim().split(' ')[0]
 
   // Échap ferme le panneau

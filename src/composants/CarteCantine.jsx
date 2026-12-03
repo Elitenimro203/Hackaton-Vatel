@@ -16,7 +16,8 @@ function numeroDeCarte(idCompte) {
   return `CJ ${chiffres.slice(0, 4)} · ${chiffres.slice(4, 8)}`
 }
 
-export default function CarteCantine({ profil }) {
+// sansVolet : carte seule, sans le ticket du jour ni la validité dessous (Profil Appétit v2)
+export default function CarteCantine({ profil, sansVolet = false }) {
   const [ticketDuJour, setTicketDuJour] = useState(null)
 
   const chargerTicket = useCallback(async () => {
@@ -68,25 +69,27 @@ export default function CarteCantine({ profil }) {
         </footer>
       </article>
 
-      <figcaption className="carte-cantine-volet">
-        <div className="carte-cantine-ligne">
-          <Icone nom="ticket" className="icone-safran" />
-          {ticketDuJour ? (
-            <span>
-              {t('Aujourd’hui')} · <strong>{ticketDuJour.plat}</strong> · {t('code')}{' '}
-              <strong className="carte-cantine-code">{formaterCodeRetrait(ticketDuJour.code)}</strong>
-              {' '}· {ticketDuJour.creneau ? t('passe à {heure}', { heure: formaterCreneau(ticketDuJour.creneau) }) : HORAIRE_SERVICE}
-            </span>
-          ) : (
-            <span>{t('Pas de repas réservé aujourd’hui.')}</span>
-          )}
-        </div>
+      {!sansVolet && (
+        <figcaption className="carte-cantine-volet">
+          <div className="carte-cantine-ligne">
+            <Icone nom="ticket" className="icone-safran" />
+            {ticketDuJour ? (
+              <span>
+                {t('Aujourd’hui')} · <strong>{ticketDuJour.plat}</strong> · {t('code')}{' '}
+                <strong className="carte-cantine-code">{formaterCodeRetrait(ticketDuJour.code)}</strong>
+                {' '}· {ticketDuJour.creneau ? t('passe à {heure}', { heure: formaterCreneau(ticketDuJour.creneau) }) : HORAIRE_SERVICE}
+              </span>
+            ) : (
+              <span>{t('Pas de repas réservé aujourd’hui.')}</span>
+            )}
+          </div>
 
 
-        <p className="mention carte-cantine-validite">
-          {t('Carte valable pour l’année {debut}–{fin}. Elle se met à jour toute seule à chaque recharge et chaque repas.', { debut: anneeScolaire, fin: anneeScolaire + 1 })}
-        </p>
-      </figcaption>
+          <p className="mention carte-cantine-validite">
+            {t('Carte valable pour l’année {debut}–{fin}. Elle se met à jour toute seule à chaque recharge et chaque repas.', { debut: anneeScolaire, fin: anneeScolaire + 1 })}
+          </p>
+        </figcaption>
+      )}
     </figure>
   )
 }

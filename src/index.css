@@ -11191,3 +11191,111 @@ body:has(.barre-commande) .toast {
   color: color-mix(in srgb, var(--safran) 55%, var(--ticket-texte));
   font-weight: 800;
 }
+
+/* ===== 85. Appétit v2 · Profil : passeport court, puis langue, parents liés et déconnexion en lignes ===== */
+.profil-passeport-v2 {
+  display: grid;
+  gap: 12px;
+}
+
+.profil-pastilles-v2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profil-pastilles-v2 .badge {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.profil-lignes-v2 {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profil-lignes-v2 > li + li {
+  border-top: 1px solid var(--trait);
+}
+
+.profil-ligne-v2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--creme);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+li.profil-ligne-v2 {
+  cursor: default;
+}
+
+.profil-ligne-v2-valeur {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--creme-2);
+}
+
+.profil-ligne-v2-valeur .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.profil-ligne-v2-discrete {
+  color: var(--creme-3);
+  font-size: 15px;
+}
+
+.profil-ligne-v2 .choix-langue-compact {
+  position: static;
+  grid-template-columns: repeat(2, 44px);
+  background: var(--carte);
+  backdrop-filter: none;
+}
+
+.profil-ligne-v2 .choix-langue-compact .segment-option {
+  min-height: 36px;
+}
+
+.profil-parents-v2 {
+  padding: 4px 0 16px;
+}
+
+.profil-passeport-v2 .btn-lien {
+  text-decoration: none;
+}
+
+/* ===== 86. Grands écrans à deux colonnes (Appétit) : le titre de page passe au-dessus des deux colonnes, dont les hauts s'alignent ===== */
+@media (min-width: 1024px) {
+  .page-large .profil-eleve-v2 > .profil-titre-v2,
+  .page-large .recharge-mm-v2 > .recharge-titre-v2 {
+    grid-column: 1 / -1;
+  }
+
+  .page-large .profil-eleve-v2 {
+    row-gap: 28px;
+  }
+
+  .page-large .profil-eleve-v2 > .carte-cantine-bloc {
+    position: sticky;
+    top: 100px;
+  }
+
+  .page-large .recharge-mm-v2 {
+    row-gap: 28px;
+  }
+}
