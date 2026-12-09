@@ -117,12 +117,14 @@ export default function Eleve({ profil, afficherToast, onProfilModifie }) {
     return (
       <>
         <FichePlat
+          key={platOuvert.id}
           menu={platOuvert}
           profil={profil}
           afficherToast={afficherToast}
           onRetour={fermerPlat}
           onReserve={confirmerReservation}
           onModifierProfil={() => choisirOnglet('profil')}
+          onOuvrirPlat={ouvrirPlat}
         />
         <BarreOnglets onglets={ONGLETS} ongletActif={ongletActif} onChoisir={choisirOnglet} />
       </>

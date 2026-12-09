@@ -12,6 +12,7 @@ import { vibrer } from '../lib/transitions'
 import FenetreAllergie from '../composants/FenetreAllergie'
 import ChoixCreneau from '../composants/ChoixCreneau'
 import BarreCommande from '../composants/BarreCommande'
+import AutresPlatsDuJour from '../composants/AutresPlatsDuJour'
 import Icone from '../composants/Icone'
 import '../reservation.css'
 import { t } from '../lib/langue'
@@ -35,7 +36,7 @@ function menuReserve(menu, alternative) {
   return { ...menu, plat: menu.plat_alternatif, photo_url: menu.photo_alternative || menu.photo_url }
 }
 
-export default function FichePlat({ menu, profil, afficherToast, onRetour, onReserve, onModifierProfil }) {
+export default function FichePlat({ menu, profil, afficherToast, onRetour, onReserve, onModifierProfil, onOuvrirPlat }) {
   const [verificationEnCours, setVerificationEnCours] = useState(true)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const [risquesFenetre, setRisquesFenetre] = useState(null)
@@ -234,6 +235,8 @@ export default function FichePlat({ menu, profil, afficherToast, onRetour, onRes
       {!fermee && !soldeInsuffisant && creneaux.length > 0 && (
         <ChoixCreneau creneaux={creneaux} creneauChoisi={creneauChoisi} onChoisir={setCreneauChoisi} />
       )}
+
+      {!fermee && <AutresPlatsDuJour menu={menu} profil={profil} onChoisir={onOuvrirPlat} />}
 
       {proposerRemplacement && !fermee && !soldeInsuffisant && (
         <button type="button" className="btn btn-discret" onClick={() => reserver()} disabled={envoiEnCours || verificationEnCours}>
