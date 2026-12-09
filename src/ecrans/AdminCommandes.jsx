@@ -15,7 +15,7 @@ import Vide from '../composants/Vide'
 import Icone from '../composants/Icone'
 import '../commandes.css'
 import { MOTS, THEME } from '../lib/etablissement'
-import ServiceDirect from '../composants/ServiceDirect'
+import ServiceColonnes from '../composants/ServiceColonnes'
 
 // Dernières données affichées, réaffichées tout de suite au retour sur l'onglet
 const CLE_MEMOIRE = 'admin-service'
@@ -29,7 +29,7 @@ const TEXTES_PHASE = {
   apres: { titre: 'Service terminé.', phrase: 'Le bilan du jour, ticket par ticket.', libelleTotal: 'repas réservés' },
 }
 
-// Appétit (maquette v2) : avancement plat par plat et prochains passages côte à côte ; le guichet et la liste s'ouvrent à la demande
+// Appétit : une colonne par heure de passage, comme un écran de cuisine ; le guichet et la liste s'ouvrent à la demande
 const SERVICE_V2 = THEME === 'appetit'
 const TITRES_V2 = { avant: 'Le service se prépare.', pendant: 'Le service, en direct.', apres: 'Service terminé.' }
 
@@ -139,7 +139,7 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
           <div>
             <span className="surtitre">{formaterDate(jour)} · {HORAIRE_SERVICE}</span>
             <h1 className="admin-titre">{estAujourdhui ? TITRES_V2[phase] : 'Le prochain service.'}</h1>
-            <p className="aide">{phase === 'apres' ? 'Le bilan du jour, plat par plat, et qui n’est pas venu.' : 'Ce qui reste à remettre, plat par plat, et qui arrive au comptoir.'}</p>
+            <p className="aide">{phase === 'apres' ? 'Le bilan du jour, heure par heure, et qui n’est pas venu.' : 'Une colonne par heure de passage : qui arrive, quel plat, ce qui est déjà remis.'}</p>
           </div>
           {phase !== 'apres' && !aucuneReservation && (
             <button type="button" className="btn" onClick={() => setGuichetOuvert(!guichetOuvert)} aria-expanded={guichetOuvert}>
@@ -189,8 +189,7 @@ export default function AdminCommandes({ afficherToast, onVoirMenus }) {
 
         {!chargement && !erreur && !aucuneReservation && (
           <>
-            <ServiceDirect
-              plats={plats}
+            <ServiceColonnes
               commandes={commandes}
               allergies={allergies}
               termine={phase === 'apres'}
