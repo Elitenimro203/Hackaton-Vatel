@@ -11299,3 +11299,102 @@ li.profil-ligne-v2 {
     row-gap: 28px;
   }
 }
+
+/* ===== 87. « Pas envie ? » sur la fiche du plat : les autres plats du jour, une ligne par plat (3 colonnes sur grand écran) ===== */
+.autres-plats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--trait);
+}
+
+.autres-plats-titre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.autres-plats-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.autre-plat {
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 12px 8px 8px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: var(--carte);
+  color: var(--creme);
+  font-family: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.autre-plat:hover {
+  background: var(--carte-2);
+}
+
+.autre-plat-risque {
+  opacity: 0.72;
+}
+
+.autre-plat-photo {
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.autre-plat-photo .photo {
+  aspect-ratio: 1;
+  border-radius: calc(var(--rayon) * 0.65);
+}
+
+.autre-plat-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.autre-plat-nom {
+  font-size: 17px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.autre-plat-etat {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.autre-plat-ok {
+  color: var(--feuille);
+}
+
+.autre-plat-fleche {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--safran);
+}
+
+@media (min-width: 1024px) {
+  .page-large .autres-plats-liste {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+  }
+
+  .page-large .autre-plat-fleche {
+    display: none;
+  }
+}
