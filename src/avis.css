@@ -30,17 +30,69 @@
   overflow-wrap: anywhere;
 }
 
-/* Les 5 étoiles se partagent la largeur sur petit écran (jamais de débordement à 360 px) */
-.avis-etoiles {
-  gap: 4px;
+/* Les 3 visages se partagent la largeur (jamais de débordement à 360 px), puis les puces « qu'est-ce qui t'a plu ? » */
+.avis-visages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.avis-etoiles .etoile {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 64px;
-  height: 56px;
-  font-size: 36px;
+.avis-visage {
+  min-height: 76px;
+  padding: 8px 4px;
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon);
+  background: var(--carte-2);
+  color: var(--creme-2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s var(--rebond), background 0.2s, border-color 0.2s;
+}
+
+.avis-visage:active {
+  transform: scale(0.94);
+}
+
+.avis-visage-actif {
+  border-color: var(--safran);
+  background: var(--safran-fond);
+  color: var(--safran);
+}
+
+.avis-visage-icone {
+  width: 30px;
+  height: 30px;
+}
+
+.avis-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avis-puce {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--rayon-bouton);
+  background: var(--carte-2);
+  color: var(--creme);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.avis-puce-active {
+  background: var(--safran);
+  color: var(--braise);
 }
 
 .avis-mot {
