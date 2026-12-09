@@ -62,6 +62,9 @@ import {
   Ellipsis,
   WifiOff,
   X,
+  Meh,
+  Smile,
+  Laugh,
 } from 'lucide-react'
 
 const ICONES = {
@@ -128,6 +131,9 @@ const ICONES = {
   'telephone': Smartphone,
   'ticket': Ticket,
   'viande': Beef,
+  'visage-bof': Meh,
+  'visage-bien': Smile,
+  'visage-top': Laugh,
 }
 
 export default function Icone({ nom, className }) {
