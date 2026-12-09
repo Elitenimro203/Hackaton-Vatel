@@ -10493,91 +10493,26 @@ body:has(.barre-commande) .toast {
   }
 }
 
-/* ===== 76. Appétit v2 · Service du jour : avancement par plat et prochains passages ===== */
-.service-direct-grille {
-  display: grid;
-  gap: 16px;
-}
-
-.service-plats {
+/* ===== 76. Appétit · Service du jour comme un écran de cuisine : une colonne par heure de passage, un ticket par convive ===== */
+.service-resume {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 28px;
+  color: var(--creme-2);
+  font-size: 15px;
 }
 
-.service-plats-entete {
-  display: none;
-}
-
-.service-plats-liste,
-.service-passages-liste {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.service-plat {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 12px 0;
-}
-
-.service-plat-vignette {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--braise);
-  color: var(--creme-3);
-}
-
-.service-plat-vignette img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.service-plat .nom-plat {
-  font-size: 18px;
-}
-
-.service-plat-avancement {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  grid-column: 2 / 3;
-}
-
-.service-plat-reste {
-  grid-column: 3;
-  grid-row: 1 / span 2;
+.service-resume-chiffre {
   font-family: var(--police-plat);
   font-style: italic;
   font-weight: var(--graisse-plat);
-  font-size: 30px;
+  font-size: 24px;
   color: var(--creme);
 }
 
-.service-plats-pied {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--trait);
-  color: var(--creme-2);
-}
-
-.service-plats-pied strong {
-  color: var(--creme);
-}
+.service-resume-chiffre.texte-safran { color: var(--safran); }
+.service-resume-chiffre.texte-alerte { color: var(--alerte); }
 
 .service-en-direct {
   display: inline-flex;
@@ -10587,87 +10522,110 @@ body:has(.barre-commande) .toast {
   font-weight: 600;
 }
 
-.service-passages {
+/* Sur téléphone on fait glisser les colonnes du doigt ; sur grand écran elles se partagent la largeur */
+.service-colonnes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 82%);
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 4px;
+}
+
+.service-colonne {
+  scroll-snap-align: start;
+  padding: 14px 12px;
+  border: 1.5px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.service-colonne-en-cours {
+  border-color: var(--safran);
+}
+
+.service-colonne-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 0 4px;
+}
+
+.service-colonne-heure {
+  margin: 0;
+  font-size: 24px;
+}
+
+.service-colonne-compte {
+  flex-basis: 100%;
+}
+
+.service-tickets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.service-passages-liste li {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--trait);
-}
-
-.service-passage-heure {
-  color: var(--safran);
-  font-weight: 700;
-}
-
-.service-passage-nom {
+.service-ticket {
+  padding: 12px 14px;
+  border-radius: calc(var(--rayon) * 0.75);
+  background: var(--braise);
   display: flex;
   flex-direction: column;
+  gap: 6px;
   min-width: 0;
+}
+
+.service-ticket-servi {
+  opacity: 0.55;
+}
+
+.service-ticket-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.service-ticket-code {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--creme-3);
+  white-space: nowrap;
+}
+
+.service-ticket-nom {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.service-ticket-plat {
+  font-size: 16px;
+  color: var(--creme-2);
+  overflow-wrap: anywhere;
+}
+
+.service-colonne-plus {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 4px;
 }
 
 .service-passages-lien {
   align-self: flex-start;
-  margin-top: auto;
-  padding-top: 12px;
 }
 
-@media (min-width: 900px) {
-  .service-direct-grille {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .service-plats-entete {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1.4fr) minmax(0, 1fr) 120px;
-    gap: 20px;
-    color: var(--creme-3);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .service-plats-entete span:first-child {
-    grid-column: 2;
-  }
-
-  .service-plats-entete span:last-child {
-    text-align: right;
-  }
-
-  .service-plat {
-    grid-template-columns: 64px minmax(0, 1.4fr) minmax(0, 1fr) 120px;
-    gap: 20px;
-    padding: 16px 0;
-  }
-
-  .service-plat-vignette {
-    width: 64px;
-    height: 64px;
-  }
-
-  .service-plat .nom-plat {
-    font-size: 22px;
-  }
-
-  .service-plat-avancement {
-    grid-column: 3;
-  }
-
-  .service-plat-reste {
-    grid-column: 4;
-    grid-row: 1;
-    text-align: right;
-    font-size: 34px;
+@media (min-width: 1024px) {
+  .service-colonnes {
+    grid-auto-columns: minmax(220px, 1fr);
   }
 }
 
